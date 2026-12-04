@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#1257d8">
+  <title>গ্রাহক পোর্টাল | Amader Bill</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/customer-portal.css?v=20261130">
+</head>
+<body>
+  <div id="loginScreen" class="login-screen">
+    <div class="login-side">
+      <a class="brand brand-light" href="/"><span class="brand-mark">AB</span><span>Amader<span>Bill</span></span></a>
+      <div class="login-intro">
+        <span class="eyebrow">CUSTOMER SELF SERVICE</span>
+        <h1>আপনার ইন্টারনেট,<br>আপনার নিয়ন্ত্রণে।</h1>
+        <p>বিল দেখুন, অনলাইনে পেমেন্ট করুন এবং আপনার সংযোগের সব তথ্য এক জায়গায় পরিচালনা করুন।</p>
+        <div class="login-points"><span>✓ নিরাপদ বিল পেমেন্ট</span><span>✓ ২৪/৭ অ্যাকাউন্ট অ্যাক্সেস</span><span>✓ পেমেন্ট হিস্ট্রি ও সাপোর্ট</span></div>
+      </div>
+      <div class="login-foot">© IRFAN IT - 2026</div>
+    </div>
+    <div class="login-main">
+      <form id="loginForm" class="login-card">
+        <div class="mobile-brand"><span class="brand-mark">AB</span><strong>Amader Bill</strong></div>
+        <span class="eyebrow">WELCOME BACK</span>
+        <h2>গ্রাহক লগইন</h2>
+        <p class="muted">আপনার Amader Bill অ্যাপের একই লগইন তথ্য ব্যবহার করুন।</p>
+        <label for="loginPhone">মোবাইল নম্বর / Customer ID</label>
+        <input id="loginPhone" name="phone" type="text" autocomplete="username" maxlength="50" required placeholder="আপনার মোবাইল নম্বর">
+        <div id="ispCodeWrap" class="field-wrap" hidden>
+          <label for="ispCode">ISP Code</label>
+          <input id="ispCode" name="isp_code" type="text" autocomplete="organization" maxlength="30" placeholder="আপনার ISP Code">
+          <small>একই নম্বর একাধিক ISP-তে থাকলে শুধু তখনই প্রয়োজন হবে।</small>
+        </div>
+        <label for="loginPassword">পাসওয়ার্ড</label>
+        <div class="password-field"><input id="loginPassword" name="password" type="password" autocomplete="current-password" maxlength="200" required placeholder="আপনার পাসওয়ার্ড"><button id="togglePassword" type="button" aria-label="পাসওয়ার্ড দেখান">দেখুন</button></div>
+        <div id="loginError" class="form-error" role="alert" hidden></div>
+        <button id="loginButton" class="primary-btn login-btn" type="submit"><span>লগইন করুন</span><span aria-hidden="true">→</span></button>
+        <p class="login-help">লগইন করতে সমস্যা হলে আপনার ISP অফিসে যোগাযোগ করুন।</p>
+      </form>
+    </div>
+  </div>
+
+  <div id="portalScreen" class="portal-screen" hidden>
+    <aside class="sidebar" id="portalSidebar">
+      <a class="brand" href="/customer-portal"><span class="brand-mark">AB</span><span>Amader<span>Bill</span></span></a>
+      <div class="sidebar-caption">CUSTOMER MENU</div>
+      <nav class="side-nav" aria-label="Customer navigation">
+        <button class="nav-item active" data-view="dashboard"><span class="nav-icon">⌂</span> ড্যাশবোর্ড</button>
+        <button class="nav-item" data-view="pay"><span class="nav-icon">৳</span> বিল পেমেন্ট</button>
+        <button class="nav-item" data-view="history"><span class="nav-icon">◷</span> পেমেন্ট হিস্ট্রি</button>
+        <button class="nav-item" data-view="packages"><span class="nav-icon">◈</span> ইন্টারনেট প্যাকেজ</button>
+        <button class="nav-item" data-view="tickets"><span class="nav-icon">✉</span> সাপোর্ট টিকিট</button>
+        <button class="nav-item" data-view="support"><span class="nav-icon">☎</span> সাপোর্ট নম্বর</button>
+        <button class="nav-item" data-view="profile"><span class="nav-icon">♙</span> আমার প্রোফাইল</button>
+      </nav>
+      <div class="sidebar-bottom"><div class="secure-note"><span>🔒</span><div><b>নিরাপদ গ্রাহক অ্যাকাউন্ট</b><small>আপনার তথ্য শুধু আপনিই দেখতে পারবেন।</small></div></div><button id="logoutButton" class="logout-btn">↪ লগআউট</button></div>
+    </aside>
+    <div class="portal-main">
+      <header class="topbar"><button id="menuToggle" class="menu-toggle" aria-label="মেনু">☰</button><div><div class="topbar-title" id="topbarTitle">ড্যাশবোর্ড</div><div class="topbar-sub" id="ispName">আপনার ইন্টারনেট অ্যাকাউন্ট</div></div><div class="topbar-user"><span class="avatar" id="userAvatar">গ্রা</span><div><b id="topUserName">গ্রাহক</b><small>গ্রাহক অ্যাকাউন্ট</small></div></div></header>
+      <main id="portalContent" class="page-content"><div class="loading-state">তথ্য লোড হচ্ছে...</div></main>
+      <footer class="portal-footer">© IRFAN IT - 2026 <span>Amader Bill Customer Portal</span></footer>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/assets/js/customer-portal.js?v=20261130" defer></script>
+</body>
+</html>

@@ -1,0 +1,567 @@
+
+/* =========================================================
+   CUSTOMER BILL HISTORY POPUP
+   File: public/assets/css/customer-bill-history.css
+========================================================= */
+
+#customerBillHistoryModal,
+#customerBillHistoryModal * {
+    box-sizing: border-box;
+}
+
+#customerBillHistoryModal {
+    position: fixed;
+    inset: 0;
+    z-index: 1090;
+
+    display: none;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(15, 23, 42, 0.58);
+
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+/* JavaScript uses .open */
+#customerBillHistoryModal.open {
+    display: flex;
+    visibility: visible;
+    opacity: 1;
+}
+
+/* Modal dialog */
+#customerBillHistoryModal .cbh-dialog {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    max-width: 1050px;
+    max-height: 90vh;
+
+    overflow: hidden;
+
+    background: #fff;
+
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 16px;
+
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.25);
+
+    animation: cbhPopupIn 0.2s ease-out;
+}
+
+/* Header */
+#customerBillHistoryModal .cbh-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+    padding: 18px 22px;
+
+    color: #fff;
+
+    background: linear-gradient(135deg, #164e9b, #2563eb);
+}
+
+#customerBillHistoryModal .cbh-header h2,
+#customerBillHistoryModal .cbh-header h5 {
+    margin: 0;
+
+    color: #fff;
+
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+#customerBillHistoryModal #cbhCustomerInfo {
+    margin-top: 5px;
+
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 13px;
+
+    overflow-wrap: anywhere;
+}
+
+/* Close button */
+#customerBillHistoryModal .cbh-close {
+    flex: 0 0 36px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+    padding: 0;
+
+    color: #fff;
+    background: rgba(255, 255, 255, 0.16);
+
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 9px;
+
+    font-size: 24px;
+    line-height: 1;
+
+    cursor: pointer;
+}
+
+#customerBillHistoryModal .cbh-close:hover {
+    background: rgba(255, 255, 255, 0.28);
+}
+
+/* Summary */
+#customerBillHistoryModal .cbh-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+    padding: 16px 20px 0;
+}
+
+#customerBillHistoryModal .cbh-summary > div,
+#customerBillHistoryModal .cbh-summary-item {
+    min-width: 0;
+    padding: 15px;
+
+    background: #f8fafc;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+#customerBillHistoryModal .cbh-summary span {
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: #64748b;
+    font-size: 12px;
+}
+
+#customerBillHistoryModal .cbh-summary strong {
+    display: block;
+
+    color: #0f172a;
+
+    font-size: 20px;
+    font-weight: 750;
+
+    overflow-wrap: anywhere;
+}
+
+/* Scrollable body */
+#customerBillHistoryModal .cbh-body {
+    flex: 1 1 auto;
+
+    min-height: 120px;
+    padding: 20px;
+
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+#customerBillHistoryModal .cbh-message,
+#customerBillHistoryModal .cbh-empty,
+#customerBillHistoryModal .cbh-loading,
+#customerBillHistoryModal .cbh-error {
+    padding: 35px 15px;
+
+    text-align: center;
+    color: #64748b;
+}
+
+#customerBillHistoryModal .cbh-error {
+    color: #dc2626;
+}
+
+#customerBillHistoryModal .cbh-muted {
+    margin-top: 4px;
+
+    color: #64748b;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+#customerBillHistoryModal .cbh-note {
+    min-width: 120px;
+    max-width: 240px;
+
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+/* Table wrapper */
+#customerBillHistoryModal .cbh-table-wrap {
+    width: 100%;
+
+    overflow: auto;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+/* Payment table */
+#customerBillHistoryModal .cbh-table {
+    width: 100%;
+    min-width: 1050px;
+
+    margin: 0;
+
+    border-collapse: collapse;
+    border-spacing: 0;
+
+    background: #fff;
+
+    font-size: 13px;
+}
+
+#customerBillHistoryModal .cbh-table th {
+    padding: 12px 14px;
+
+    color: #334155;
+    background: #f1f5f9;
+
+    border-bottom: 1px solid #e2e8f0;
+
+    text-align: left;
+    white-space: nowrap;
+
+    font-weight: 700;
+}
+
+#customerBillHistoryModal .cbh-table td {
+    padding: 12px 14px;
+
+    color: #334155;
+
+    border-bottom: 1px solid #edf2f7;
+
+    text-align: left;
+    vertical-align: middle;
+}
+
+#customerBillHistoryModal .cbh-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+#customerBillHistoryModal .cbh-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* Delete / cancel payment */
+#customerBillHistoryModal .cbh-delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 6px;
+    padding: 6px 10px;
+
+    color: #dc2626;
+    background: #fff;
+
+    border: 1px solid #fecaca;
+    border-radius: 7px;
+
+    font-size: 12px;
+    white-space: nowrap;
+
+    cursor: pointer;
+}
+
+#customerBillHistoryModal .cbh-delete:hover {
+    color: #fff;
+    background: #dc2626;
+
+    border-color: #dc2626;
+}
+
+#customerBillHistoryModal .cbh-delete:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Footer */
+#customerBillHistoryModal .cbh-footer {
+    flex: 0 0 auto;
+
+    display: flex;
+    justify-content: flex-end;
+
+    gap: 10px;
+    padding: 14px 20px;
+
+    background: #f8fafc;
+
+    border-top: 1px solid #e2e8f0;
+}
+
+#customerBillHistoryModal .cbh-button {
+    padding: 9px 18px;
+
+    color: #334155;
+    background: #fff;
+
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+#customerBillHistoryModal .cbh-button:hover {
+    background: #f1f5f9;
+}
+
+/* Focus accessibility */
+#customerBillHistoryModal button:focus-visible {
+    outline: 3px solid rgba(59, 130, 246, 0.45);
+    outline-offset: 2px;
+}
+
+/* Animation */
+@keyframes cbhPopupIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.99);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    #customerBillHistoryModal {
+        padding: 8px;
+    }
+
+    #customerBillHistoryModal .cbh-dialog {
+        max-height: 94vh;
+        border-radius: 12px;
+    }
+
+    #customerBillHistoryModal .cbh-header {
+        padding: 14px;
+    }
+
+    #customerBillHistoryModal .cbh-header h2,
+    #customerBillHistoryModal .cbh-header h5 {
+        font-size: 16px;
+    }
+
+    #customerBillHistoryModal .cbh-body {
+        padding: 12px;
+    }
+
+    #customerBillHistoryModal .cbh-summary {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 12px 12px 0;
+    }
+
+    #customerBillHistoryModal .cbh-summary > div,
+    #customerBillHistoryModal .cbh-summary-item {
+        padding: 12px;
+    }
+
+    #customerBillHistoryModal .cbh-summary strong {
+        font-size: 17px;
+    }
+
+    #customerBillHistoryModal .cbh-footer {
+        padding: 12px;
+    }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    #customerBillHistoryModal .cbh-dialog {
+        animation: none;
+    }
+}
+
+
+/* =========================================================
+   CUSTOMER BILL HISTORY - SHOW ABOVE SIDEBAR / TOPBAR
+========================================================= */
+
+body > #customerBillHistoryModal,
+#customerBillHistoryModal {
+    position: fixed !important;
+    inset: 0 !important;
+
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+
+    z-index: 2147483647 !important;
+
+    isolation: isolate;
+
+    align-items: center;
+    justify-content: center;
+}
+
+/* Show popup only when JavaScript adds .open */
+body > #customerBillHistoryModal.open,
+#customerBillHistoryModal.open {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* Keep dialog above the overlay background */
+#customerBillHistoryModal .cbh-dialog {
+    position: relative;
+    z-index: 1;
+
+    max-height: calc(100dvh - 40px);
+}
+
+/* Prevent background page scrolling while popup is open */
+body.cbh-modal-open {
+    overflow: hidden !important;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    #customerBillHistoryModal {
+        padding: 8px !important;
+    }
+
+    #customerBillHistoryModal .cbh-dialog {
+        max-height: calc(100dvh - 16px);
+    }
+}
+
+/* =========================================================
+   CUSTOMER BILL HISTORY — TABLE ALIGNMENT FIX
+   Append at the END of customer-bill-history.css
+========================================================= */
+
+#customerBillHistoryModal .cbh-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+}
+
+#customerBillHistoryModal .cbh-table {
+    width: max-content;
+    min-width: 1050px;
+    table-layout: auto;
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+
+#customerBillHistoryModal .cbh-table thead th,
+#customerBillHistoryModal .cbh-table tbody td {
+    box-sizing: border-box;
+    vertical-align: middle;
+    text-align: left;
+}
+
+#customerBillHistoryModal .cbh-table thead th {
+    white-space: nowrap;
+}
+
+#customerBillHistoryModal .cbh-table tbody td {
+    white-space: nowrap;
+}
+
+#customerBillHistoryModal .cbh-table tbody td.cbh-note,
+#customerBillHistoryModal .cbh-table .cbh-note {
+    min-width: 120px;
+    max-width: 240px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+#customerBillHistoryModal .cbh-table tbody tr > td:last-child {
+    white-space: nowrap;
+}
+
+/* Keep the popup body from creating page-level overflow */
+#customerBillHistoryModal .cbh-body {
+    min-width: 0;
+    max-width: 100%;
+}
+
+@media (max-width: 600px) {
+    #customerBillHistoryModal .cbh-table {
+        min-width: 1050px;
+    }
+
+    #customerBillHistoryModal .cbh-table thead th,
+    #customerBillHistoryModal .cbh-table tbody td {
+        padding: 10px 12px;
+    }
+}
+/* =========================================================
+   Reference-style popup (NetFee "ID: n Name: x Report")
+========================================================= */
+#customerBillHistoryModal { align-items: flex-start; padding: 30px 12px; overflow-y: auto; background: rgba(0, 0, 0, 0.5); backdrop-filter: none; -webkit-backdrop-filter: none; }
+#customerBillHistoryModal .cbh-dialog { max-width: 1140px; max-height: none; margin: 0 auto; border-radius: 8px; border: 0; overflow: visible; box-shadow: 0 8px 30px rgba(0,0,0,.3); }
+#customerBillHistoryModal .cbh-header { background: #fff; color: #212529; padding: 20px 24px; border-bottom: 1px solid #dee2e6; border-radius: 8px 8px 0 0; }
+#customerBillHistoryModal .cbh-header h2 { color: #212529; font-size: 24px; font-weight: 500; }
+#customerBillHistoryModal #cbhCustomerInfo,
+#customerBillHistoryModal .cbh-summary,
+#customerBillHistoryModal .cbh-footer { display: none; }
+#customerBillHistoryModal .cbh-close { background: transparent; color: #6c757d; border: 0; font-size: 30px; }
+#customerBillHistoryModal .cbh-body { padding: 8px 16px 16px; max-height: none; overflow: visible; }
+#customerBillHistoryModal .cbh-ref { width: 100%; border-collapse: separate; border-spacing: 0 0; font-size: 14px; }
+#customerBillHistoryModal .cbh-ref thead th { background: #fff; font-size: 11px; font-weight: 700; color: #212529; padding: 12px 8px; border-bottom: 0; text-transform: none; white-space: nowrap; }
+#customerBillHistoryModal .cbh-ref tbody td { vertical-align: top; padding: 10px 8px; border-bottom: 1px solid #e5e5e5; color: #212529; line-height: 1.7; }
+#customerBillHistoryModal .cbh-ref tbody tr:nth-child(odd) td { background: #f1f1f1; }
+#customerBillHistoryModal .cbh-ref tbody tr:hover td { background: #ececec; }
+#customerBillHistoryModal .cbh-ref td b { color: #6c757d; font-weight: 700; margin-left: 1px; }
+#customerBillHistoryModal .cbh-actions { white-space: nowrap; }
+#customerBillHistoryModal .cbh-act { display: block; background: transparent; border: 0; padding: 0; color: #212529; font-size: 14px; line-height: 1.7; cursor: pointer; text-align: left; }
+#customerBillHistoryModal .cbh-act:hover { text-decoration: underline; }
+#customerBillHistoryModal .cbh-delete { background: transparent; border: 0; color: #212529; padding: 0; }
+
+/* Report table: preserve readable columns and scroll horizontally on narrow screens */
+#customerBillHistoryModal .cbh-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+#customerBillHistoryModal .cbh-table.cbh-ref {
+    width: max-content !important;
+    min-width: 1050px !important;
+    max-width: none !important;
+    table-layout: auto !important;
+}
+
+#customerBillHistoryModal .cbh-table.cbh-ref th,
+#customerBillHistoryModal .cbh-table.cbh-ref td {
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+}
+
+#customerBillHistoryModal .cbh-table.cbh-ref .cbh-note {
+    min-width: 140px;
+}
+
+#customerBillHistoryModal .cbh-table.cbh-ref .cbh-act {
+    white-space: nowrap !important;
+}

@@ -1,0 +1,1508 @@
+/* =========================================================
+   NETFEE TOPBAR
+   Fully Responsive
+   Sidebar = 260px
+========================================================= */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   TOPBAR
+========================================================= */
+
+.topbar {
+    position: fixed;
+
+    top: 0;
+
+    left: 260px;
+    right: 0;
+
+    width: auto;
+
+    min-width: 0;
+    min-height: 70px;
+
+    padding: 10px 20px;
+
+    background: #fff;
+
+    border-bottom: 1px solid #e5e7eb;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 15px;
+
+    z-index: 1021;
+
+    box-shadow: 0 2px 10px #0001;
+}
+
+
+/* =========================================================
+   LEFT
+========================================================= */
+
+.topbar-left {
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    min-width: 0;
+
+    flex: 1 1 auto;
+}
+
+
+/* =========================================================
+   MENU BUTTON
+========================================================= */
+
+.menu-btn {
+    width: 40px;
+    height: 40px;
+
+    min-width: 40px;
+
+    flex: 0 0 40px;
+
+    border: none;
+
+    background:
+        var(--theme-primary, #2563eb);
+
+    color: #fff;
+
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    font-size: 20px;
+
+    display: none;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 0;
+}
+
+.menu-btn:hover {
+    background:
+        var(--theme-primary-hover, #1d4ed8);
+}
+
+
+/* =========================================================
+   SEARCH
+========================================================= */
+
+.search-box {
+    width: 320px;
+
+    max-width: 100%;
+
+    min-width: 0;
+
+    height: 40px;
+
+    padding: 0 15px;
+
+    border: 1px solid #ddd;
+
+    border-radius: 10px;
+
+    outline: none;
+
+    background: #fff;
+
+    color: #111827;
+
+    font-size: 14px;
+}
+
+.search-box:focus {
+    border-color:
+        var(--theme-primary, #2563eb);
+}
+
+
+/* =========================================================
+   RIGHT
+========================================================= */
+
+.topbar-right {
+    display: flex;
+
+    align-items: center;
+
+    justify-content: flex-end;
+
+    gap: 8px;
+
+    min-width: 0;
+
+    flex: 0 1 auto;
+
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   SUPPORT BUTTON
+========================================================= */
+
+.btn-open-ticket {
+    background-color: #f0f4ff;
+
+    color:
+        var(--theme-primary, #4e73df);
+
+    border: 1px solid #d1edf6;
+
+    font-weight: 600;
+
+    padding: 6px 12px;
+
+    min-height: 36px;
+
+    border-radius: 4px;
+
+    transition: all .2s ease;
+
+    text-decoration: none;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    white-space: nowrap;
+
+    flex: 0 0 auto;
+}
+
+.btn-open-ticket:hover {
+    background-color:
+        var(--theme-primary, #4e73df);
+
+    color: #fff;
+}
+
+
+/* =========================================================
+   ICON BOX
+========================================================= */
+
+.icon-box {
+    position: relative;
+
+    width: 40px;
+    height: 40px;
+
+    min-width: 40px;
+
+    flex: 0 0 40px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    cursor: pointer;
+
+    font-size: 18px;
+
+    color:
+        var(--theme-primary, #4e73df);
+
+    transition: color .2s ease;
+}
+
+.icon-box:hover {
+    color:
+        var(--theme-primary-hover, #224abe);
+}
+
+
+/* =========================================================
+   BADGE
+========================================================= */
+
+.badge-count {
+    position: absolute;
+
+    top: -4px;
+    right: -4px;
+
+    min-width: 18px;
+    height: 18px;
+
+    padding: 2px 5px;
+
+    background: #00c851;
+
+    color: #fff;
+
+    font-size: 10px;
+
+    font-weight: bold;
+
+    line-height: 14px;
+
+    border-radius: 50px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   LANGUAGE
+========================================================= */
+
+.language-dropdown {
+    position: relative;
+
+    flex: 0 0 auto;
+
+    cursor: pointer;
+
+    color:
+        var(--theme-primary, #2563eb);
+
+    white-space: nowrap;
+}
+
+#langBtn {
+    border: 0;
+
+    background: transparent;
+
+    color: inherit;
+
+    display: flex;
+
+    align-items: center;
+
+    min-height: 40px;
+
+    padding: 0 4px;
+
+    cursor: pointer;
+
+    font: inherit;
+}
+
+.lang-menu {
+    display: none;
+
+    position: absolute;
+
+    right: 0;
+
+    top: calc(100% + 5px);
+
+    width: 120px;
+
+    max-width:
+        calc(100vw - 20px);
+
+    background: #fff;
+
+    border: 1px solid #e5e7eb;
+
+    border-radius: 10px;
+
+    box-shadow: 0 10px 25px #0002;
+
+    overflow: hidden;
+
+    z-index: 1022;
+}
+
+.lang-menu.show {
+    display: block;
+}
+
+.lang-menu a {
+    display: block;
+
+    padding: 10px;
+
+    color: #333;
+
+    text-decoration: none;
+
+    white-space: nowrap;
+}
+
+.lang-menu a:hover {
+    background: #f3f4f6;
+}
+
+
+/* =========================================================
+   PROFILE
+========================================================= */
+
+.profile {
+    position: relative;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    min-width: 0;
+
+    flex: 0 1 auto;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+
+    min-width: 40px;
+
+    flex: 0 0 40px;
+
+    border-radius: 50%;
+
+    background:
+        var(--theme-primary, #2563eb);
+
+    color: #fff;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    font-weight: 600;
+}
+
+.profile-info {
+    display: flex;
+
+    flex-direction: column;
+
+    min-width: 0;
+
+    max-width: 160px;
+
+    overflow: hidden;
+}
+
+.profile-info strong,
+.profile-info small {
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    white-space: nowrap;
+}
+
+.profile-info strong {
+    font-size: 14px;
+}
+
+.profile-info small {
+    font-size: 11px;
+
+    color: #6b7280;
+}
+
+
+/* =========================================================
+   PROFILE BUTTON
+========================================================= */
+
+.profile-arrow {
+    width: 32px;
+    height: 32px;
+
+    min-width: 32px;
+
+    flex: 0 0 32px;
+
+    border: 1px solid #ddd;
+
+    background: #fff;
+
+    color: #374151;
+
+    cursor: pointer;
+
+    border-radius: 6px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 0;
+
+    transition: all .2s ease;
+}
+
+.profile-arrow:hover {
+    border-color:
+        var(--theme-primary, #2563eb);
+
+    color:
+        var(--theme-primary, #2563eb);
+}
+
+
+/* =========================================================
+   PROFILE DROPDOWN
+========================================================= */
+
+.profile-dropdown {
+    display: none;
+
+    position: absolute;
+
+    right: 0;
+
+    top: calc(100% + 7px);
+
+    width: 190px;
+
+    max-width:
+        calc(100vw - 20px);
+
+    background: #fff;
+
+    border: 1px solid #e5e7eb;
+
+    box-shadow: 0 10px 25px #0002;
+
+    border-radius: 10px;
+
+    overflow: hidden;
+
+    z-index: 1022;
+}
+
+.profile-dropdown.show {
+    display: block;
+}
+
+.profile-dropdown a {
+    display: flex;
+
+    align-items: center;
+
+    padding: 12px 14px;
+
+    text-decoration: none;
+
+    color: #2563eb;
+
+    white-space: nowrap;
+
+    font-size: 14px;
+}
+
+.profile-dropdown a:hover {
+    background: #f3f4f6;
+}
+
+
+/* =========================================================
+   DARK MODE
+========================================================= */
+
+body.dark-mode .topbar {
+    background: #111827;
+
+    border-color: #374151;
+}
+
+body.dark-mode .search-box {
+    background: #1f2937;
+
+    color: #fff;
+
+    border-color: #374151;
+}
+
+body.dark-mode .search-box::placeholder {
+    color: #9ca3af;
+}
+
+body.dark-mode .profile-info small {
+    color: #9ca3af;
+}
+
+body.dark-mode .profile-arrow {
+    background: #1f2937;
+
+    color: #fff;
+
+    border-color: #374151;
+}
+
+body.dark-mode .profile-dropdown,
+body.dark-mode .lang-menu {
+    background: #1f2937;
+
+    border-color: #374151;
+}
+
+body.dark-mode .lang-menu a,
+body.dark-mode .profile-dropdown a {
+    color: #fff;
+}
+
+body.dark-mode .lang-menu a:hover,
+body.dark-mode .profile-dropdown a:hover {
+    background: #374151;
+}
+
+body.dark-mode #langBtn {
+    color: #e5e7eb;
+}
+
+
+/* =========================================================
+   COLOR THEME PANEL
+========================================================= */
+
+#netfeeColorPanel {
+    position: fixed;
+
+    top: 78px;
+    right: 18px;
+
+    width: 290px;
+
+    max-width:
+        calc(100vw - 24px);
+
+    background: #fff;
+
+    color: #1f2937;
+
+    border: 1px solid #e5e7eb;
+
+    border-radius: 14px;
+
+    padding: 16px;
+
+    box-shadow:
+        0 15px 40px rgba(0, 0, 0, .18);
+
+    z-index: 1040;
+
+    opacity: 0;
+
+    visibility: hidden;
+
+    transform: translateY(-8px);
+
+    transition:
+        opacity .18s ease,
+        transform .18s ease,
+        visibility .18s ease;
+}
+
+#netfeeColorPanel.show {
+    opacity: 1;
+
+    visibility: visible;
+
+    transform: translateY(0);
+}
+
+.netfee-color-panel-header {
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    margin-bottom: 15px;
+}
+
+.netfee-color-panel-header strong {
+    display: block;
+
+    font-size: 16px;
+}
+
+.netfee-color-panel-header small {
+    display: block;
+
+    margin-top: 2px;
+
+    color: #6b7280;
+
+    font-size: 11px;
+}
+
+#closeNetfeeColorPanel {
+    width: 32px;
+    height: 32px;
+
+    border: 0;
+
+    border-radius: 8px;
+
+    background: #f3f4f6;
+
+    color: #6b7280;
+
+    cursor: pointer;
+}
+
+#closeNetfeeColorPanel:hover {
+    background: #e5e7eb;
+}
+
+
+/* =========================================================
+   THEME MODE BUTTONS
+========================================================= */
+
+.netfee-theme-mode-buttons {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 8px;
+
+    margin-bottom: 16px;
+}
+
+.netfee-theme-mode-buttons button {
+    min-height: 42px;
+
+    border: 1px solid #e5e7eb;
+
+    border-radius: 9px;
+
+    background: #f9fafb;
+
+    color: #374151;
+
+    cursor: pointer;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 7px;
+
+    font-size: 13px;
+
+    font-weight: 600;
+}
+
+.netfee-theme-mode-buttons button:hover {
+    border-color:
+        var(--theme-primary, #2563eb);
+
+    color:
+        var(--theme-primary, #2563eb);
+}
+
+
+/* =========================================================
+   COLOR TITLE
+========================================================= */
+
+.netfee-color-title {
+    font-size: 12px;
+
+    font-weight: 700;
+
+    color: #6b7280;
+
+    margin-bottom: 10px;
+}
+
+
+/* =========================================================
+   COLOR GRID
+========================================================= */
+
+.netfee-color-options {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, 1fr);
+
+    gap: 9px;
+}
+
+.netfee-color-option {
+    min-height: 60px;
+
+    border: 1px solid #e5e7eb;
+
+    border-radius: 10px;
+
+    background: #fff;
+
+    cursor: pointer;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 5px;
+
+    transition: .15s ease;
+}
+
+.netfee-color-option:hover {
+    transform: translateY(-1px);
+
+    border-color:
+        var(--theme-primary, #2563eb);
+}
+
+.netfee-color-option.active {
+    border: 2px solid
+        var(--theme-primary, #2563eb);
+
+    box-shadow:
+        0 0 0 2px
+        var(
+            --theme-primary-soft,
+            #dbeafe
+        );
+}
+
+.netfee-color-option span {
+    width: 25px;
+    height: 25px;
+
+    border-radius: 50%;
+
+    display: block;
+}
+
+.netfee-color-option small {
+    font-size: 10px;
+
+    color: #6b7280;
+}
+
+
+/* =========================================================
+   DARK COLOR PANEL
+========================================================= */
+
+body.dark-mode #netfeeColorPanel {
+    background: #111827;
+
+    color: #f9fafb;
+
+    border-color: #374151;
+}
+
+body.dark-mode
+.netfee-color-panel-header small {
+    color: #9ca3af;
+}
+
+body.dark-mode #closeNetfeeColorPanel {
+    background: #1f2937;
+
+    color: #d1d5db;
+}
+
+body.dark-mode #closeNetfeeColorPanel:hover {
+    background: #374151;
+}
+
+body.dark-mode
+.netfee-theme-mode-buttons button {
+    background: #1f2937;
+
+    color: #e5e7eb;
+
+    border-color: #374151;
+}
+
+body.dark-mode
+.netfee-color-option {
+    background: #1f2937;
+
+    border-color: #374151;
+}
+
+body.dark-mode
+.netfee-color-option small {
+    color: #9ca3af;
+}
+
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 1200px) {
+
+    .topbar {
+        left: 260px;
+
+        padding-left: 16px;
+
+        padding-right: 16px;
+
+        gap: 10px;
+    }
+
+    .search-box {
+        width: 250px;
+    }
+
+    .profile-info {
+        max-width: 120px;
+    }
+
+    .btn-open-ticket {
+        padding-left: 9px;
+
+        padding-right: 9px;
+    }
+
+}
+
+
+/* =========================================================
+   SMALL TABLET
+========================================================= */
+
+@media (max-width: 1000px) {
+
+    .topbar {
+        left: 260px;
+    }
+
+    .search-box {
+        width: 200px;
+    }
+
+    .profile-info {
+        display: none;
+    }
+
+    .topbar-right {
+        gap: 5px;
+    }
+
+    .btn-open-ticket {
+        font-size: 13px;
+
+        padding-left: 8px;
+
+        padding-right: 8px;
+    }
+
+}
+
+
+/* =========================================================
+   TABLET / MOBILE
+========================================================= */
+
+@media (max-width: 850px) {
+
+    .topbar {
+        left: 0;
+
+        right: 0;
+
+        width: 100%;
+
+        min-height: 65px;
+
+        padding: 10px 12px;
+
+        z-index: 1021;
+    }
+
+    .menu-btn {
+        display: flex;
+    }
+
+    .search-box {
+        width:
+            clamp(
+                140px,
+                28vw,
+                210px
+            );
+    }
+
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 650px) {
+
+    .topbar {
+        left: 0;
+
+        right: 0;
+
+        width: 100%;
+
+        min-height: 60px;
+
+        padding: 8px 10px;
+
+        gap: 7px;
+    }
+
+    .topbar-left {
+        gap: 7px;
+    }
+
+    .menu-btn {
+        width: 38px;
+
+        height: 38px;
+
+        min-width: 38px;
+
+        flex-basis: 38px;
+    }
+
+    .search-box {
+        width:
+            clamp(
+                100px,
+                34vw,
+                180px
+            );
+
+        height: 38px;
+    }
+
+    .topbar-right {
+        gap: 3px;
+    }
+
+    .icon-box {
+        width: 36px;
+
+        height: 36px;
+
+        min-width: 36px;
+
+        flex-basis: 36px;
+
+        font-size: 17px;
+    }
+
+    .avatar {
+        width: 36px;
+
+        height: 36px;
+
+        min-width: 36px;
+
+        flex-basis: 36px;
+    }
+
+    .profile-arrow {
+        width: 30px;
+
+        height: 30px;
+
+        min-width: 30px;
+
+        flex-basis: 30px;
+    }
+
+    .btn-open-ticket {
+        font-size: 12px;
+
+        padding: 5px 7px;
+    }
+
+    #langBtn {
+        min-height: 36px;
+    }
+
+}
+
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 500px) {
+
+    .topbar {
+        padding: 7px 8px;
+    }
+
+    .search-box {
+        width:
+            clamp(
+                90px,
+                30vw,
+                140px
+            );
+    }
+
+    .btn-open-ticket {
+        display: none;
+    }
+
+    .profile-info {
+        display: none;
+    }
+
+}
+
+
+/* =========================================================
+   VERY SMALL MOBILE
+========================================================= */
+
+@media (max-width: 420px) {
+
+    .search-box {
+        display: none;
+    }
+
+    .topbar-left {
+        flex: 0 0 auto;
+    }
+
+    .topbar-right {
+        margin-left: auto;
+
+        gap: 2px;
+    }
+
+    .icon-box {
+        width: 34px;
+
+        height: 34px;
+
+        min-width: 34px;
+
+        flex-basis: 34px;
+
+        font-size: 16px;
+    }
+
+    .avatar {
+        width: 34px;
+
+        height: 34px;
+
+        min-width: 34px;
+
+        flex-basis: 34px;
+    }
+
+    .profile-arrow {
+        width: 28px;
+
+        height: 28px;
+
+        min-width: 28px;
+
+        flex-basis: 28px;
+    }
+
+    #langBtn {
+        min-height: 34px;
+
+        font-size: 13px;
+    }
+
+}
+
+
+/* =========================================================
+   EXTRA SMALL
+========================================================= */
+
+@media (max-width: 340px) {
+
+    .topbar {
+        padding: 6px;
+    }
+
+    .menu-btn {
+        width: 34px;
+
+        height: 34px;
+
+        min-width: 34px;
+
+        flex-basis: 34px;
+    }
+
+    .topbar-right {
+        gap: 1px;
+    }
+
+    .language-dropdown {
+        font-size: 12px;
+    }
+
+}
+
+
+/* =========================================================
+   COLOR PANEL MOBILE
+========================================================= */
+
+@media (max-width: 576px) {
+
+    #netfeeColorPanel {
+        top: 70px;
+
+        right: 10px;
+
+        width: 280px;
+
+        max-width:
+            calc(100vw - 20px);
+    }
+
+}
+
+
+/* =========================================================
+   TOPBAR-SS-STYLE
+   Look like the reference screenshot. Loaded last, so it wins.
+========================================================= */
+
+.topbar {
+    min-height: 66px;
+    border-bottom: 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .08);
+}
+
+/* Support Ticket sits in the free space, between search and icons */
+.topbar-right {
+    flex: 1 1 auto;
+}
+
+.btn-open-ticket {
+    margin-left: auto;
+    margin-right: auto;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 6px;
+    background-color: var(--theme-primary-soft, #eef2ff);
+    color: var(--theme-primary, #2563eb);
+}
+
+.btn-open-ticket:hover {
+    background-color: var(--theme-primary, #2563eb);
+    color: #fff;
+}
+
+/* icons: soft rounded squares */
+.icon-box {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    flex-basis: 36px;
+    border-radius: 6px;
+    background: var(--theme-primary-soft, #e8f1fb);
+    font-size: 17px;
+}
+
+.icon-box:hover {
+    background: var(--theme-primary-soft, #dbeafe);
+}
+
+.badge-count {
+    top: -8px;
+    right: -8px;
+    border: 2px solid #fff;
+    min-width: 22px;
+    height: 20px;
+}
+
+/* name in theme colour, role line hidden, small arrow */
+.profile-info {
+    max-width: 200px;
+}
+
+.profile-info strong {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--theme-primary, #2563eb);
+}
+
+.profile-info small {
+    display: none;
+}
+
+.avatar {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    flex-basis: 38px;
+    background-size: cover;
+    background-position: center;
+}
+
+.avatar.has-photo {
+    color: transparent;
+    font-size: 0;
+}
+
+.profile-arrow {
+    width: 24px;
+    min-width: 24px;
+    flex-basis: 24px;
+    height: 32px;
+    border: 0;
+    background: transparent;
+}
+
+body.dark-mode .icon-box {
+    background: #1f2937;
+}
+
+body.dark-mode .badge-count {
+    border-color: #111827;
+}
+
+body.dark-mode .profile-info strong {
+    color: #93c5fd;
+}
+
+body.dark-mode .profile-arrow {
+    background: transparent;
+}
+
+/* mobile / tablet (menu button visible): no Support Ticket button */
+@media (max-width: 850px) {
+    .btn-open-ticket,
+    #openSupportTicketBtn {
+        display: none !important;
+    }
+
+    .topbar-right {
+        justify-content: flex-end;
+    }
+}
+
+
+/* =========================================================
+   TOPBAR-SS-STYLE-2
+   Same icons / same look as the reference screenshot.
+========================================================= */
+
+.topbar-right {
+    flex: 1 1 auto;
+    gap: 4px;
+}
+
+.btn-open-ticket {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.icon-box {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    flex-basis: 34px;
+    font-size: 18px;
+}
+
+#messagesBtn .msg-plus {
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    font-size: 11px;
+    line-height: 1;
+    border-radius: 50%;
+    background: var(--theme-primary-soft, #e8f1fb);
+}
+
+.badge-count {
+    top: -8px;
+    right: -7px;
+    z-index: 2;
+}
+
+.language-dropdown {
+    margin: 0 4px 0 8px;
+}
+
+.profile {
+    position: relative;
+    gap: 8px;
+    cursor: pointer;
+}
+
+/* invisible button over photo + name: a click anywhere opens the menu */
+.profile-arrow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    flex: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.profile-dropdown {
+    top: calc(100% + 8px);
+    z-index: 1022;
+}
+
+@media (max-width: 850px) {
+    .btn-open-ticket,
+    #openSupportTicketBtn {
+        display: none !important;
+    }
+
+    .topbar-right {
+        justify-content: flex-end;
+    }
+}
+
+
+/* =========================================================
+   TOPBAR-SS-STYLE-3
+   Name first, photo last; only the photo opens the menu.
+========================================================= */
+
+.profile {
+    cursor: default;
+}
+
+.avatar-wrap {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    flex: 0 0 38px;
+    cursor: pointer;
+}
+
+.avatar-wrap .avatar {
+    width: 100%;
+    height: 100%;
+}
+
+/* invisible button covers the photo only */
+.avatar-wrap .profile-arrow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    opacity: 0;
+    z-index: 2;
+}
+
+.profile-info {
+    pointer-events: none;
+}
+
+
+/* =========================================================
+   TOPBAR-SS-STYLE-4
+   Avatar = grey round photo (default person picture).
+========================================================= */
+
+.avatar-wrap {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    flex-basis: 36px;
+}
+
+.avatar-wrap .avatar,
+.avatar {
+    background-color: #c9ced6;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23c9ced6'/%3E%3Ccircle cx='20' cy='15.5' r='7.5' fill='%23f1f3f5'/%3E%3Cellipse cx='20' cy='37' rx='14' ry='11' fill='%23f1f3f5'/%3E%3C/svg%3E");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    border-radius: 50%;
+    color: transparent;
+    font-size: 0;
+    overflow: hidden;
+}
+
+/* a real photo (set by topbar.js as an inline style) wins over the default */
+
+
+/* =========================================================
+   TOPBAR-SS-STYLE-5
+   Bigger colour palette (scrolls if the screen is short).
+========================================================= */
+
+#netfeeColorPanel {
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+}
+
+.netfee-color-options {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.netfee-custom-picker {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    right: 24px;
+    bottom: 24px;
+    opacity: 0;
+    pointer-events: none;
+    border: 0;
+    padding: 0;
+}

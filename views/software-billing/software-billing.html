@@ -1,0 +1,312 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Software Billing</title>
+
+    <link
+        rel="stylesheet"
+        href="/assets/css/billing.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/assets/css/topbar.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/assets/css/sidebar.css"
+    >
+</head>
+
+<body>
+
+    <!-- TOPBAR -->
+    <div id="topbarContainer"></div>
+
+    <!-- SIDEBAR -->
+    <div id="sidebarContainer"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <div class="billing-card">
+
+            <div class="billing-head">
+
+                <div>
+                    <h2>
+                        Software Billing
+                    </h2>
+
+                    <p>
+                        Your software subscription payment is required.
+                    </p>
+                </div>
+
+                <span
+                    class="badge-unpaid"
+                    id="billingStatus"
+                >
+                    UNPAID
+                </span>
+
+            </div>
+
+
+            <!-- LOADING -->
+            <div
+                id="billingLoading"
+                class="notice"
+            >
+                Loading billing information...
+            </div>
+
+
+            <!-- BILLING CONTENT -->
+            <div
+                id="billingContent"
+                style="display:none;"
+            >
+
+                <div class="summary">
+
+                    <div>
+                        <small>
+                            Package
+                        </small>
+
+                        <strong id="billingPackage">
+                            -
+                        </strong>
+                    </div>
+
+
+                    <div>
+                        <small>
+                            Users
+                        </small>
+
+                        <strong id="billingUsers">
+                            -
+                        </strong>
+                    </div>
+
+
+                    <div>
+                        <small>
+                            Rate / User
+                        </small>
+
+                        <strong id="billingRate">
+                            -
+                        </strong>
+                    </div>
+
+
+                    <div>
+                        <small>
+                            Amount
+                        </small>
+
+                        <strong id="billingAmount">
+                            -
+                        </strong>
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="notice"
+                    id="billingNotice"
+                >
+                    Your software billing payment is pending.
+                </div>
+
+
+                <!-- PAYMENT METHODS -->
+                <div
+                    class="gateways"
+                    id="gatewayArea"
+                >
+
+                    <form method="get" action="/api/payment-gateway/software/pay" style="display:contents;"><button type="submit" class="gateway">Online Payment</button></form>
+
+                </div>
+
+
+                <!-- MANUAL PAYMENT -->
+                <div
+                    style="margin-top:20px;"
+                >
+
+                    <h3>
+                        Manual Payment
+                    </h3>
+
+                    <p>
+                        If you have paid the software bill manually,
+                        submit the payment information below.
+                    </p>
+
+
+                    <form
+                        id="manualPaymentForm"
+                    >
+
+                        <input
+                            type="hidden"
+                            name="billing_id"
+                            id="billingId"
+                        >
+
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            id="csrfToken"
+                        >
+
+
+                        <label for="paymentAmount">
+                            Amount
+                        </label>
+
+                        <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            id="paymentAmount"
+                            name="amount"
+                            required
+                        >
+
+
+                        <label for="paymentMethod">
+                            Payment Method
+                        </label>
+
+                        <select
+                            id="paymentMethod"
+                            name="payment_method"
+                            required
+                        >
+
+                            <option value="">
+                                Select payment method
+                            </option>
+
+                            <option value="Hand Cash">
+                                Hand Cash
+                            </option>
+
+                            <option value="Bank">
+                                Bank
+                            </option>
+
+                            <option value="bKash">
+                                bKash
+                            </option>
+
+                            <option value="Nagad">
+                                Nagad
+                            </option>
+
+                            <option value="Other">
+                                Other
+                            </option>
+
+                        </select>
+
+
+                        <label for="paymentReference">
+                            Reference
+                        </label>
+
+                        <input
+                            type="text"
+                            id="paymentReference"
+                            name="reference"
+                            placeholder="Transaction / reference number"
+                        >
+
+
+                        <label for="paymentNote">
+                            Note
+                        </label>
+
+                        <textarea
+                            id="paymentNote"
+                            name="note"
+                            rows="3"
+                            placeholder="Optional note"
+                        ></textarea>
+
+
+                        <button
+                            type="submit"
+                            class="manual"
+                            style="margin-top:15px;"
+                        >
+                            Submit Payment
+                        </button>
+
+                    </form>
+
+                </div>
+
+
+                <!-- HISTORY -->
+                <div
+                    style="margin-top:30px;"
+                >
+
+                    <h3>
+                        Payment History
+                    </h3>
+
+                    <div
+                        id="billingHistory"
+                    >
+                        Loading history...
+                    </div>
+
+                </div>
+
+
+                <div
+                    style="margin-top:20px;"
+                >
+
+                    <a
+                        href="/dashboard"
+                        class="back"
+                        id="dashboardLink"
+                    >
+                        Back to Dashboard
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <script src="/assets/js/sidebar-loader.js"></script>
+    <script src="/assets/js/topbar-loader.js?v=20261126-alert-toasts"></script>
+    <script src="/assets/js/software-billing.js"></script>
+
+    <script src="/assets/js/i18n.js?v=mw7ynpem"></script>
+</body>
+</html>

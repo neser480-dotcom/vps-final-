@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Pay Internet Bill</title>
+<style>
+:root{color-scheme:light;--bg:#f3f6fc;--card:#fff;--text:#172033;--muted:#667085;--line:#e5eaf2;--soft:#f7f9fd}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101522;--card:#192235;--text:#f2f5fb;--muted:#a7b1c3;--line:#303b51;--soft:#202c42}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,rgba(226,19,110,.1),transparent 36%),radial-gradient(ellipse at 90% 10%,rgba(30,111,235,.1),transparent 32%),var(--bg);color:var(--text);font-family:Inter,"Noto Sans Bengali",Arial,sans-serif}
+.wrap{width:min(100% - 28px,520px);margin:0 auto;padding:34px 0 42px}.brandline{display:flex;align-items:center;gap:10px;margin:0 0 18px 4px;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.brandmark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#e2136e,#9c1c88);color:#fff;font-size:15px;box-shadow:0 6px 16px rgba(226,19,110,.22)}
+.card{overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,5vw,30px);box-shadow:0 18px 55px rgba(27,39,65,.09)}.intro{margin-bottom:24px}h1{font-size:clamp(22px,5vw,27px);line-height:1.3;margin:0 0 7px;letter-spacing:-.03em}p.sub{color:var(--muted);margin:0;font-size:14px;line-height:1.7}
+label{display:block;font-size:13px;font-weight:700;margin:16px 0 7px;color:var(--muted)}input,select{width:100%;min-height:48px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;font-size:15px;background:var(--soft);color:var(--text);outline:none}input:focus,select:focus{border-color:#e2136e;box-shadow:0 0 0 3px rgba(226,19,110,.1)}
+button{font:inherit}#checkBtn{width:100%;margin-top:22px;padding:14px 16px;border:0;border-radius:13px;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(100deg,#e2136e,#b51b83);cursor:pointer;box-shadow:0 8px 18px rgba(226,19,110,.18)}button.secondary{width:100%;margin-top:18px;padding:12px;border-radius:12px;background:transparent;color:var(--text);border:1px solid var(--line);cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}
+.box{margin-top:22px;padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--soft)}.customer-name{color:var(--muted);font-size:13px;margin-bottom:6px}.amount-label{color:var(--muted);font-size:12px;font-weight:700}.amount{font-size:clamp(28px,7vw,34px);font-weight:850;letter-spacing:-.04em;margin:3px 0 16px}.gateway-heading{margin:18px 0 10px;font-size:14px;font-weight:800}
+.gateway-list{display:grid;gap:10px}.gateway-btn{display:flex;align-items:center;gap:13px;width:100%;min-height:68px;margin:0;padding:10px 13px;text-align:left;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:14px;cursor:pointer;transition:transform .16s,border-color .16s,box-shadow .16s}.gateway-btn:not(:disabled):hover{transform:translateY(-1px);border-color:#c5cede;box-shadow:0 7px 18px rgba(25,39,66,.08)}.gateway-btn:disabled{opacity:.58;cursor:not-allowed}
+.gateway-logo{flex:0 0 48px;width:48px;height:42px;display:grid;place-items:center;border-radius:11px;font-size:13px;font-weight:900;letter-spacing:-.04em;color:#fff}.gateway-logo{background:transparent!important;flex-basis:88px;width:88px;height:46px}.gateway-logo img{display:block;width:100%;height:100%;object-fit:contain;border-radius:8px}.gateway-logo.sslcommerz,.gateway-logo.shurjopay,.gateway-logo.dbbl{background:#2767b1!important;font-size:11px}
+.gateway-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}.gateway-name{font-size:14px;font-weight:800}.gateway-note{color:var(--muted);font-size:11px;font-weight:500}.gateway-arrow{color:var(--muted);font-size:20px}.hint{color:var(--muted);font-size:12px;line-height:1.65;margin:12px 2px 0}.error{margin-top:14px;padding:11px 13px;border-radius:11px;background:rgba(217,45,32,.08);color:#d92d20;font-size:13px;line-height:1.6}.secure-note{display:flex;align-items:center;justify-content:center;gap:7px;margin:18px 0 0;color:var(--muted);font-size:11px}[hidden]{display:none!important}
+@media(max-width:380px){.wrap{width:min(100% - 20px,520px);padding-top:20px}.card{padding:18px;border-radius:18px}.gateway-btn{gap:10px;padding:9px}.gateway-logo{flex-basis:43px;width:43px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+    <div class="brandline"><span class="brandmark">AB</span><span>AmaderBill · Secure payment</span></div>
+    <div class="card">
+        <div class="intro"><h1>ইন্টারনেট বিল পেমেন্ট</h1><p class="sub">আপনার ইন্টারনেট বিল সহজে ও নিরাপদে পরিশোধ করুন। পছন্দের পেমেন্ট মাধ্যম বেছে নিন।</p></div>
+
+        <label for="customerId">Customer ID</label>
+        <input id="customerId" autocomplete="off" inputmode="text" maxlength="50">
+
+        <label for="billType">Payment type</label>
+        <select id="billType">
+            <option value="Bill">Monthly bill / মাসিক বিল</option>
+            <option value="Advance">Advance deposit / অগ্রিম জমা</option>
+        </select>
+
+        <div id="monthsBox">
+            <label for="months">Months / মাস</label>
+            <select id="months"></select>
+        </div>
+
+        <div id="advanceBox" hidden>
+            <label for="advance">Advance amount (৳)</label>
+            <input id="advance" type="number" min="1" step="1" inputmode="numeric">
+        </div>
+
+        <button id="checkBtn" type="button">Check amount / পরিমাণ দেখুন</button>
+
+        <div class="box" id="quoteBox" hidden>
+            <div id="custName" class="customer-name"></div><div class="amount-label">সর্বমোট পরিশোধযোগ্য</div><div class="amount">৳ <span id="amountText"></span></div><div class="gateway-heading">পেমেন্ট মাধ্যম নির্বাচন করুন</div><div id="payButtons" class="gateway-list"></div>
+
+            <button id="editBtn" type="button" class="secondary">Change</button>
+        </div>
+
+        <div class="error" id="errorBox" hidden></div><div class="secure-note">▣ নিরাপদ পেমেন্ট · আপনার তথ্য সুরক্ষিত</div>
+    </div>
+</div>
+
+<script>
+"use strict";
+
+const params = new URLSearchParams(location.search);
+const slug = params.get("slug") || "";
+const initialCustomerId = params.get("customer_id") || "";
+const $ = (id) => document.getElementById(id);
+
+if (initialCustomerId) $("customerId").value = initialCustomerId;
+
+const months = $("months");
+for (let i = 1; i <= 12; i++) {
+    const o = document.createElement("option");
+    o.value = String(i);
+    o.textContent = String(i);
+    months.appendChild(o);
+}
+
+function showError(message) {
+    $("errorBox").textContent = message || "";
+    $("errorBox").hidden = !message;
+}
+
+function form() {
+    return {
+        slug,
+        customer_id: $("customerId").value.trim(),
+        bill_type: $("billType").value,
+        recharge_month: Number($("months").value),
+        advance: Number($("advance").value || 0)
+    };
+}
+
+async function post(url) {
+    const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form())
+    });
+
+    return response.json().catch(() => ({ success: false, message: "Unexpected response." }));
+}
+
+function resetQuote() {
+    $("quoteBox").hidden = true;
+    $("checkBtn").hidden = false;
+}
+
+$("billType").addEventListener("change", () => {
+    const advance = $("billType").value === "Advance";
+    $("advanceBox").hidden = !advance;
+    $("monthsBox").hidden = advance;
+    resetQuote();
+});
+
+["customerId", "months", "advance"].forEach((id) => $(id).addEventListener("input", resetQuote));
+$("editBtn").addEventListener("click", resetQuote);
+
+$("checkBtn").addEventListener("click", async () => {
+    showError("");
+
+    if (!$("customerId").value.trim()) {
+        return showError("Enter your Customer ID.");
+    }
+
+    $("checkBtn").disabled = true;
+
+    const data = await post("/api/payment-gateway/public/quote");
+
+    $("checkBtn").disabled = false;
+
+    if (!data.success) {
+        return showError(data.message || "Unable to check the amount.");
+    }
+
+    $("custName").textContent = data.customer_name || "";
+    $("amountText").textContent = (n=>Number.isInteger(n)?String(n):n.toFixed(2))(Number(data.amount));
+    $("quoteBox").hidden = false;
+    $("checkBtn").hidden = true;
+
+    showGateways();
+});
+
+const LABELS = { nagad: "Nagad", bkash: "bKash", sslcommerz: "Card / Mobile banking (SSLCommerz)", shurjopay: "ShurjoPay", rocket: "Rocket (DBBL)", dbbl: "DBBL Nexus / Card" };
+
+async function pay(gateway, button) {
+    showError("");
+    button.disabled = true;
+
+    const response = await fetch("/api/payment-gateway/public/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form(), gateway })
+    });
+
+    const data = await response.json().catch(() => ({ success: false, message: "Unexpected response." }));
+
+    if (!data.success || !data.redirect_url) {
+        button.disabled = false;
+        return showError(data.message || "Unable to start the payment.");
+    }
+
+    location.href = data.redirect_url;
+}
+
+async function showGateways() {
+    const holder = $("payButtons");
+    holder.textContent = "";
+
+    const response = await fetch("/api/payment-gateway/public/gateways", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug })
+    });
+
+    const data = await response.json().catch(() => ({ success: false, gateways: [] }));
+    if (!data.success) {
+        return showError("Unable to load payment methods right now.");
+    }
+
+    const available = Array.isArray(data.gateways) ? data.gateways : [];
+    const methods = [
+        { key:"bkash",label:"bKash",mark:"bKash",note:"বিকাশ মোবাইল পেমেন্ট" },
+        { key:"nagad",label:"Nagad",mark:"নগদ",note:"নগদ ডিজিটাল পেমেন্ট" },
+        { key:"rocket",label:"Rocket",mark:"Rocket",note:"ডাচ্-বাংলা ব্যাংক মোবাইল ব্যাংকিং" },
+        { key:"dbbl",label:"DBBL Nexus / Card",mark:"DBBL",note:"কার্ড ও ব্যাংক পেমেন্ট" },
+        { key:"sslcommerz",label:"SSLCommerz",mark:"SSL",note:"কার্ড ও মোবাইল ব্যাংকিং" },
+        { key:"shurjopay",label:"ShurjoPay",mark:"SP",note:"অনলাইন পেমেন্ট" }
+    ];
+
+    methods.forEach(({key,label,mark,note}) => {
+        const enabled=available.includes(key),button=document.createElement("button");button.type="button";button.className="gateway-btn";button.disabled=!enabled;
+        const logo=document.createElement("span");logo.className="gateway-logo "+key;if(["bkash","nagad","rocket"].includes(key)){const img=document.createElement("img");img.src="/assets/images/payment/"+key+".svg";img.alt=label+" logo";logo.appendChild(img)}else{logo.textContent=mark;}
+        const copy=document.createElement("span");copy.className="gateway-copy";const name=document.createElement("span");name.className="gateway-name";name.textContent=label+(data.demo&&enabled?" · DEMO":"");
+        const detail=document.createElement("span");detail.className="gateway-note";detail.textContent=enabled?note:"এই পেমেন্ট মাধ্যমটি বর্তমানে চালু নেই";
+        const arrow=document.createElement("span");arrow.className="gateway-arrow";arrow.textContent=enabled?"›":"–";copy.append(name,detail);button.append(logo,copy,arrow);
+        if(enabled)button.addEventListener("click",()=>pay(key,button));holder.appendChild(button);
+    });
+
+    const note = document.createElement("p");
+    note.className = "hint";
+    note.textContent = "SSLCommerz চালু থাকলে তাদের Checkout-এ Merchant Account অনুযায়ী bKash, Nagad, Rocket ও Card-এর উপলভ্য অপশন দেখাবে।";
+    holder.appendChild(note);
+}
+</script>
+    <script src="/assets/js/topbar-loader.js?v=20261126-alert-toasts"></script>
+</body>
+</html>

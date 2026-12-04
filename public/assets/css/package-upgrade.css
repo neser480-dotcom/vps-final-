@@ -1,0 +1,199 @@
+/* Dedicated ISP package upgrade page */
+.package-upgrade-page {
+    min-height: 100vh;
+    background: #f4f7fb;
+}
+
+.package-upgrade-main {
+    box-sizing: border-box;
+    min-height: 100vh;
+    margin-left: 250px;
+    padding: 96px 24px 32px;
+}
+
+.upgrade-card {
+    box-sizing: border-box;
+    width: min(100%, 880px);
+    margin: 0 auto;
+    padding: clamp(20px, 4vw, 36px);
+    background: #fff;
+    border: 1px solid #e5eaf2;
+    border-radius: 18px;
+    box-shadow: 0 12px 36px rgba(24, 45, 78, .08);
+}
+
+.upgrade-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 26px;
+}
+
+.upgrade-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 54px;
+    width: 54px;
+    height: 54px;
+    border-radius: 15px;
+    color: #fff;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    font-size: 22px;
+}
+
+.upgrade-eyebrow {
+    margin: 0 0 5px;
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .09em;
+}
+
+.upgrade-header h1 {
+    margin: 0;
+    color: #14213d;
+    font-size: clamp(23px, 3vw, 30px);
+    font-weight: 750;
+}
+
+.upgrade-subtitle {
+    margin: 8px 0 0;
+    color: #64748b;
+    line-height: 1.65;
+}
+
+.upgrade-current {
+    margin: 0 0 24px;
+    padding: 16px 18px;
+    border: 1px solid #bfdbfe;
+    border-radius: 12px;
+    background: #eff6ff;
+    color: #1e40af;
+    font-weight: 650;
+    line-height: 1.7;
+}
+
+.upgrade-form {
+    display: grid;
+    gap: 20px;
+}
+
+.upgrade-field label {
+    display: block;
+    margin: 0 0 8px;
+    color: #263449;
+    font-weight: 700;
+}
+
+.upgrade-field label span {
+    color: #8491a5;
+    font-weight: 400;
+}
+
+.upgrade-field select,
+.upgrade-field textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #fff;
+    color: #172033;
+    font: inherit;
+}
+
+.upgrade-field select:focus,
+.upgrade-field textarea:focus {
+    outline: 3px solid rgba(37, 99, 235, .13);
+    border-color: #3b82f6;
+}
+
+.upgrade-field small {
+    display: block;
+    margin-top: 8px;
+    color: #718096;
+    line-height: 1.55;
+}
+
+.upgrade-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 48px;
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 10px;
+    background: #2563eb;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .18s ease, transform .18s ease;
+}
+
+.upgrade-submit:hover:not(:disabled) {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+}
+
+.upgrade-submit:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.upgrade-message {
+    display: none;
+    margin-top: 18px;
+    padding: 13px 15px;
+    border-radius: 10px;
+    background: #eff6ff;
+    color: #1e40af;
+    line-height: 1.6;
+}
+
+.upgrade-message:not(:empty) {
+    display: block;
+}
+
+.upgrade-footnote {
+    margin: 20px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid #edf0f5;
+    color: #7b8798;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.upgrade-loading {
+    max-width: 880px;
+    margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+    .package-upgrade-main {
+        margin-left: 0;
+        padding: 86px 14px 24px;
+    }
+
+    .upgrade-card {
+        border-radius: 14px;
+    }
+
+    .upgrade-header {
+        gap: 12px;
+    }
+
+    .upgrade-icon {
+        flex-basis: 46px;
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        font-size: 19px;
+    }
+
+    .upgrade-submit {
+        width: 100%;
+    }
+}

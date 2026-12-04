@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS payment_sms_inbox (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    fingerprint CHAR(64) NOT NULL,
+    device_id VARCHAR(100) NOT NULL,
+    sender VARCHAR(80) NOT NULL,
+    message_body TEXT NOT NULL,
+    provider ENUM('bkash','nagad','rocket','unknown') NOT NULL DEFAULT 'unknown',
+    provider_trx_id VARCHAR(80) NULL,
+    amount DECIMAL(12,2) NULL,
+    payer_phone VARCHAR(20) NULL,
+    received_at DATETIME NOT NULL,
+    candidate_transactions JSON NULL,
+    review_status ENUM('pending_review','reviewed','rejected') NOT NULL DEFAULT 'pending_review',
+    reviewed_by BIGINT UNSIGNED NULL,
+    reviewed_at DATETIME NULL,
+    review_note VARCHAR(500) NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_payment_sms_fingerprint (fingerprint),
+    KEY idx_payment_sms_trx (provider, provider_trx_id),
+    KEY idx_payment_sms_review (review_status, received_at),
+    KEY idx_payment_sms_amount (amount, received_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

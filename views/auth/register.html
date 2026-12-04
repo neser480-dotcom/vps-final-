@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="bn">
+
+<head>
+
+    <meta charset="utf-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>Registration</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/assets/css/register.css?v=20261118"
+    >
+
+</head>
+
+<body>
+
+<main class="shell">
+
+<section class="form-side">
+
+    <h2>
+        Amader Billing Registration
+    </h2>
+
+
+    <div
+        class="msg"
+        id="registerMessage"
+    ></div>
+
+
+    <form
+        id="registerForm"
+        method="post"
+    >
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            id="csrf_token"
+        >
+
+
+        <!-- NAME -->
+
+        <input
+            type="text"
+            name="name"
+            id="name"
+            placeholder="নাম"
+            required
+        >
+
+
+        <!-- COMPANY -->
+
+        <input
+            type="text"
+            name="company_name"
+            id="company_name"
+            placeholder="প্রতিষ্ঠানের নাম"
+            required
+        >
+
+
+        <!-- MOBILE -->
+
+        <input
+            type="text"
+            name="mobile"
+            id="mobile"
+            placeholder="মোবাইল"
+            inputmode="numeric"
+            required
+        >
+
+
+        <!-- EMAIL -->
+
+        <input
+            type="email"
+            name="email"
+            id="email"
+            placeholder="ই-মেইল"
+            required
+        >
+
+
+        <!-- USERNAME -->
+
+        <input
+            type="text"
+            name="username"
+            id="username"
+            placeholder="ইউজারনেম"
+            required
+        >
+
+
+        <!-- PASSWORD -->
+
+        <div class="password-box">
+
+            <input
+                type="password"
+                name="password"
+                id="reg_password"
+                placeholder="পাসওয়ার্ড"
+                minlength="8"
+                required
+            >
+
+            <span
+                id="showPasswordButton"
+                onclick="showRegPassword()"
+            >
+                👁
+            </span>
+
+        </div>
+
+
+        <div class="discount-notice">
+            <strong>মাসিক প্যাকেজ ফি</strong><br>
+            রেজিস্ট্রেশনের সময় নির্বাচিত প্যাকেজের প্রথম মাসের ফি দিতে হবে।
+            কোনো Registration Fee বা অতিরিক্ত চার্জ নেই।
+        </div>
+
+
+        <!-- PACKAGE -->
+
+        <select
+            name="package_id"
+            id="package_id"
+            class="package-select"
+            required
+        >
+
+            <option value="">
+                প্যাকেজ নির্বাচন করুন
+            </option>
+
+        </select>
+
+
+        <!-- PACKAGE INFO -->
+
+        <div
+            class="package-info"
+            id="packageInfo"
+        >
+            প্যাকেজ নির্বাচন করলে এখানে package details দেখাবে।
+        </div>
+
+
+        <!-- CONNECTION TYPE -->
+
+        <div class="type-box">
+
+            <label>
+
+                <input
+                    type="radio"
+                    name="customer_type"
+                    value="PPPoE"
+                    checked
+                >
+
+                PPPoE
+
+            </label>
+
+
+            <label>
+
+                <input
+                    type="radio"
+                    name="customer_type"
+                    value="Static"
+                >
+
+                Static
+
+            </label>
+
+
+            <label>
+
+                <input
+                    type="radio"
+                    name="customer_type"
+                    value="Hotspot"
+                >
+
+                Hotspot
+
+            </label>
+
+        </div>
+
+
+        <!-- ADDRESS -->
+
+        <input
+            type="text"
+            name="address"
+            id="address"
+            placeholder="এরিয়া / ঠিকানা"
+            required
+        >
+
+
+        <!-- NID -->
+
+        <input
+            type="text"
+            name="nid"
+            id="nid"
+            placeholder="NID"
+        >
+
+
+        <!-- REFERENCE -->
+
+        <input
+            type="text"
+            name="reference_name"
+            id="reference_name"
+            placeholder="রেফারেন্স নাম"
+        >
+
+
+        <input
+            type="text"
+            name="reference_mobile"
+            id="reference_mobile"
+            placeholder="রেফারেন্স মোবাইল"
+        >
+
+
+        <!-- REGISTER -->
+
+        <button
+            type="submit"
+            id="registerButton"
+        >
+            রেজিস্টার
+        </button>
+
+
+        <div class="login-link">
+
+            Already have account?
+
+            <a href="/">
+                Login
+            </a>
+
+        </div>
+
+    </form>
+
+</section>
+
+<aside class="visual" aria-hidden="true">
+
+    <div class="shadow"></div>
+
+    <div class="cube-wrap">
+
+        <div class="cube">
+            <div class="face f"></div>
+            <div class="face b"></div>
+            <div class="face r"></div>
+            <div class="face l"></div>
+            <div class="face t"></div>
+            <div class="face d"></div>
+        </div>
+
+    </div>
+
+</aside>
+
+</main>
+
+
+<script src="/assets/js/register.js"></script>
+
+<script src="/assets/js/i18n.js?v=mw7ynpem"></script>
+    <script src="/assets/js/topbar-loader.js?v=20261126-alert-toasts"></script>
+</body>
+
+</html>

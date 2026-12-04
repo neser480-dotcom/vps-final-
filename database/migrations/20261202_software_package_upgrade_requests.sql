@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS software_package_upgrade_requests (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    company_id INT NOT NULL,
+    user_id INT UNSIGNED NOT NULL,
+    current_package_id INT UNSIGNED DEFAULT NULL,
+    requested_package_id INT UNSIGNED NOT NULL,
+    status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',
+    request_note VARCHAR(500) DEFAULT NULL,
+    review_note VARCHAR(500) DEFAULT NULL,
+    reviewed_by INT DEFAULT NULL,
+    reviewed_at DATETIME DEFAULT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_spur_company_status (company_id, status),
+    KEY idx_spur_status_created (status, created_at),
+    KEY idx_spur_user (user_id),
+    CONSTRAINT fk_spur_current_package FOREIGN KEY (current_package_id) REFERENCES software_packages(id) ON DELETE SET NULL,
+    CONSTRAINT fk_spur_requested_package FOREIGN KEY (requested_package_id) REFERENCES software_packages(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

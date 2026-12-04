@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "129206121308",
+    "project_id": "amaderbill-330a1",
+    "storage_bucket": "amaderbill-330a1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:129206121308:android:8f95506a07b50b2b260799",
+        "android_client_info": {
+          "package_name": "com.example.netfi_client"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBx-04ySpUek-vhZEvnA0SdP4L8VD-mqGQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,89 @@
+name: Payment SMS Gateway Tests
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "services/payment/paymentSmsGateway.service.js"
+      - "services/payment/payment.service.js"
+      - "services/payment/paymentRefund.service.js"
+      - "tests/payment-refund-adapters.test.js"
+      - "database/migrations/20261129_payment_refunds.sql"
+      - "controllers/billing/paymentGateway.controller.js"
+      - "routes/billing/paymentGateway.js"
+      - "views/billing/payment/payment-review.html"
+      - "services/payment/payment.factory.js"
+      - "services/payment/paymentSettlement.service.js"
+      - "services/payment/paymentReconcile.service.js"
+      - "services/payment/bkash.service.js"
+      - "services/payment/nagad.service.js"
+      - "services/payment/sslcommerz.service.js"
+      - "services/payment/shurjopay.service.js"
+      - "database/migrations/20261130_payment_gateway_reference_unique.sql"
+      - "services/payment/rocket.service.js"
+      - "controllers/billing/paymentGateway.controller.js"
+      - "routes/billing/paymentGateway.js"
+      - "views/billing/payment/payment-review.html"
+      - "database/migrations/20261129_payment_sms_inbox.sql"
+      - "tests/payment-sms-parser.test.js"
+      - "config/database.js"
+      - "scripts/migrate-payment.js"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/payment-sms-tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "services/payment/paymentSmsGateway.service.js"
+      - "services/payment/payment.service.js"
+      - "services/payment/paymentRefund.service.js"
+      - "database/migrations/20261129_payment_refunds.sql"
+      - "controllers/billing/paymentGateway.controller.js"
+      - "routes/billing/paymentGateway.js"
+      - "views/billing/payment/payment-review.html"
+      - "services/payment/payment.factory.js"
+      - "services/payment/paymentSettlement.service.js"
+      - "services/payment/paymentReconcile.service.js"
+      - "services/payment/bkash.service.js"
+      - "services/payment/nagad.service.js"
+      - "services/payment/sslcommerz.service.js"
+      - "services/payment/shurjopay.service.js"
+      - "database/migrations/20261130_payment_gateway_reference_unique.sql"
+      - "services/payment/rocket.service.js"
+      - "controllers/billing/paymentGateway.controller.js"
+      - "routes/billing/paymentGateway.js"
+      - "views/billing/payment/payment-review.html"
+      - "database/migrations/20261129_payment_sms_inbox.sql"
+      - "tests/payment-sms-parser.test.js"
+      - "config/database.js"
+      - "scripts/migrate-payment.js"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/payment-sms-tests.yml"
+
+jobs:
+  payment-sms:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Payment syntax checks
+        run: npm run check:payment-sms && npm run check:payment
+      - name: SMS parser tests
+        run: npm run test:payment-sms
+      - name: Provider refund adapter tests
+        run: npm run test:payment-refunds
+      - name: Full project regression tests
+        run: npm test

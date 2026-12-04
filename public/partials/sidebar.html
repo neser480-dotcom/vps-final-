@@ -1,0 +1,1101 @@
+<!-- =========================================================
+     NODE.JS SIDEBAR
+     FILE:
+     C:\xampp\htdocs\ispbilling-node\views\partials\sidebar.html
+========================================================= -->
+
+<div class="sidebar" id="sidebar">
+
+    <!-- =====================================================
+         PROFILE
+    ====================================================== -->
+
+    <div class="sidebar-profile">
+
+        <h5 id="sidebarFullname">
+            <i class="fa fa-user"></i>
+            Loading...
+        </h5>
+
+        <p>
+            ID:
+            <span id="sidebarUserId">-</span>
+        </p>
+
+    </div>
+
+
+    <!-- =====================================================
+         SUPER ADMIN SIDEBAR
+    ====================================================== -->
+
+    <div id="superAdminSidebar" style="display:none;">
+
+        <div
+            class="sidebar-heading text-danger px-3 mt-4 mb-1 fw-bold text-uppercase"
+            style="font-size:11px;"
+        >
+            🛡️ Super Admin
+        </div>
+
+
+        <ul>
+
+            <!-- Dashboard -->
+            <li>
+                <a href="/dashboard">
+                    <i class="fa fa-home"></i>
+                    Dashboard
+                </a>
+            </li>
+
+
+            <!-- =================================================
+                 COMPANY / USER CONTROL
+            ================================================== -->
+
+            <li>
+
+                <a
+                    data-bs-toggle="collapse"
+                    href="#companyMenu"
+                    role="button"
+                    aria-expanded="false"
+                    aria-controls="companyMenu"
+                >
+                    <i class="fa fa-building"></i>
+                    Companies / Users
+                    <span class="chev"><i class="fa-solid fa-chevron-down"></i></span>
+                </a>
+
+                <div class="collapse" id="companyMenu">
+
+                    <a
+                        class="submenu"
+                        href="/super-admin/users"
+                    >
+                        <i class="fa fa-users"></i>
+                        Users
+                    </a>
+
+                    <a
+                        class="submenu"
+                        href="/super-admin/permissions"
+                    >
+                        <i class="fa fa-user-shield"></i>
+                        Permissions
+                    </a>
+
+                </div>
+
+            </li>
+
+
+            <!-- =================================================
+                 SOFTWARE BILLING
+            ================================================== -->
+
+            <li>
+
+                <a
+                    data-bs-toggle="collapse"
+                    href="#softwareBillingMenu"
+                    role="button"
+                    aria-expanded="false"
+                    aria-controls="softwareBillingMenu"
+                >
+                    <i class="fa fa-credit-card"></i>
+                    Software Billing
+                    <span class="chev"><i class="fa-solid fa-chevron-down"></i></span>
+                </a>
+
+                <div class="collapse" id="softwareBillingMenu">
+
+                    <a
+                        class="submenu"
+                        href="/billing"
+                    >
+                        <i class="fa fa-file-invoice"></i>
+                        Registration Invoices
+                    </a>
+
+                    <a
+                        class="submenu"
+                        href="/billing/pay"
+                    >
+                        <i class="fa fa-money-bill-wave"></i>
+                        Pay Now
+                    </a>
+
+                    <a
+                        class="submenu"
+                        href="/billing/manual"
+                    >
+                        <i class="fa fa-hand-holding-usd"></i>
+                        Manual Payment
+                    </a>
+
+                    <a
+                        class="submenu"
+                        href="/payment-review"
+                    >
+                        <i class="fa fa-clipboard-check"></i>
+                        Payment Review
+                    </a>
+<a
+    class="submenu"
+    href="/super-admin/pricing"
+>
+    <i class="fa fa-tags"></i>
+    Negotiated Pricing
+</a>
+                    <a
+                        class="submenu"
+                        href="/super-admin/billing-extend"
+                    >
+                        <i class="fa fa-calendar-plus"></i>
+                        Extend Due Date
+                    </a>
+
+                </div>
+
+            </li>
+
+
+ 
+<!-- WEBSITE MANAGEMENT -->
+
+<li>
+    <a
+        data-bs-toggle="collapse"
+        href="#appPromoMenu"
+        role="button"
+        aria-expanded="false"
+        aria-controls="appPromoMenu"
+    >
+        <i class="fa fa-globe"></i>
+        Website Management
+        <span class="chev"><i class="fa-solid fa-chevron-down"></i></span>
+    </a>
+
+    <div class="collapse" id="appPromoMenu">
+        <a
+            class="submenu"
+            href="/super-admin/website-management"
+        >
+            <i class="fa fa-edit"></i>
+            Manage Website
+        </a>
+        <a
+            class="submenu"
+            href="/super-admin/apk-management"
+        >
+            <i class="fa fa-mobile-screen"></i>
+            APK Management
+        </a>
+        <a
+            class="submenu"
+            href="/super-admin/support-numbers"
+        >
+            <i class="fa fa-headset"></i>
+            Amader Bill Support Numbers
+        </a>
+    </div>
+</li>
+
+
+
+            <!-- =================================================
+                 NOTICE BOARD
+            ================================================== -->
+
+            <li>
+
+                <a
+                    data-bs-toggle="collapse"
+                    href="#noticeMenu"
+                    role="button"
+                    aria-expanded="false"
+                    aria-controls="noticeMenu"
+                >
+                    <i class="fa fa-bullhorn"></i>
+                    Notice Board
+                    <span class="chev"><i class="fa-solid fa-chevron-down"></i></span>
+                </a>
+
+                <div class="collapse" id="noticeMenu">
+
+                    <a
+                        class="submenu"
+                        href="/super-admin/notices"
+                    >
+                        <i class="fa fa-list"></i>
+                        All Notices
+                    </a>
+
+                    <a
+                        class="submenu"
+                        href="/super-admin/notices/add"
+                    >
+                        <i class="fa fa-plus"></i>
+                        New Notice
+                    </a>
+
+                </div>
+
+            </li>
+
+
+            <!-- =================================================
+                 SOFTWARE UPDATE
+            ================================================== -->
+
+            <li>
+
+                <a
+                    data-bs-toggle="collapse"
+                    href="#updateMenu"
+                    role="button"
+                    aria-expanded="false"
+                    aria-controls="updateMenu"
+                >
+                    <i class="fa fa-sync-alt"></i>
+                    Software Update
+                    <span class="chev"><i class="fa-solid fa-chevron-down"></i></span>
+                </a>
+
+                <div class="collapse" id="updateMenu">
+                    <a
+                        class="submenu"
+                        href="/super-admin/upgrade"
+                    >
+                        <i class="fa fa-level-up-alt"></i>
+                        Upgrade
+                    </a>
+                    <a
+                        class="submenu"
+                        href="/software-billing"
+                    >
+                        <i class="fa fa-box-open"></i>
+                        Package Upgrade Requests
+                    </a>
+                </div>
+
+            </li>
+
+
+            <!-- =================================================
+                 AI HELP
+            ================================================== -->
+
+            <li>
+                <a
+                    data-bs-toggle="collapse"
+                    href="#superAdminAiHelpMenu"
+                    role="button"
+                    aria-expanded="false"
+                    aria-controls="superAdminAiHelpMenu"
+                >
+                    <i class="fas fa-robot"></i>
+                    AI Help
+                    <span class="chev"><i class="fa-solid fa-chevron-down"></i></span>
+                </a>
+                <div class="collapse" id="superAdminAiHelpMenu">
+                    <a class="submenu" href="/ai-help">
+                        <i class="fa fa-comments"></i>
+                        AI Help Chat
+                    </a>
+                    <a class="submenu" href="/ai-help/settings">
+                        <i class="fa fa-sliders-h"></i>
+                        AI Help Settings
+                    </a>
+                </div>
+            </li>
+
+
+            <!-- =================================================
+                 SUPPORT
+            ================================================== -->
+
+            <li>
+
+                <a
+                    data-bs-toggle="collapse"
+                    href="#supportMenu"
+                    role="button"
+                    aria-expanded="false"
+                    aria-controls="supportMenu"
+                >
+                    <i class="fa fa-headset"></i>
+                    Support / Problems
+                    <span class="chev"><i class="fa-solid fa-chevron-down"></i></span>
+                </a>
+
+                <div class="collapse" id="supportMenu">
+
+                    <a
+                        class="submenu"
+                        href="/support"
+                    >
+                        <i class="fa fa-life-ring"></i>
+                        ISP Support
+                    </a>
+
+                    <a
+                        class="submenu"
+                        href="/support/tickets"
+                    >
+                        <i class="fa fa-ticket-alt"></i>
+                        Support Tickets
+                    </a>
+
+                </div>
+
+            </li>
+
+
+            <!-- =================================================
+                 NETWORK
+            ================================================== -->
+
+            <li>
+
+                <a
+                    data-bs-toggle="collapse"
+                    href="#networkMenu"
+                    role="button"
+                    aria-expanded="false"
+                    aria-controls="networkMenu"
+                >
+                    <i class="fa fa-network-wired"></i>
+                    Network
+                    <span class="chev"><i class="fa-solid fa-chevron-down"></i></span>
+                </a>
+
+                <div class="collapse" id="networkMenu">
+
+                    <a
+                        class="submenu"
+                        href="/mikrotik"
+                    >
+                        <i class="fa fa-network-wired"></i>
+                        MikroTik
+                    </a>
+
+                    <a
+                        class="submenu"
+                        href="/olt"
+                    >
+                        <i class="fa fa-server"></i>
+                        OLT List
+                    </a>
+
+                    <a
+                        class="submenu"
+                        href="/olt/onu"
+                    >
+                        <i class="fa fa-project-diagram"></i>
+                        ONU List
+                    </a>
+
+                    <a
+                        class="submenu"
+                        href="/monitoring/interface"
+                    >
+                        <i class="fa fa-chart-line"></i>
+                        Interface Monitor
+                    </a>
+
+                    <a
+                        class="submenu"
+                        href="/monitoring"
+                    >
+                        <i class="fa fa-exclamation-triangle"></i>
+                        Live Fault
+                    </a>
+
+                </div>
+
+            </li>
+
+
+            <!-- Tutorial -->
+
+            <li>
+
+                <a href="/tutorial">
+
+                    <i class="fa fa-book"></i>
+                    Tutorial
+
+                </a>
+
+            </li>
+
+        </ul>
+
+    </div>
+
+
+    <!-- =====================================================
+         COMPANY USER SIDEBAR
+    ====================================================== -->
+
+    <div id="companySidebar" style="display:none;">
+
+        <ul>
+
+            <!-- Dashboard -->
+
+            <li>
+
+                <a href="/dashboard">
+
+                    <i class="fa-solid fa-house"></i>
+                    Dashboard
+
+                </a>
+
+            </li>
+
+
+            <!-- Area -->
+
+            <li>
+
+                <a href="/areas">
+
+                    <i class="fa-solid fa-location-dot"></i>
+                    Area
+
+                </a>
+
+            </li>
+
+
+            <!-- MikroTik -->
+
+            <li>
+
+                <a href="/mikrotik">
+
+                    <i class="fa-solid fa-basket-shopping"></i>
+                    MikroTik
+
+                </a>
+
+            </li>
+
+
+            <!-- =================================================
+                 OLT
+            ================================================== -->
+
+            <li>
+
+                <a
+                    data-bs-toggle="collapse"
+                    href="#oltMenu"
+                    role="button"
+                    aria-expanded="false"
+                    aria-controls="oltMenu"
+                >
+
+                    <i class="fa-solid fa-gear"></i>
+
+                    OLT Config
+
+                    <span class="chev"><i class="fa-solid fa-chevron-down"></i></span>
+
+                </a>
+
+
+                <div class="collapse" id="oltMenu">
+
+                    <a
+                        class="submenu"
+                        href="/olt"
+                    >
+                        <i class="fa-solid fa-hard-drive"></i>
+                        OLT List
+                    </a>
+
+                    <a
+                        class="submenu"
+                        href="/olt/onu"
+                    >
+                        <i class="fa-solid fa-users"></i>
+                        ONU List
+                    </a>
+                    
+                </div>
+
+            </li>
+
+
+            <!-- =================================================
+                 MONITORING
+            ================================================== -->
+
+            <li>
+
+                <a
+                    data-bs-toggle="collapse"
+                    href="#monitorMenu"
+                    role="button"
+                    aria-expanded="false"
+                    aria-controls="monitorMenu"
+                >
+
+                    <i class="fa-solid fa-desktop"></i>
+
+                    Monitoring
+
+                    <span class="chev"><i class="fa-solid fa-chevron-down"></i></span>
+
+                </a>
+
+
+                <div class="collapse" id="monitorMenu">
+
+                    <a
+                        class="submenu"
+                        href="/monitoring/interface"
+                    >
+                        <i class="fa-solid fa-ethernet"></i>
+                        Interface Monitor
+                    </a>
+
+                    <a
+                        class="submenu"
+                        href="/monitoring/customer-traffic"
+                    >
+                        <i class="fa-solid fa-chart-simple"></i>
+                        Customer Traffic
+                    </a>
+                      <a
+                        class="submenu"
+                        href="/olt_monitoring"
+                    >
+                        <i class="fa-solid fa-tower-broadcast"></i>
+                        OLT Monitoring
+                    </a>
+                    <a
+                        class="submenu"
+                        href="/monitoring"
+                    >
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        Live Fault
+                    </a>
+
+                </div>
+
+            </li>
+
+
+            <!-- =================================================
+                 CUSTOMERS
+            ================================================== -->
+
+            <li>
+
+                <a
+                    data-bs-toggle="collapse"
+                    href="#customerMenu"
+                    role="button"
+                    aria-expanded="false"
+                    aria-controls="customerMenu"
+                >
+
+                    <i class="fa-solid fa-users"></i>
+
+                    Customers
+
+                    <span class="chev"><i class="fa-solid fa-chevron-down"></i></span>
+
+                </a>
+
+
+                <div class="collapse" id="customerMenu">
+
+                    <a
+                        class="submenu"
+                        href="/customers"
+                    >
+                        <i class="fa-solid fa-users"></i>
+                        PPPoE Customers
+                    </a>
+
+                    <a
+                        class="submenu"
+                        href="/customers/active-pppoe"
+                    >
+                        <i class="fa-solid fa-user-check"></i>
+                        Active PPPoE
+                    </a>
+
+                    <a
+                        class="submenu"
+                        href="/customers/other"
+                    >
+                        <i class="fa-solid fa-user-group"></i>
+                        Other Customers
+                    </a>
+
+                </div>
+
+            </li>
+
+
+            <!-- =================================================
+                 REPORT
+            ================================================== -->
+
+            <li>
+
+                <a
+                    data-bs-toggle="collapse"
+                    href="#reportMenu"
+                    role="button"
+                    aria-expanded="false"
+                    aria-controls="reportMenu"
+                >
+
+                    <i class="fa-solid fa-chart-simple"></i>
+
+                    Report
+
+                    <span class="chev"><i class="fa-solid fa-chevron-down"></i></span>
+
+                </a>
+
+
+                <div class="collapse" id="reportMenu">
+
+                    <a
+                        class="submenu"
+                        href="/reports/collection"
+                    >
+                        <i class="fa-solid fa-chart-line"></i>
+                        Collection
+                    </a>
+
+                    <a
+                        class="submenu"
+                        href="/reports/reseller-collection"
+                    >
+                        <i class="fa-solid fa-user-group"></i>
+                        Reseller Collection
+                    </a>
+
+                    <a
+                        class="submenu"
+                        href="/reports/deposit"
+                    >
+                        <i class="fa-solid fa-money-bill-wave"></i>
+                        Deposit
+                    </a>
+
+                </div>
+
+            </li>
+
+
+            <!-- =================================================
+                 STAFF
+            ================================================== -->
+
+            <li>
+
+                <a
+                    data-bs-toggle="collapse"
+                    href="#STAFF"
+                    role="button"
+                    aria-expanded="false"
+                    aria-controls="STAFF"
+                >
+
+                    <i class="fa-solid fa-address-card"></i>
+
+                    Staff
+
+                    <span class="chev"><i class="fa-solid fa-chevron-down"></i></span>
+
+                </a>
+
+
+                <div class="collapse" id="STAFF">
+
+                    <a
+                        class="submenu"
+                        href="/staff/manager"
+                    >
+                        <i class="fa-solid fa-user-tie"></i>
+                        Manager
+                    </a>
+
+                    <a
+                        class="submenu"
+                        href="/staff/collector"
+                    >
+                        <i class="fa-solid fa-user-group"></i>
+                        Collector
+                    </a>
+
+                    <a
+                        class="submenu"
+                        href="/staff/employee"
+                    >
+                        <i class="fa-solid fa-id-badge"></i>
+                        Employee
+                    </a>
+
+                </div>
+
+            </li>
+
+
+            <!-- =================================================
+                 RESELLER
+            ================================================== -->
+
+            <li>
+
+                <a
+                    data-bs-toggle="collapse"
+                    href="#resellerMenu"
+                    role="button"
+                    aria-expanded="false"
+                    aria-controls="resellerMenu"
+                >
+
+                    <i class="fa-solid fa-circle-user"></i>
+
+                    Reseller
+
+                    <span class="chev"><i class="fa-solid fa-chevron-down"></i></span>
+
+                </a>
+
+
+                <div class="collapse" id="resellerMenu">
+
+                    <a
+                        class="submenu"
+                        href="/reseller"
+                    >
+                        <i class="fa-solid fa-user-group"></i>
+                        Reseller List
+                    </a>
+
+                    <a
+                        class="submenu"
+                        href="/reseller/recharge"
+                    >
+                        <i class="fa-solid fa-money-bill"></i>
+                        Recharge
+                    </a>
+
+                    <a
+                        class="submenu"
+                        href="/reseller/sms"
+                    >
+                        <i class="fa-solid fa-comment-dots"></i>
+                        SMS Request
+                    </a>
+
+                    <a
+                        class="submenu"
+                        href="/reseller/withdrawal"
+                    >
+                        <i class="fa-solid fa-wallet"></i>
+                        Withdrawal Payment
+                    </a>
+
+                </div>
+
+            </li>
+
+<!-- =================================================
+     BANDWIDTH
+================================================== -->
+
+<li>
+
+    <a
+        data-bs-toggle="collapse"
+        href="#bandwidthMenu"
+        role="button"
+        aria-expanded="false"
+        aria-controls="bandwidthMenu"
+    >
+
+        <i class="fa-solid fa-gauge-high"></i>
+
+        Bandwidth Sale
+
+        <span class="chev"><i class="fa-solid fa-chevron-down"></i></span>
+
+    </a>
+
+
+    <div class="collapse" id="bandwidthMenu">
+
+        <a
+            class="submenu"
+            href="/bandwidth/bandwidth"
+        >
+            <i class="fa-solid fa-gauge-high"></i>
+                        Bandwidth
+        </a>
+
+        <a
+            class="submenu"
+            href="/bandwidth/reseller"
+        >
+            <i class="fa-solid fa-user-group"></i>
+                        Reseller
+        </a>
+
+        <a
+            class="submenu"
+            href="/bandwidth/collection"
+        >
+            <i class="fa-solid fa-chart-line"></i>
+                        Collection
+        </a>
+
+    </div>
+
+</li>
+
+            <!-- =================================================
+                 CUSTOMER PUSH NOTIFICATIONS (ADMIN ONLY)
+            ================================================== -->
+
+            <li data-admin-only="true">
+                <a href="/customer-notifications">
+                    <i class="fa-solid fa-bell"></i>
+                    Customer Notifications
+                </a>
+            </li>
+
+
+            <!-- =================================================
+                 MESSAGE
+            ================================================== -->
+
+            <li>
+
+                <a
+                    data-bs-toggle="collapse"
+                    href="#messageMenu"
+                    role="button"
+                    aria-expanded="false"
+                    aria-controls="messageMenu"
+                >
+
+                    <i class="fa-brands fa-facebook-messenger"></i>
+
+                    Message
+
+                    <span class="chev"><i class="fa-solid fa-chevron-down"></i></span>
+
+                </a>
+
+
+                <div class="collapse" id="messageMenu">
+
+                    <a
+                        class="submenu"
+                        href="/message/send"
+                    >
+                        <i class="fa-solid fa-comment-dots"></i>
+                        Bulk Message
+                    </a>
+
+                    <a
+                        class="submenu"
+                        href="/message/template"
+                    >
+                        <i class="fa-solid fa-gear"></i>
+                        SMS Template
+                    </a>
+
+                    <a
+                        class="submenu"
+                        href="/message/log"
+                    >
+                        <i class="fa-solid fa-envelope-open"></i>
+                        Message Log
+                    </a>
+
+                </div>
+
+            </li>
+
+
+            <!-- =================================================
+                 ACCOUNTS
+            ================================================== -->
+
+            <li>
+
+                <a
+                    data-bs-toggle="collapse"
+                    href="#accountsMenu"
+                    role="button"
+                    aria-expanded="false"
+                    aria-controls="accountsMenu"
+                >
+
+                    <i class="fa-solid fa-wallet"></i>
+
+                    Accounts
+
+                    <span class="chev"><i class="fa-solid fa-chevron-down"></i></span>
+
+                </a>
+
+
+                <div class="collapse" id="accountsMenu">
+
+                    <a
+                        class="submenu"
+                        href="/accounts/expenditure"
+                    >
+                        <i class="fa-solid fa-money-check-dollar"></i>
+                        Expenditure
+                    </a>
+
+                    <a
+                        class="submenu"
+                        href="/accounts/invoices"
+                    >
+                        <i class="fa-solid fa-file-invoice"></i>
+                        Invoices
+                    </a>
+
+                </div>
+
+            </li>
+
+
+            <!-- =================================================
+                 SUPPORT
+            ================================================== -->
+
+            <li>
+
+                <a
+                    data-bs-toggle="collapse"
+                    href="#companySupportMenu"
+                    role="button"
+                    aria-expanded="false"
+                    aria-controls="companySupportMenu"
+                >
+
+                    <i class="fa-solid fa-headset"></i>
+
+                    Support
+
+                    <span class="chev"><i class="fa-solid fa-chevron-down"></i></span>
+
+                </a>
+
+
+<div class="collapse" id="companySupportMenu">
+    <a class="submenu" href="/support/tickets">
+        <i class="fa-solid fa-ticket"></i>
+                        Open Support Ticket
+    </a>
+    <a class="submenu" href="/support/numbers">
+        <i class="fa-solid fa-phone-volume"></i>
+                        Support Numbers
+    </a>
+    <a class="submenu" href="/support/package-change">
+        <i class="fa-solid fa-arrows-rotate"></i>
+                        Package Change
+    </a>
+</div>
+
+            </li>
+
+
+            <!-- AI Help -->
+
+            <!-- Activity Log -->
+
+            <li>
+
+                <a href="/activity">
+
+                    <i class="fa-regular fa-clock"></i>
+
+                    Activity Log
+
+                </a>
+
+            </li>
+
+
+            <!-- Amader billing Support -->
+
+<li>
+
+    <a
+        data-bs-toggle="collapse"
+        href="#netfeeMenu"
+        role="button"
+        aria-expanded="false"
+        aria-controls="netfeeMenu"
+    >
+
+        <i class="fa-solid fa-bell"></i>
+        Amader Bill Support
+
+        <span class="chev"><i class="fa-solid fa-chevron-down"></i></span>
+
+    </a>
+
+
+    <div class="collapse" id="netfeeMenu">
+
+        <a
+            class="submenu"
+            href="/amaderbill-support/support-portal"
+        >
+            <i class="fa-solid fa-bookmark"></i>
+                        Open support Ticket
+        </a>
+        <a
+            class="submenu"
+            href="/amaderbill-support/amaderbill-numbers"
+        >
+            <i class="fa-solid fa-phone"></i>
+                        Support Numbers
+        </a>
+        <a
+            class="submenu"
+            href="/software-billing/upgrade"
+        >
+            <i class="fa-solid fa-arrow-up"></i>
+                        Package Upgrade
+        </a>
+    </div>
+
+</li>
+
+<!-- Tutorial -->
+<li>
+    <a href="/help/tutorials">
+        <i class="fa-solid fa-video"></i>
+        Tutorial
+    </a>
+</li>
+
+        </ul>
+
+    </div>
+
+</div>

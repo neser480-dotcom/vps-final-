@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="">
+    <title>Manager</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="/assets/css/sidebar.css">
+    <link rel="stylesheet" href="/assets/css/topbar.css">
+    <link rel="stylesheet" href="/assets/css/theme.css">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <!-- collector.css এর স্টাইলই ম্যানেজার পেইজে লাগে। চাইলে কপি করে manager.css বানিয়ে এখানে বদলে নিন -->
+    <link rel="stylesheet" href="/assets/css/collector.css">
+
+    <style>
+        /* form, modal-content এর সরাসরি সন্তান না হওয়ায় body স্ক্রল করত না; এখানে ঠিক করা হলো */
+        .modal-dialog-scrollable .modal-content>form{display:flex;flex-direction:column;min-height:0;max-height:100%;overflow:hidden}
+        .modal-dialog-scrollable .modal-content>form>.modal-body{flex:1 1 auto;min-height:0;overflow-y:auto}
+
+        .pf-avatar svg{display:block}
+        .pf-avatar{width:96px;height:96px;margin:0 auto 14px;border-radius:50%;border:1px solid #333;
+            background:#e9ecef;color:#9aa0a6;font-size:46px;display:flex;align-items:flex-end;
+            justify-content:center;overflow:hidden}
+        .pf-name{font-size:19px;font-weight:600;color:#777;text-transform:uppercase;
+            border-bottom:1px solid #555;padding-bottom:10px;margin-bottom:6px}
+        .pf-table td{padding:10px 4px;border-bottom:1px solid #eee;font-size:14px}
+        .pf-table td:first-child{color:#2a8bb5;font-weight:600;width:35%}
+        .pf-table td:last-child{font-weight:700;color:#222}
+        .modal-title.green{color:#1db97a}
+        .col-form{max-width:440px;margin:0 auto}
+        .col-form .form-label{font-size:13px;margin-bottom:4px}
+    </style>
+<link rel="stylesheet" href="/assets/css/mobile-pages.css?v=20261125">
+</head>
+<body class="staff-page">
+
+<div id="sidebarContainer"></div>
+<div id="topbarContainer"></div>
+
+<div class="main-content">
+
+    <div id="pageAlert" class="alert d-none" role="alert"></div>
+
+    <!-- BLUE HEADER -->
+    <div class="staff-header-card">
+        <h1>Manager</h1>
+        <div class="staff-header-actions">
+            <button type="button" class="staff-icon-btn" id="refreshBtn" title="Refresh">
+                <i class="fa-solid fa-rotate-right"></i>
+            </button>
+            <button type="button" class="staff-icon-btn" id="addBtn" title="Add Manager">
+                <i class="fa-solid fa-user-plus"></i>
+            </button>
+            <a class="staff-icon-btn" href="/tutorial" title="Tutorial">
+                <i class="fa-solid fa-circle-play"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- WHITE BODY -->
+    <div class="staff-body-card">
+
+        <div class="staff-strip">
+            <div class="staff-total">
+                <i class="fa-solid fa-gear me-1"></i> Total Data:
+                <span class="staff-count-pill" id="totalData">0</span>
+            </div>
+            <div class="staff-search-wrap">
+                <input type="search" id="managerSearch" class="form-control" placeholder="Search"
+                       autocomplete="off">
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table staff-table">
+                <thead>
+                    <tr>
+                        <th data-sort="id"># <span class="sort-icon">↓↑</span></th>
+                        <th data-sort="name">Name <span class="sort-icon">↓↑</span></th>
+                        <th data-sort="mobile">Mobile <span class="sort-icon">↓↑</span></th>
+                        <th data-sort="email">E-mail <span class="sort-icon">↓↑</span></th>
+                        <th data-sort="address">Address <span class="sort-icon">↓↑</span></th>
+                        <th data-sort="status">Status <span class="sort-icon">↓↑</span></th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="managerTableBody">
+                    <tr><td colspan="7">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="staff-footer">© IRFAN IT - 2026</div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="modal fade" id="profileModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:400px">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title green"><span id="pf_title"></span> Profile</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="pf-avatar"><svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true"><rect width="100" height="100" fill="#ececec"/><circle cx="50" cy="38" r="17" fill="#9b9b9b"/><path d="M14 100c0-22 16-34 36-34s36 12 36 34z" fill="#9b9b9b"/></svg></div>
+                <div class="pf-name text-center" id="pf_name"></div>
+                <table class="pf-table w-100">
+                    <tr><td>Mobile :</td><td id="pf_mobile"></td></tr>
+                    <tr><td>Address :</td><td id="pf_address"></td></tr>
+                    <tr><td>E-mail :</td><td id="pf_email"></td></tr>
+                    <tr><td>NID No :</td><td id="pf_nid"></td></tr>
+                    <tr><td>Status :</td><td id="pf_status"></td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable staff-modal-wide">
+        <div class="modal-content">
+            <form id="editForm" novalidate>
+                <input type="hidden" id="ed_id">
+                <div class="modal-header">
+                    <h5 class="modal-title"><span id="ed_title"></span> 's Profile Edit</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <ul class="nav nav-tabs mb-3">
+                        <li class="nav-item"><button type="button" class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabProfile">Profile</button></li>
+                        <li class="nav-item"><button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#tabArea">Area</button></li>
+                        <li class="nav-item"><button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#tabPerm">Permissions</button></li>
+                    </ul>
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="tabProfile">
+                            <div class="col-form">
+                                <div class="mb-3"><label class="form-label">Name <span class="text-danger">*</span></label><input id="ed_name" class="form-control" required></div>
+                                <div class="mb-3"><label class="form-label">Mobile <span class="text-danger">*</span></label><input id="ed_mobile" class="form-control" required></div>
+                                <div class="mb-3"><label class="form-label">NID No <span class="text-danger">*</span></label><input id="ed_nid" class="form-control" placeholder="e.g. 10,13 or 17 digits" required></div>
+                                <div class="mb-3"><label class="form-label">Address <span class="text-danger">*</span></label><input id="ed_address" class="form-control" required></div>
+                                <div class="mb-3"><label class="form-label">E-mail <span class="text-danger">*</span></label><input id="ed_email" type="email" class="form-control" placeholder="***@mail.com" required></div>
+                                <div class="mb-3">
+                                    <label class="form-label d-block">Status <span class="text-danger">*</span></label>
+                                    <div class="d-flex flex-wrap gap-5">
+                                        <div class="form-check"><input class="form-check-input" type="radio" name="ed_status" id="edSt_active" value="active" checked><label class="form-check-label" for="edSt_active">Active</label></div>
+                                        <div class="form-check"><input class="form-check-input" type="radio" name="ed_status" id="edSt_inactive" value="inactive"><label class="form-check-label" for="edSt_inactive">Inactive</label></div>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label d-block">Add Staff</label>
+                                    <div class="form-check"><input class="form-check-input" type="checkbox" id="ed_add_staff"><label class="form-check-label" for="ed_add_staff">Add Staff</label></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tab-pane fade" id="tabArea"><div class="staff-area-box" id="areaList"></div></div>
+                        <div class="tab-pane fade" id="tabPerm">
+                            <div class="alert alert-warning d-none" id="noLoginNote">
+                                এই ম্যানেজারের লগইন নেই। Profile ট্যাবে <b>Add Staff</b> টিক দিলে লগইন তৈরি হবে এবং Permission সেভ হবে।
+                            </div>
+                            <div class="staff-perm-grid" id="permList"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ADD MANAGER MODAL -->
+<div class="modal fade" id="addModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable staff-modal-wide">
+        <div class="modal-content">
+            <form id="addForm" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Manager</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <ul class="nav nav-tabs mb-3">
+                        <li class="nav-item"><button type="button" class="nav-link active" data-bs-toggle="tab" data-bs-target="#addTabProfile">Profile</button></li>
+                        <li class="nav-item"><button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#addTabArea">Area</button></li>
+                        <li class="nav-item"><button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#addTabPerm">Permissions</button></li>
+                    </ul>
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="addTabProfile">
+                            <div class="col-form">
+                                <div class="mb-3"><label class="form-label">Name <span class="text-danger">*</span></label><input id="ad_name" class="form-control" placeholder="e.g. Name" required></div>
+                                <div class="mb-3"><label class="form-label">Mobile <span class="text-danger">*</span></label><input id="ad_mobile" class="form-control" placeholder="e.g. 01XXXXXXXXX" required></div>
+                                <div class="mb-3"><label class="form-label">NID No <span class="text-danger">*</span></label><input id="ad_nid" class="form-control" placeholder="e.g. 10,13 or 17 digits" required></div>
+                                <div class="mb-3"><label class="form-label">Address <span class="text-danger">*</span></label><input id="ad_address" class="form-control" required></div>
+                                <div class="mb-3"><label class="form-label">E-mail <span class="text-danger">*</span></label><input id="ad_email" type="email" class="form-control" placeholder="***@mail.com" required></div>
+                                <div class="mb-3">
+                                    <label class="form-label d-block">Status <span class="text-danger">*</span></label>
+                                    <div class="d-flex flex-wrap gap-5">
+                                        <div class="form-check"><input class="form-check-input" type="radio" name="ad_status" id="adSt_active" value="active" checked><label class="form-check-label" for="adSt_active">Active</label></div>
+                                        <div class="form-check"><input class="form-check-input" type="radio" name="ad_status" id="adSt_inactive" value="inactive"><label class="form-check-label" for="adSt_inactive">Inactive</label></div>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label d-block">Add Staff</label>
+                                    <div class="form-check"><input class="form-check-input" type="checkbox" id="ad_add_staff"><label class="form-check-label" for="ad_add_staff">Add Staff</label></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tab-pane fade" id="addTabArea"><div class="staff-area-box" id="addAreaList"></div></div>
+                        <div class="tab-pane fade" id="addTabPerm">
+                            <div class="alert alert-warning d-none" id="addNoLoginNote">
+                                Permission সেভ করতে Profile ট্যাবে <b>Add Staff</b> টিক দিন।
+                            </div>
+                            <div class="staff-perm-grid" id="addPermList"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Submit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:500px">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Delete Manager</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">Do you want to delete manager <b id="del_name"></b> ?</div>
+            <div class="modal-footer">
+                <input type="hidden" id="del_id">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="del_confirm">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- RESET PASSWORD MODAL -->
+<div class="modal fade" id="resetModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:400px">
+        <div class="modal-content">
+            <form id="resetForm" autocomplete="off">
+                <input type="hidden" id="rs_id">
+                <div class="modal-header">
+                    <h5 class="modal-title">Reset Password</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="px-3">
+                        <div class="form-check mb-3"><input class="form-check-input" type="radio" name="rs_mode" id="rsDefault" value="default" checked><label class="form-check-label" for="rsDefault">Default Password</label></div>
+                        <div class="form-check mb-3"><input class="form-check-input" type="radio" name="rs_mode" id="rsMobile" value="mobile"><label class="form-check-label" for="rsMobile">Mobile number password</label></div>
+                        <div class="form-check mb-2"><input class="form-check-input" type="radio" name="rs_mode" id="rsManual" value="manual"><label class="form-check-label" for="rsManual">Manually Password</label></div>
+                        <div class="d-none mt-2" id="rs_manual_box">
+                            <input id="rs_password" type="text" class="form-control" placeholder="New password (min 8 characters)" minlength="8" maxlength="72" autocomplete="new-password">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-outline-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ACTIVITY LOG MODAL -->
+<div class="modal fade" id="activityModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable staff-modal-wide">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><span id="act_title"></span> Activity Log</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning d-none" id="actNoLogin">
+                    এই ম্যানেজারের জন্য users টেবিলে লগইন অ্যাকাউন্ট পাওয়া যায়নি।
+                </div>
+                <div class="table-responsive">
+                    <table class="table staff-table">
+                        <thead><tr><th>#</th><th>Action</th><th>Description</th><th>Module</th><th>IP Address</th><th>Date</th></tr></thead>
+                        <tbody id="actBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<input type="hidden" id="csrfTokenInput" value="">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/assets/js/sidebar-loader.js?v=20261009"></script>
+<script src="/assets/js/topbar-loader.js?v=20261009"></script>
+<script src="/assets/js/manager.js"></script>
+<script src="/assets/js/i18n.js?v=mw7ynpem"></script>
+</body>
+</html>

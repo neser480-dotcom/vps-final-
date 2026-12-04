@@ -1,0 +1,2716 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Payment Gateways</title>
+
+
+    <!-- Bootstrap -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+
+    <!-- Font Awesome -->
+    <link
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+        rel="stylesheet"
+    >
+
+
+    <!-- Existing Dashboard CSS -->
+    <link
+        rel="stylesheet"
+        href="/assets/css/sidebar.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/assets/css/topbar.css"
+    >
+
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+
+        body {
+            margin: 0;
+            background: #f5f7fb;
+        }
+
+
+        .main-content {
+            padding: 25px;
+        }
+
+
+        .gateway-wrapper {
+            max-width: 1150px;
+            margin: 0 auto;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | PAGE HEADER
+        |--------------------------------------------------------------------------
+        */
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+
+        .page-title {
+            margin: 0;
+            font-size: 25px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+
+        .page-subtitle {
+            margin-top: 5px;
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | NOTICE
+        |--------------------------------------------------------------------------
+        */
+
+        .security-alert {
+            background: #fff8e1;
+            border: 1px solid #ffe69c;
+            color: #664d03;
+            border-radius: 10px;
+            padding: 15px 17px;
+            margin-bottom: 20px;
+        }
+
+
+        .security-alert i {
+            margin-right: 7px;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | GATEWAY CARD
+        |--------------------------------------------------------------------------
+        */
+
+        .gateway-card {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow:
+                0 4px 20px rgba(0, 0, 0, .06);
+            margin-bottom: 18px;
+            overflow: hidden;
+        }
+
+
+        .gateway-header {
+            padding: 20px 22px;
+            border-bottom: 1px solid #e9ecef;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+
+        .gateway-heading {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
+
+        .gateway-icon {
+            width: 52px;
+            height: 52px;
+            min-width: 52px;
+
+            border-radius: 12px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: #f1f5f9;
+
+            color: #0d6efd;
+
+            font-size: 22px;
+        }
+
+
+        .gateway-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+
+        .gateway-description {
+            margin-top: 3px;
+            color: #6c757d;
+            font-size: 13px;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | STATUS
+        |--------------------------------------------------------------------------
+        */
+
+        .gateway-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+
+            padding: 6px 11px;
+
+            border-radius: 30px;
+
+            font-size: 12px;
+            font-weight: 600;
+
+            white-space: nowrap;
+        }
+
+
+        .gateway-status.enabled {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+
+        .gateway-status.disabled {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | BODY
+        |--------------------------------------------------------------------------
+        */
+
+        .gateway-body {
+            padding: 22px;
+            display: none;
+        }
+
+
+        .gateway-card.open .gateway-body {
+            display: block;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | CONFIGURATION
+        |--------------------------------------------------------------------------
+        */
+
+        .config-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+
+
+        .config-section:last-child {
+            margin-bottom: 0;
+        }
+
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #343a40;
+            margin-bottom: 14px;
+        }
+
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+
+        .form-control,
+        .form-select {
+            min-height: 43px;
+            border-radius: 7px;
+        }
+
+
+        .form-text {
+            font-size: 12px;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | SWITCH
+        |--------------------------------------------------------------------------
+        */
+
+        .gateway-switch {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+
+        .form-switch .form-check-input {
+            width: 2.7em;
+            height: 1.4em;
+            cursor: pointer;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | BUTTONS
+        |--------------------------------------------------------------------------
+        */
+
+        .gateway-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 9px;
+            margin-top: 18px;
+        }
+
+
+        .toggle-config {
+            min-width: 105px;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | PAYMENT PURPOSE
+        |--------------------------------------------------------------------------
+        */
+
+        .purpose-box {
+            border: 1px solid #dee2e6;
+            background: #fff;
+            border-radius: 8px;
+            padding: 13px;
+        }
+
+
+        .purpose-box .form-check {
+            margin-bottom: 8px;
+        }
+
+
+        .purpose-box .form-check:last-child {
+            margin-bottom: 0;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | INFO
+        |--------------------------------------------------------------------------
+        */
+
+        .gateway-info {
+            font-size: 12px;
+            color: #6c757d;
+            background: #fff;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | MESSAGE
+        |--------------------------------------------------------------------------
+        */
+
+        #messageBox {
+            display: none;
+        }
+
+
+        #messageBox.show {
+            display: block;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | MOBILE
+        |--------------------------------------------------------------------------
+        */
+
+        @media (max-width: 767px) {
+
+            .main-content {
+                padding: 15px;
+            }
+
+
+            .page-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+
+            .page-header .btn {
+                width: 100%;
+            }
+
+
+            .gateway-header {
+                align-items: flex-start;
+            }
+
+
+            .gateway-heading {
+                align-items: flex-start;
+            }
+
+
+            .gateway-status {
+                display: none;
+            }
+
+
+            .gateway-body {
+                padding: 15px;
+            }
+
+
+            .gateway-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+
+            .gateway-actions .btn {
+                width: 100%;
+            }
+
+        }
+
+
+        @media print {
+
+            #sidebarContainer,
+            #topbarContainer,
+            .page-header,
+            .security-alert,
+            .gateway-actions {
+                display: none !important;
+            }
+
+
+            .main-content {
+                padding: 0;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- Sidebar -->
+
+    <div id="sidebarContainer"></div>
+
+
+    <!-- Topbar -->
+
+    <div id="topbarContainer"></div>
+
+
+    <!-- Main -->
+
+    <div class="main-content">
+
+        <div class="gateway-wrapper">
+
+
+            <!-- PAGE HEADER -->
+
+            <div class="page-header">
+
+                <div>
+
+                    <h1 class="page-title">
+
+                        <i class="fa-solid fa-credit-card me-2"></i>
+
+                        Payment Gateways
+
+                    </h1>
+
+
+                    <div class="page-subtitle">
+
+                        Manage payment gateways for customer bills
+                        and software billing.
+
+                    </div>
+
+                </div>
+
+
+                <a
+                    href="/billing"
+                    class="btn btn-outline-secondary"
+                >
+
+                    <i class="fa-solid fa-arrow-left me-1"></i>
+
+                    Back to Billing
+
+                </a>
+
+            </div>
+
+
+            <!-- SECURITY -->
+
+            <div class="security-alert">
+
+                <i class="fa-solid fa-shield-halved"></i>
+
+                <strong>Security:</strong>
+
+                Gateway credentials are sensitive.
+                They must be stored and processed server-side.
+                This page does not expose credentials to public
+                payment pages.
+
+            </div>
+
+
+            <!-- MESSAGE -->
+
+            <div
+                id="messageBox"
+                class="alert"
+            ></div>
+
+            <div class="gateway-card open" id="sharedBar" style="margin-bottom:16px;">
+                <div class="gateway-body" style="display:block;">
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="gwScope">Merchant Account</label>
+                            <select class="form-select" id="gwScope">
+                                <option value="central">Central - Software fee (registration / monthly)</option>
+                                <option value="customer">ISP account - Customer bills</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4" id="gwCompanyBox">
+                            <label class="form-label" for="gwCompanyId">ISP Company ID</label>
+                            <input type="number" min="1" class="form-control" id="gwCompanyId"
+                                   autocomplete="off" placeholder="Which ISP these credentials belong to">
+                        </div>
+
+                        <div class="col-md-4" id="gwSlugBox">
+                            <label class="form-label" for="gwSlug">Customer Payment Link Name</label>
+                            <input type="text" class="form-control" id="gwSlug" maxlength="40"
+                                   autocomplete="off" placeholder="e.g. my-isp">
+                            <div class="form-text">Customers pay without login at /api/payment-gateway/pay/&lt;name&gt;</div>
+                        </div>
+
+                    </div>
+                    <div class="form-text mt-2">
+                        Rocket and Bank have no payment-confirmation API, so they stay on Manual Submit.
+                        A blank secret field keeps the saved value.
+                    </div>
+                </div>
+            </div>
+
+
+
+            <!-- ===================================================== -->
+            <!-- BKASH -->
+            <!-- ===================================================== -->
+
+            <div
+                class="gateway-card"
+                data-gateway="bkash"
+            >
+
+                <div class="gateway-header">
+
+                    <div class="gateway-heading">
+
+                        <div class="gateway-icon">
+
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+
+                        </div>
+
+
+                        <div>
+
+                            <div class="gateway-name">
+                                bKash
+                            </div>
+
+                            <div class="gateway-description">
+                                bKash Merchant / Checkout API
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        class="gateway-status disabled"
+                        data-status="bkash"
+                    >
+
+                        <i class="fa-solid fa-circle"></i>
+
+                        Disabled
+
+                    </div>
+
+                </div>
+
+
+                <div class="gateway-body">
+
+
+                    <div class="config-section">
+
+                        <div class="section-title">
+                            Gateway Status
+                        </div>
+
+
+                        <div class="form-check form-switch">
+
+                            <input
+                                class="form-check-input gateway-enabled"
+                                type="checkbox"
+                                data-gateway="bkash"
+                                id="bkashEnabled"
+                            >
+
+                            <label
+                                class="form-check-label fw-semibold"
+                                for="bkashEnabled"
+                            >
+                                Enable bKash
+                            </label>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="config-section">
+
+                        <div class="section-title">
+                            Payment Purpose
+                        </div>
+
+
+                        <div class="purpose-box">
+
+                            <div class="form-check">
+
+                                <input
+                                    class="form-check-input"
+                                    type="checkbox"
+                                    id="bkashCustomerBill"
+                                    checked
+                                >
+
+                                <label
+                                    class="form-check-label"
+                                    for="bkashCustomerBill"
+                                >
+                                    Customer Bill / Recharge
+                                </label>
+
+                            </div>
+
+
+                            <div class="form-check">
+
+                                <input
+                                    class="form-check-input"
+                                    type="checkbox"
+                                    id="bkashSoftwareBill"
+                                    checked
+                                >
+
+                                <label
+                                    class="form-check-label"
+                                    for="bkashSoftwareBill"
+                                >
+                                    Software Registration / Billing
+                                </label>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="config-section">
+
+                        <div class="section-title">
+                            bKash API Configuration
+                        </div>
+
+
+                        <div class="row g-3">
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    class="form-label"
+                                    for="bkashAppKey"
+                                >
+                                    App Key
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="bkashAppKey"
+                                    autocomplete="off"
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    class="form-label"
+                                    for="bkashAppSecret"
+                                >
+                                    App Secret
+                                </label>
+
+                                <input
+                                    type="password"
+                                    class="form-control"
+                                    id="bkashAppSecret"
+                                    autocomplete="new-password"
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    class="form-label"
+                                    for="bkashUsername"
+                                >
+                                    Username
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="bkashUsername"
+                                    autocomplete="off"
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    class="form-label"
+                                    for="bkashPassword"
+                                >
+                                    Password
+                                </label>
+
+                                <input
+                                    type="password"
+                                    class="form-control"
+                                    id="bkashPassword"
+                                    autocomplete="new-password"
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    class="form-label"
+                                    for="bkashEnvironment"
+                                >
+                                    Environment
+                                </label>
+
+                                <select
+                                    class="form-select"
+                                    id="bkashEnvironment"
+                                >
+
+                                    <option value="sandbox">
+                                        Sandbox
+                                    </option>
+
+                                    <option value="live">
+                                        Live
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    class="form-label"
+                                    for="bkashCallback"
+                                >
+                                    Callback / Return URL
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="bkashCallback"
+                                    placeholder="/api/payments/bkash/callback"
+                                >
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="gateway-info">
+
+                        bKash payment must be verified server-side
+                        before a payment is marked as paid.
+
+                    </div>
+
+
+                    <div class="gateway-actions">
+
+                        <button
+                            type="button"
+                            class="btn btn-primary save-gateway"
+                            data-gateway="bkash"
+                        >
+
+                            <i class="fa-solid fa-floppy-disk me-1"></i>
+
+                            Save bKash
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ===================================================== -->
+            <!-- NAGAD -->
+            <!-- ===================================================== -->
+
+            <div
+                class="gateway-card"
+                data-gateway="nagad"
+            >
+
+                <div class="gateway-header">
+
+                    <div class="gateway-heading">
+
+                        <div class="gateway-icon">
+
+                            <i class="fa-solid fa-mobile-screen"></i>
+
+                        </div>
+
+
+                        <div>
+
+                            <div class="gateway-name">
+                                Nagad
+                            </div>
+
+                            <div class="gateway-description">
+                                Nagad Merchant Payment API
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        class="gateway-status disabled"
+                        data-status="nagad"
+                    >
+
+                        <i class="fa-solid fa-circle"></i>
+
+                        Disabled
+
+                    </div>
+
+                </div>
+
+
+                <div class="gateway-body">
+
+
+                    <div class="config-section">
+
+                        <div class="section-title">
+                            Gateway Status
+                        </div>
+
+
+                        <div class="form-check form-switch">
+
+                            <input
+                                class="form-check-input gateway-enabled"
+                                type="checkbox"
+                                data-gateway="nagad"
+                                id="nagadEnabled"
+                            >
+
+                            <label
+                                class="form-check-label fw-semibold"
+                                for="nagadEnabled"
+                            >
+                                Enable Nagad
+                            </label>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="config-section">
+
+                        <div class="section-title">
+                            Payment Purpose
+                        </div>
+
+
+                        <div class="purpose-box">
+
+                            <div class="form-check">
+
+                                <input
+                                    class="form-check-input"
+                                    type="checkbox"
+                                    id="nagadCustomerBill"
+                                    checked
+                                >
+
+                                <label
+                                    class="form-check-label"
+                                    for="nagadCustomerBill"
+                                >
+                                    Customer Bill / Recharge
+                                </label>
+
+                            </div>
+
+
+                            <div class="form-check">
+
+                                <input
+                                    class="form-check-input"
+                                    type="checkbox"
+                                    id="nagadSoftwareBill"
+                                    checked
+                                >
+
+                                <label
+                                    class="form-check-label"
+                                    for="nagadSoftwareBill"
+                                >
+                                    Software Registration / Billing
+                                </label>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="config-section">
+
+                        <div class="section-title">
+                            Nagad API Configuration
+                        </div>
+
+
+                        <div class="row g-3">
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    class="form-label"
+                                    for="nagadMerchantId"
+                                >
+                                    Merchant ID
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="nagadMerchantId"
+                                    autocomplete="off"
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    class="form-label"
+                                    for="nagadPublicKey"
+                                >
+                                    Public Key
+                                </label>
+
+                                <textarea
+                                    class="form-control"
+                                    id="nagadPublicKey"
+                                    rows="4"
+                                    autocomplete="off"
+                                    spellcheck="false"
+                                    style="font-family:monospace;font-size:12px;"
+                                    placeholder="Nagad PG public key (PEM or base64). Leave blank to keep the saved key."
+                                ></textarea>
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    class="form-label"
+                                    for="nagadPrivateKey"
+                                >
+                                    Private Key
+                                </label>
+
+                                <textarea
+                                    class="form-control"
+                                    id="nagadPrivateKey"
+                                    rows="4"
+                                    autocomplete="off"
+                                    spellcheck="false"
+                                    style="font-family:monospace;font-size:12px;"
+                                    placeholder="Merchant private key (PEM or base64). Leave blank to keep the saved key."
+                                ></textarea>
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    class="form-label"
+                                    for="nagadEnvironment"
+                                >
+                                    Environment
+                                </label>
+
+                                <select
+                                    class="form-select"
+                                    id="nagadEnvironment"
+                                >
+
+                                    <option value="sandbox">
+                                        Sandbox
+                                    </option>
+
+                                    <option value="live">
+                                        Live
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    class="form-label"
+                                    for="nagadMerchantNumber"
+                                >
+                                    Merchant Wallet Number (optional)
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="nagadMerchantNumber"
+                                    autocomplete="off"
+                                >
+
+                            </div>
+
+
+                            <div class="col-12">
+
+                                <label
+                                    class="form-label"
+                                    for="nagadCallback"
+                                >
+                                    Callback URL (automatic)
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="nagadCallback"
+                                    readonly
+                                    value="/api/payment-gateway/nagad/callback/&lt;transaction&gt;"
+                                >
+
+                                <div class="form-text">
+                                    Created automatically for every payment. Nothing to enter here.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="gateway-actions">
+
+                        <button
+                            type="button"
+                            class="btn btn-primary save-gateway"
+                            data-gateway="nagad"
+                        >
+
+                            <i class="fa-solid fa-floppy-disk me-1"></i>
+
+                            Save Nagad
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ===================================================== -->
+            <!-- ROCKET -->
+            <!-- ===================================================== -->
+
+            <div
+                class="gateway-card"
+                data-gateway="rocket"
+            >
+
+                <div class="gateway-header">
+
+                    <div class="gateway-heading">
+
+                        <div class="gateway-icon">
+
+                            <i class="fa-solid fa-wallet"></i>
+
+                        </div>
+
+
+                        <div>
+
+                            <div class="gateway-name">
+                                Rocket
+                            </div>
+
+                            <div class="gateway-description">
+                                Rocket / DBBL payment configuration
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        class="gateway-status disabled"
+                        data-status="rocket"
+                    >
+
+                        <i class="fa-solid fa-circle"></i>
+
+                        Disabled
+
+                    </div>
+
+                </div>
+
+
+                <div class="gateway-body">
+
+
+                    <div class="config-section">
+
+                        <div class="form-check form-switch">
+
+                            <input
+                                class="form-check-input gateway-enabled"
+                                type="checkbox"
+                                data-gateway="rocket"
+                                id="rocketEnabled"
+                            >
+
+                            <label
+                                class="form-check-label fw-semibold"
+                                for="rocketEnabled"
+                            >
+                                Enable Rocket
+                            </label>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="config-section">
+
+                        <div class="section-title">
+                            Payment Purpose
+                        </div>
+
+
+                        <div class="purpose-box">
+
+                            <div class="form-check">
+
+                                <input
+                                    class="form-check-input"
+                                    type="checkbox"
+                                    id="rocketCustomerBill"
+                                    checked
+                                >
+
+                                <label
+                                    class="form-check-label"
+                                    for="rocketCustomerBill"
+                                >
+                                    Customer Bill / Recharge
+                                </label>
+
+                            </div>
+
+
+                            <div class="form-check">
+
+                                <input
+                                    class="form-check-input"
+                                    type="checkbox"
+                                    id="rocketSoftwareBill"
+                                    checked
+                                >
+
+                                <label
+                                    class="form-check-label"
+                                    for="rocketSoftwareBill"
+                                >
+                                    Software Registration / Billing
+                                </label>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="config-section">
+
+                        <div class="section-title">
+                            Rocket Configuration
+                        </div>
+
+
+                        <div class="row g-3">
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    class="form-label"
+                                    for="rocketMerchant"
+                                >
+                                    Merchant / Account ID
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="rocketMerchant"
+                                    autocomplete="off"
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    class="form-label"
+                                    for="rocketApiKey"
+                                >
+                                    API Key
+                                </label>
+
+                                <input
+                                    type="password"
+                                    class="form-control"
+                                    id="rocketApiKey"
+                                    autocomplete="new-password"
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    class="form-label"
+                                    for="rocketEnvironment"
+                                >
+                                    Environment
+                                </label>
+
+                                <select
+                                    class="form-select"
+                                    id="rocketEnvironment"
+                                >
+
+                                    <option value="sandbox">
+                                        Sandbox
+                                    </option>
+
+                                    <option value="live">
+                                        Live
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    class="form-label"
+                                    for="rocketCallback"
+                                >
+                                    Callback URL
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="rocketCallback"
+                                    placeholder="/api/payments/rocket/callback"
+                                >
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="gateway-info">
+
+                        Rocket credentials and API fields depend on
+                        the merchant integration provided by DBBL.
+
+                    </div>
+
+
+                    <div class="gateway-actions">
+
+                        <button
+                            type="button"
+                            class="btn btn-primary save-gateway"
+                            data-gateway="rocket"
+                        >
+
+                            <i class="fa-solid fa-floppy-disk me-1"></i>
+
+                            Save Rocket
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ===================================================== -->
+            <!-- BANK -->
+            <!-- ===================================================== -->
+
+            <div
+                class="gateway-card"
+                data-gateway="bank"
+            >
+
+                <div class="gateway-header">
+
+                    <div class="gateway-heading">
+
+                        <div class="gateway-icon">
+
+                            <i class="fa-solid fa-building-columns"></i>
+
+                        </div>
+
+
+                        <div>
+
+                            <div class="gateway-name">
+                                Bank
+                            </div>
+
+                            <div class="gateway-description">
+                                Manual bank transfer / bank payment
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        class="gateway-status disabled"
+                        data-status="bank"
+                    >
+
+                        <i class="fa-solid fa-circle"></i>
+
+                        Disabled
+
+                    </div>
+
+                </div>
+
+
+                <div class="gateway-body">
+
+
+                    <div class="config-section">
+
+                        <div class="form-check form-switch">
+
+                            <input
+                                class="form-check-input gateway-enabled"
+                                type="checkbox"
+                                data-gateway="bank"
+                                id="bankEnabled"
+                            >
+
+                            <label
+                                class="form-check-label fw-semibold"
+                                for="bankEnabled"
+                            >
+                                Enable Bank Payment
+                            </label>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="config-section">
+
+                        <div class="section-title">
+                            Payment Purpose
+                        </div>
+
+
+                        <div class="purpose-box">
+
+                            <div class="form-check">
+
+                                <input
+                                    class="form-check-input"
+                                    type="checkbox"
+                                    id="bankCustomerBill"
+                                    checked
+                                >
+
+                                <label
+                                    class="form-check-label"
+                                    for="bankCustomerBill"
+                                >
+                                    Customer Bill / Recharge
+                                </label>
+
+                            </div>
+
+
+                            <div class="form-check">
+
+                                <input
+                                    class="form-check-input"
+                                    type="checkbox"
+                                    id="bankSoftwareBill"
+                                    checked
+                                >
+
+                                <label
+                                    class="form-check-label"
+                                    for="bankSoftwareBill"
+                                >
+                                    Software Registration / Billing
+                                </label>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="config-section">
+
+                        <div class="section-title">
+                            Bank Account Information
+                        </div>
+
+
+                        <div class="row g-3">
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    class="form-label"
+                                    for="bankName"
+                                >
+                                    Bank Name
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="bankName"
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    class="form-label"
+                                    for="bankBranch"
+                                >
+                                    Branch
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="bankBranch"
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    class="form-label"
+                                    for="bankAccountName"
+                                >
+                                    Account Name
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="bankAccountName"
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    class="form-label"
+                                    for="bankAccountNumber"
+                                >
+                                    Account Number
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="bankAccountNumber"
+                                >
+
+                            </div>
+
+
+                            <div class="col-12">
+
+                                <label
+                                    class="form-label"
+                                    for="bankInstructions"
+                                >
+                                    Payment Instructions
+                                </label>
+
+                                <textarea
+                                    class="form-control"
+                                    id="bankInstructions"
+                                    rows="3"
+                                    placeholder="Enter instructions shown to customers..."
+                                ></textarea>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="gateway-info">
+
+                        Bank payments should remain pending until
+                        an authorized administrator verifies the
+                        transaction.
+
+                    </div>
+
+
+                    <div class="gateway-actions">
+
+                        <button
+                            type="button"
+                            class="btn btn-primary save-gateway"
+                            data-gateway="bank"
+                        >
+
+                            <i class="fa-solid fa-floppy-disk me-1"></i>
+
+                            Save Bank
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ===================================================== -->
+            <!-- SSLCOMMERZ -->
+            <!-- ===================================================== -->
+
+            <div
+                class="gateway-card"
+                data-gateway="sslcommerz"
+            >
+
+                <div class="gateway-header">
+
+                    <div class="gateway-heading">
+
+                        <div class="gateway-icon">
+
+                            <i class="fa-solid fa-globe"></i>
+
+                        </div>
+
+
+                        <div>
+
+                            <div class="gateway-name">
+                                SSLCommerz
+                            </div>
+
+                            <div class="gateway-description">
+                                Online payment gateway
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        class="gateway-status disabled"
+                        data-status="sslcommerz"
+                    >
+
+                        <i class="fa-solid fa-circle"></i>
+
+                        Disabled
+
+                    </div>
+
+                </div>
+
+
+                <div class="gateway-body">
+
+
+                    <div class="config-section">
+
+                        <div class="form-check form-switch">
+
+                            <input
+                                class="form-check-input gateway-enabled"
+                                type="checkbox"
+                                data-gateway="sslcommerz"
+                                id="sslEnabled"
+                            >
+
+                            <label
+                                class="form-check-label fw-semibold"
+                                for="sslEnabled"
+                            >
+                                Enable SSLCommerz
+                            </label>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="config-section">
+
+                        <div class="section-title">
+                            Payment Purpose
+                        </div>
+
+
+                        <div class="purpose-box">
+
+                            <div class="form-check">
+
+                                <input
+                                    class="form-check-input"
+                                    type="checkbox"
+                                    id="sslCustomerBill"
+                                    checked
+                                >
+
+                                <label
+                                    class="form-check-label"
+                                    for="sslCustomerBill"
+                                >
+                                    Customer Bill / Recharge
+                                </label>
+
+                            </div>
+
+
+                            <div class="form-check">
+
+                                <input
+                                    class="form-check-input"
+                                    type="checkbox"
+                                    id="sslSoftwareBill"
+                                    checked
+                                >
+
+                                <label
+                                    class="form-check-label"
+                                    for="sslSoftwareBill"
+                                >
+                                    Software Registration / Billing
+                                </label>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="config-section">
+
+                        <div class="section-title">
+                            SSLCommerz Configuration
+                        </div>
+
+
+                        <div class="row g-3">
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    class="form-label"
+                                    for="sslStoreId"
+                                >
+                                    Store ID
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="sslStoreId"
+                                    autocomplete="off"
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    class="form-label"
+                                    for="sslStorePassword"
+                                >
+                                    Store Password
+                                </label>
+
+                                <input
+                                    type="password"
+                                    class="form-control"
+                                    id="sslStorePassword"
+                                    autocomplete="new-password"
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    class="form-label"
+                                    for="sslEnvironment"
+                                >
+                                    Environment
+                                </label>
+
+                                <select
+                                    class="form-select"
+                                    id="sslEnvironment"
+                                >
+
+                                    <option value="sandbox">
+                                        Sandbox
+                                    </option>
+
+                                    <option value="live">
+                                        Live
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    class="form-label"
+                                    for="sslCurrency"
+                                >
+                                    Currency
+                                </label>
+
+                                <select
+                                    class="form-select"
+                                    id="sslCurrency"
+                                >
+
+                                    <option value="BDT">
+                                        BDT - Bangladeshi Taka
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+
+                            <div class="col-12">
+
+                                <label
+                                    class="form-label"
+                                    for="sslCallback"
+                                >
+                                    Callback / IPN URL
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="sslCallback"
+                                    placeholder="/api/payments/sslcommerz/ipn"
+                                >
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="gateway-info">
+
+                        SSLCommerz payment must be verified using
+                        the server-side validation process before
+                        the related invoice or customer payment is
+                        marked as paid.
+
+                    </div>
+
+
+                    <div class="gateway-actions">
+
+                        <button
+                            type="button"
+                            class="btn btn-primary save-gateway"
+                            data-gateway="sslcommerz"
+                        >
+
+                            <i class="fa-solid fa-floppy-disk me-1"></i>
+
+                            Save SSLCommerz
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ===================================================== -->
+            <!-- SHURJOPAY -->
+            <!-- ===================================================== -->
+
+            <div
+                class="gateway-card"
+                data-gateway="shurjopay"
+            >
+
+                <div class="gateway-header">
+
+                    <div class="gateway-heading">
+
+                        <div class="gateway-icon">
+
+                            <i class="fa-solid fa-money-check-dollar"></i>
+
+                        </div>
+
+
+                        <div>
+
+                            <div class="gateway-name">
+                                ShurjoPay
+                            </div>
+
+                            <div class="gateway-description">
+                                ShurjoPay online payment gateway
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        class="gateway-status disabled"
+                        data-status="shurjopay"
+                    >
+
+                        <i class="fa-solid fa-circle"></i>
+
+                        Disabled
+
+                    </div>
+
+                </div>
+
+
+                <div class="gateway-body">
+
+
+                    <div class="config-section">
+
+                        <div class="form-check form-switch">
+
+                            <input
+                                class="form-check-input gateway-enabled"
+                                type="checkbox"
+                                data-gateway="shurjopay"
+                                id="shurjopayEnabled"
+                            >
+
+                            <label
+                                class="form-check-label fw-semibold"
+                                for="shurjopayEnabled"
+                            >
+                                Enable ShurjoPay
+                            </label>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="config-section">
+
+                        <div class="section-title">
+                            Payment Purpose
+                        </div>
+
+
+                        <div class="purpose-box">
+
+                            <div class="form-check">
+
+                                <input
+                                    class="form-check-input"
+                                    type="checkbox"
+                                    id="shurjopayCustomerBill"
+                                    checked
+                                >
+
+                                <label
+                                    class="form-check-label"
+                                    for="shurjopayCustomerBill"
+                                >
+                                    Customer Bill / Recharge
+                                </label>
+
+                            </div>
+
+
+                            <div class="form-check">
+
+                                <input
+                                    class="form-check-input"
+                                    type="checkbox"
+                                    id="shurjopaySoftwareBill"
+                                    checked
+                                >
+
+                                <label
+                                    class="form-check-label"
+                                    for="shurjopaySoftwareBill"
+                                >
+                                    Software Registration / Billing
+                                </label>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="config-section">
+
+                        <div class="section-title">
+                            ShurjoPay Configuration
+                        </div>
+
+
+                        <div class="row g-3">
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    class="form-label"
+                                    for="shurjopayUsername"
+                                >
+                                    Username
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="shurjopayUsername"
+                                    autocomplete="off"
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    class="form-label"
+                                    for="shurjopayPassword"
+                                >
+                                    Password
+                                </label>
+
+                                <input
+                                    type="password"
+                                    class="form-control"
+                                    id="shurjopayPassword"
+                                    autocomplete="new-password"
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    class="form-label"
+                                    for="shurjopayPrefix"
+                                >
+                                    Prefix
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="shurjopayPrefix"
+                                    autocomplete="off"
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    class="form-label"
+                                    for="shurjopayEnvironment"
+                                >
+                                    Environment
+                                </label>
+
+                                <select
+                                    class="form-select"
+                                    id="shurjopayEnvironment"
+                                >
+
+                                    <option value="sandbox">
+                                        Sandbox
+                                    </option>
+
+                                    <option value="live">
+                                        Live
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+
+                            <div class="col-12">
+
+                                <label
+                                    class="form-label"
+                                    for="shurjopayCallback"
+                                >
+                                    Callback / Return URL
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="shurjopayCallback"
+                                    placeholder="/api/payments/shurjopay/callback"
+                                >
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="gateway-info">
+
+                        ShurjoPay credentials must be kept server-side.
+                        Payment verification must happen before the
+                        invoice is marked as paid.
+
+                    </div>
+
+
+                    <div class="gateway-actions">
+
+                        <button
+                            type="button"
+                            class="btn btn-primary save-gateway"
+                            data-gateway="shurjopay"
+                        >
+
+                            <i class="fa-solid fa-floppy-disk me-1"></i>
+
+                            Save ShurjoPay
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+    <!-- Bootstrap -->
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    ></script>
+
+
+    <!-- Existing loaders -->
+
+    <script
+        src="/assets/js/sidebar-loader.js"
+    ></script>
+
+    <script
+        src="/assets/js/topbar-loader.js"
+    ></script>
+
+
+    <script>
+
+        "use strict";
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | HELPERS
+        |--------------------------------------------------------------------------
+        */
+
+        function showMessage(
+            message,
+            type = "info"
+        ) {
+
+            const box =
+                document.getElementById(
+                    "messageBox"
+                );
+
+            box.className =
+                `alert alert-${type}`;
+
+            box.textContent =
+                message;
+
+            box.style.display =
+                "block";
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | GATEWAY STATUS
+        |--------------------------------------------------------------------------
+        */
+
+        function updateGatewayStatus(
+            gateway
+        ) {
+
+            const checkbox =
+                document.querySelector(
+                    `.gateway-enabled[data-gateway="${gateway}"]`
+                );
+
+            const status =
+                document.querySelector(
+                    `.gateway-status[data-status="${gateway}"]`
+                );
+
+            if (
+                !checkbox ||
+                !status
+            ) {
+                return;
+            }
+
+
+            if (checkbox.checked) {
+
+                status.className =
+                    "gateway-status enabled";
+
+                status.innerHTML = `
+
+                    <i class="fa-solid fa-circle"></i>
+
+                    Enabled
+
+                `;
+
+            } else {
+
+                status.className =
+                    "gateway-status disabled";
+
+                status.innerHTML = `
+
+                    <i class="fa-solid fa-circle"></i>
+
+                    Disabled
+
+                `;
+
+            }
+
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | OPEN/CLOSE CONFIGURATION
+        |--------------------------------------------------------------------------
+        */
+
+        document
+            .querySelectorAll(".gateway-header")
+            .forEach(
+                function (header) {
+
+                    header.addEventListener(
+                        "click",
+                        function () {
+
+                            const card =
+                                header.closest(
+                                    ".gateway-card"
+                                );
+
+                            if (!card) {
+                                return;
+                            }
+
+                            card.classList.toggle(
+                                "open"
+                            );
+
+                        }
+                    );
+
+                }
+            );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | STATUS EVENTS
+        |--------------------------------------------------------------------------
+        */
+
+        document
+            .querySelectorAll(".gateway-enabled")
+            .forEach(
+                function (checkbox) {
+
+                    checkbox.addEventListener(
+                        "change",
+                        function () {
+
+                            updateGatewayStatus(
+                                checkbox.dataset.gateway
+                            );
+
+                        }
+                    );
+
+                }
+            );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | INITIAL STATUS
+        |--------------------------------------------------------------------------
+        */
+
+        [
+            "bkash",
+            "nagad",
+            "rocket",
+            "bank",
+            "sslcommerz",
+            "shurjopay"
+        ].forEach(
+            updateGatewayStatus
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | SAVE / LOAD  (bKash, Nagad, SSLCommerz, ShurjoPay -> secure server API)
+        |--------------------------------------------------------------------------
+        | Secrets are never sent back by the server. A blank secret field means
+        | "keep the saved value".
+        |--------------------------------------------------------------------------
+        */
+
+        const API = "/api/payment-gateway";
+
+        /* gateway -> { element id prefix, credential key -> element id } */
+        const GATEWAY_FIELDS = {
+            nagad: {
+                env: "nagadEnvironment",
+                fields: {
+                    merchantId: "nagadMerchantId",
+                    merchantNumber: "nagadMerchantNumber",
+                    publicKey: "nagadPublicKey",
+                    privateKey: "nagadPrivateKey"
+                },
+                secrets: ["publicKey", "privateKey"]
+            },
+            bkash: {
+                env: "bkashEnvironment",
+                fields: {
+                    app_key: "bkashAppKey",
+                    app_secret: "bkashAppSecret",
+                    username: "bkashUsername",
+                    password: "bkashPassword"
+                },
+                secrets: ["app_secret", "password"]
+            },
+            sslcommerz: {
+                env: "sslEnvironment",
+                fields: {
+                    store_id: "sslStoreId",
+                    store_password: "sslStorePassword"
+                },
+                secrets: ["store_password"]
+            },
+            shurjopay: {
+                env: "shurjopayEnvironment",
+                fields: {
+                    username: "shurjopayUsername",
+                    password: "shurjopayPassword",
+                    prefix: "shurjopayPrefix"
+                },
+                secrets: ["password"]
+            }
+        };
+
+        let csrfToken = null;
+
+        function value(id) {
+            return document.getElementById(id).value.trim();
+        }
+
+        async function loadCsrf() {
+
+            const response = await fetch(
+                `${API}/csrf`,
+                { credentials: "same-origin" }
+            );
+
+            const data = await response.json();
+
+            if (!data.success) {
+                throw new Error(data.message || "Not logged in.");
+            }
+
+            csrfToken = data.csrf_token;
+
+        }
+
+        function updateScopeUi() {
+
+            const customer = value("gwScope") === "customer";
+
+            document.getElementById("gwCompanyBox").style.display =
+                customer ? "" : "none";
+
+            document.getElementById("gwSlugBox").style.display =
+                customer ? "" : "none";
+
+        }
+
+        async function loadGateways() {
+
+            updateScopeUi();
+
+            const scope = value("gwScope");
+            const companyId = value("gwCompanyId");
+
+            if (scope === "customer" && !companyId) {
+                return;
+            }
+
+            const response = await fetch(
+                `${API}/list?scope=${encodeURIComponent(scope)}` +
+                (scope === "customer"
+                    ? `&company_id=${encodeURIComponent(companyId)}`
+                    : ""),
+                { credentials: "same-origin" }
+            );
+
+            const data = await response.json();
+
+            if (!data.success) {
+                showMessage(data.message || "Unable to load settings.", "danger");
+                return;
+            }
+
+            let slug = "";
+
+            (data.gateways || []).forEach(function (row) {
+
+                const config = GATEWAY_FIELDS[row.gateway];
+
+                if (!config) {
+                    return;
+                }
+
+                const enabled = document.querySelector(
+                    `.gateway-enabled[data-gateway="${row.gateway}"]`
+                );
+
+                if (enabled) {
+                    enabled.checked = row.enabled;
+                }
+
+                document.getElementById(config.env).value = row.environment;
+
+                const pub = row.credentials_public || {};
+                const set = row.credentials_set || {};
+
+                Object.entries(config.fields).forEach(function ([key, id]) {
+
+                    const input = document.getElementById(id);
+
+                    if (config.secrets.includes(key)) {
+
+                        input.value = "";
+
+                        input.placeholder = set[key]
+                            ? "Saved. Enter a new value only to replace it."
+                            : "";
+
+                    } else {
+
+                        input.value = pub[key] || (set[key] ? "" : "");
+
+                    }
+
+                });
+
+                if (!slug && (row.settings || {}).slug) {
+                    slug = row.settings.slug;
+                }
+
+                updateGatewayStatus(row.gateway);
+
+            });
+
+            document.getElementById("gwSlug").value = slug;
+
+        }
+
+        async function saveGateway(gateway, button) {
+
+            const config = GATEWAY_FIELDS[gateway];
+            const scope = value("gwScope");
+
+            const credentials = {};
+
+            Object.entries(config.fields).forEach(function ([key, id]) {
+                credentials[key] = value(id);
+            });
+
+            const body = {
+                csrf_token: csrfToken,
+                gateway,
+                scope,
+                company_id: scope === "customer" ? value("gwCompanyId") : undefined,
+                enabled: document.querySelector(
+                    `.gateway-enabled[data-gateway="${gateway}"]`
+                ).checked,
+                environment: value(config.env),
+                credentials,
+                settings: scope === "customer" ? { slug: value("gwSlug") } : {}
+            };
+
+            button.disabled = true;
+
+            try {
+
+                const response = await fetch(`${API}/save`, {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-Token": csrfToken
+                    },
+                    body: JSON.stringify(body)
+                });
+
+                const data = await response.json();
+
+                showMessage(
+                    data.message || (data.success ? "Saved." : "Save failed."),
+                    data.success ? "success" : "danger"
+                );
+
+                if (data.success) {
+                    await loadGateways();
+                }
+
+            } catch (error) {
+
+                showMessage("Unable to save. Please try again.", "danger");
+
+            } finally {
+
+                button.disabled = false;
+
+            }
+
+        }
+
+        document
+            .querySelectorAll(".save-gateway")
+            .forEach(
+                function (button) {
+
+                    button.addEventListener(
+                        "click",
+                        function () {
+
+                            const gateway =
+                                button.dataset.gateway;
+
+                            if (GATEWAY_FIELDS[gateway]) {
+
+                                if (
+                                    value("gwScope") === "customer" &&
+                                    !value("gwCompanyId")
+                                ) {
+                                    showMessage("Enter the ISP Company ID first.", "warning");
+                                    return;
+                                }
+
+                                saveGateway(gateway, button);
+                                return;
+                            }
+
+                            showMessage(
+                                `${gateway} has no payment-confirmation API, so it stays on Manual Submit. Nothing was saved.`,
+                                "warning"
+                            );
+
+                        }
+                    );
+
+                }
+            );
+
+        document.getElementById("gwScope").addEventListener("change", loadGateways);
+        document.getElementById("gwCompanyId").addEventListener("change", loadGateways);
+
+        loadCsrf()
+            .then(loadGateways)
+            .catch(function (error) {
+                showMessage(error.message || "Unable to load settings.", "danger");
+            });
+
+    </script>
+
+
+<script src="/assets/js/i18n.js?v=mw7ynpem"></script>
+</body>
+
+</html>

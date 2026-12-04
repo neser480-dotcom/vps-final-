@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Customer Notifications | AmaderBill</title>
+<link rel="stylesheet" href="/assets/css/bootstrap.min.css">
+<link rel="stylesheet" href="/assets/css/fontawesome.min.css">
+<link rel="stylesheet" href="/assets/css/customer.css">
+<link rel="stylesheet" href="/assets/css/dashboard.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#172033;font:15px system-ui,"Noto Sans Bengali",sans-serif}.wrap{width:100%;max-width:none;margin:20px auto;padding:0 24px}.panel{background:#fff;border:1px solid #e5eaf1;border-radius:14px;padding:22px;margin:14px 0;box-shadow:0 4px 18px #15243b0a}h1{font-size:24px;margin:0 0 6px}h2{font-size:18px;margin:0 0 14px}.muted{color:#68758a}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.toggle{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #edf0f5}.toggle input{width:18px;height:18px}.field{display:block;width:100%;padding:10px;border:1px solid #ccd5e2;border-radius:8px;margin-top:6px}.btn{background:#1769d2;color:white;border:0;border-radius:8px;padding:11px 18px;font-weight:600;cursor:pointer}.status{min-height:24px;margin:10px 0}.actions{display:flex;justify-content:flex-end}@media(max-width:600px){.wrap{padding:0 12px}.grid{grid-template-columns:1fr}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<div id="sidebarContainer"></div>
+<div id="topbarContainer"></div>
+<main class="main-content"><div class="wrap">
+<h1>Customer Notifications</h1><div class="muted">গ্রাহকের Web Dashboard ও Flutter App-এ নোটিফিকেশন নিয়ন্ত্রণ করুন।</div>
+<div class="panel">
+<h2>সাধারণ সেটিংস</h2>
+<label class="toggle"><input type="checkbox" id="notifications_enabled"> সব Customer Notification চালু</label>
+<label class="toggle"><input type="checkbox" id="due_reminders_enabled"> বকেয়া বিলের রিমাইন্ডার</label>
+<div class="grid">
+<label>বিলের তারিখের কত দিন আগে রিমাইন্ডার পাঠাবে<input class="field" type="number" min="0" max="30" id="due_days_before"></label>
+<label>প্রতিদিন কখন পাঠাবে<input class="field" type="time" id="due_reminder_time" value="09:00"></label>
+<label>বকেয়া হওয়ার পর কত দিন পরপর পাঠাবে<input class="field" type="number" min="1" max="30" id="overdue_repeat_days"></label>
+</div>
+</div>
+<div class="panel"><h2>অন্যান্য নোটিফিকেশন</h2>
+<label class="toggle"><input type="checkbox" id="recharge_notifications_enabled"> Recharge সফল</label>
+<label class="toggle"><input type="checkbox" id="payment_notifications_enabled"> Online Payment সফল</label>
+<label class="toggle"><input type="checkbox" id="ticket_notifications_enabled"> Support Ticket / ETA / সমাধান</label>
+<label class="toggle"><input type="checkbox" id="package_notifications_enabled"> Package Change আপডেট</label>
+</div>
+<div class="panel"><h2>গ্রাহকদের ঘোষণা পাঠান</h2>
+<form id="broadcastForm">
+<label>শিরোনাম<input class="field" id="broadcastTitle" maxlength="180" required></label>
+<label style="display:block;margin-top:12px">বার্তা<textarea class="field" id="broadcastBody" rows="3" maxlength="1000" required></textarea></label>
+<label style="display:block;margin-top:12px">কাদের পাঠাবেন<select class="field" id="broadcastAudience"><option value="all">সব গ্রাহক</option><option value="due">শুধু বকেয়া আছে এমন গ্রাহক</option><option value="single">একজন নির্দিষ্ট গ্রাহক</option></select></label>
+<label id="singleCustomerWrap" style="display:none;margin-top:12px">Customer Database ID<input class="field" id="broadcastCustomerId" type="number" min="1" placeholder="গ্রাহকের Database ID"></label>
+<div class="actions" style="padding:12px 0 0"><button class="btn" type="submit" id="sendBroadcast">নোটিফিকেশন পাঠান</button></div>
+<div class="status muted" id="broadcastStatus"></div>
+</form></div>
+<div class="panel"><h2>সাম্প্রতিক নোটিফিকেশন হিস্টোরি</h2><div class="muted" id="historySummary"></div><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;margin-top:10px"><thead><tr><th style="text-align:left;padding:8px">সময়</th><th style="text-align:left;padding:8px">গ্রাহক</th><th style="text-align:left;padding:8px">ধরন</th><th style="text-align:left;padding:8px">বার্তা</th><th style="text-align:left;padding:8px">অবস্থা</th></tr></thead><tbody id="historyRows"><tr><td colspan="5" class="muted">লোড হচ্ছে...</td></tr></tbody></table></div></div>
+<div class="status muted" id="status"></div><div class="actions"><button class="btn" id="save">সেটিংস সংরক্ষণ</button></div>
+</div></main>
+<script src="/assets/js/sidebar-loader.js"></script>
+<script src="/assets/js/topbar-loader.js"></script>
+<script>
+(async function(){
+const keys=["notifications_enabled","due_reminders_enabled","recharge_notifications_enabled","payment_notifications_enabled","ticket_notifications_enabled","package_notifications_enabled"];
+const status=document.getElementById("status");
+async function csrf(){const r=await fetch("/api/csrf-token",{credentials:"same-origin"});const d=await r.json();if(!r.ok||!d.csrf_token)throw Error(d.message||"Login required");return d.csrf_token}
+async function loadHistory(){const box=document.getElementById("historyRows");try{const r=await fetch("/api/customer-notifications/history?limit=50",{credentials:"same-origin"});const d=await r.json();if(!r.ok)throw Error(d.message||"হিস্টোরি লোড হয়নি");document.getElementById("historySummary").textContent="মোট "+d.summary.total+"টি · অপঠিত "+d.summary.unread+"টি";box.innerHTML=d.data.length?d.data.map(n=>"<tr><td style='padding:8px;border-top:1px solid #edf0f5'>"+new Date(n.created_at).toLocaleString("bn-BD")+"</td><td style='padding:8px;border-top:1px solid #edf0f5'>"+esc(n.customer_name)+"</td><td style='padding:8px;border-top:1px solid #edf0f5'>"+esc(n.notification_type)+"</td><td style='padding:8px;border-top:1px solid #edf0f5'><b>"+esc(n.title)+"</b><br>"+esc(n.body)+"</td><td style='padding:8px;border-top:1px solid #edf0f5'>"+(Number(n.is_read)?"পড়া হয়েছে":"ইনবক্সে তৈরি")+"</td></tr>").join(""):"<tr><td colspan='5' class='muted' style='padding:10px'>এখনো কোনো নোটিফিকেশন নেই।</td></tr>"}catch(e){box.innerHTML="<tr><td colspan='5'>"+esc(e.message)+"</td></tr>"}}function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]))}
+async function load(){try{const r=await fetch("/api/customer-notifications/settings",{credentials:"same-origin"});const d=await r.json();if(!r.ok)throw Error(d.message||"সেটিংস লোড হয়নি");keys.forEach(k=>document.getElementById(k).checked=Number(d.settings[k])===1);document.getElementById("due_days_before").value=d.settings.due_days_before;document.getElementById("due_reminder_time").value=String(d.settings.due_reminder_time||"09:00").slice(0,5);document.getElementById("overdue_repeat_days").value=d.settings.overdue_repeat_days;status.textContent=""}catch(e){status.textContent=e.message}}
+document.getElementById("save").addEventListener("click",async()=>{const btn=document.getElementById("save");btn.disabled=true;status.textContent="সংরক্ষণ হচ্ছে...";try{const body={};keys.forEach(k=>body[k]=document.getElementById(k).checked);body.due_days_before=Number(document.getElementById("due_days_before").value);body.due_reminder_time=document.getElementById("due_reminder_time").value;body.overdue_repeat_days=Number(document.getElementById("overdue_repeat_days").value);const token=await csrf();const r=await fetch("/api/customer-notifications/settings",{method:"PUT",credentials:"same-origin",headers:{"Content-Type":"application/json","X-CSRF-Token":token},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.message||"সংরক্ষণ হয়নি");status.textContent="সেটিংস সংরক্ষণ হয়েছে।"}catch(e){status.textContent=e.message}finally{btn.disabled=false}});
+document.getElementById("broadcastAudience").addEventListener("change",()=>{document.getElementById("singleCustomerWrap").style.display=document.getElementById("broadcastAudience").value==="single"?"block":"none"});
+document.getElementById("broadcastForm").addEventListener("submit",async event=>{event.preventDefault();const btn=document.getElementById("sendBroadcast");const out=document.getElementById("broadcastStatus");if(!confirm("নির্বাচিত গ্রাহকদের নোটিফিকেশন পাঠাবেন?"))return;btn.disabled=true;out.textContent="পাঠানো হচ্ছে...";try{const token=await csrf();const r=await fetch("/api/customer-notifications/broadcast",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","X-CSRF-Token":token},body:JSON.stringify({title:document.getElementById("broadcastTitle").value,body:document.getElementById("broadcastBody").value,audience:document.getElementById("broadcastAudience").value,customer_id:document.getElementById("broadcastCustomerId").value})});const d=await r.json();if(!r.ok)throw Error(d.message||"পাঠানো যায়নি");out.textContent=d.notifications_created+" জন গ্রাহকের ইনবক্সে নোটিফিকেশন তৈরি হয়েছে।";event.target.reset()}catch(e){out.textContent=e.message}finally{btn.disabled=false}});
+await load();await loadHistory();
+})();
+</script></body></html>

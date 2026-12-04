@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Package Upgrade | AmaderBill</title>
+    <link rel="stylesheet" href="/assets/css/billing.css">
+    <link rel="stylesheet" href="/assets/css/topbar.css">
+    <link rel="stylesheet" href="/assets/css/sidebar.css">
+    <link rel="stylesheet" href="/assets/css/package-upgrade.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body class="package-upgrade-page" data-page="package-upgrade">
+    <div id="topbarContainer"></div>
+    <div id="sidebarContainer"></div>
+
+    <main class="main-content package-upgrade-main">
+        <section id="upgradePageLoading" class="notice upgrade-loading" role="status">
+            প্যাকেজের তথ্য লোড হচ্ছে...
+        </section>
+
+        <section id="packageUpgradeSection" class="upgrade-card" style="display:none;">
+            <div class="upgrade-header">
+                <div class="upgrade-icon" aria-hidden="true">
+                    <i class="fa-solid fa-arrow-up-right-dots"></i>
+                </div>
+                <div>
+                    <p class="upgrade-eyebrow">AMADERBILL SUBSCRIPTION</p>
+                    <h1>প্যাকেজ Upgrade</h1>
+                    <p class="upgrade-subtitle">আপনার প্রয়োজন অনুযায়ী পরবর্তী প্যাকেজ নির্বাচন করে Upgrade Request পাঠান।</p>
+                </div>
+            </div>
+
+            <div class="upgrade-current" id="upgradeCurrentPackage" aria-live="polite">
+                বর্তমান প্যাকেজের তথ্য লোড হচ্ছে...
+            </div>
+
+            <form id="packageUpgradeForm" class="upgrade-form">
+                <input type="hidden" id="upgradeCsrfToken">
+
+                <div class="upgrade-field">
+                    <label for="upgradePackageSelect">নতুন প্যাকেজ নির্বাচন করুন</label>
+                    <select id="upgradePackageSelect" required>
+                        <option value="">প্যাকেজ লোড হচ্ছে...</option>
+                    </select>
+                    <small>শুধু আপনার বর্তমান প্যাকেজের চেয়ে বড় এবং Customer সংখ্যার উপযোগী প্যাকেজ দেখানো হবে।</small>
+                </div>
+
+                <div class="upgrade-field">
+                    <label for="upgradeRequestNote">মন্তব্য <span>(ঐচ্ছিক)</span></label>
+                    <textarea id="upgradeRequestNote" rows="3" maxlength="500" placeholder="প্রয়োজনে কোনো মন্তব্য লিখুন"></textarea>
+                </div>
+
+                <button type="submit" id="upgradeRequestSubmit" class="upgrade-submit">
+                    <i class="fa-solid fa-arrow-up"></i>
+                    Upgrade Request পাঠান
+                </button>
+            </form>
+
+            <div id="upgradeRequestMessage" class="upgrade-message" role="status" aria-live="polite"></div>
+            <p class="upgrade-footnote">এই পেজে কোনো Payment নেওয়া হয় না। নিয়মিত মাসিক বিলের Payment Software Billing পেজে থাকবে।</p>
+        </section>
+    </main>
+
+    <script src="/assets/js/sidebar-loader.js"></script>
+    <script src="/assets/js/topbar-loader.js?v=20261126-alert-toasts"></script>
+    <script src="/assets/js/software-billing.js"></script>
+    <script src="/assets/js/i18n.js?v=mw7ynpem"></script>
+</body>
+</html>

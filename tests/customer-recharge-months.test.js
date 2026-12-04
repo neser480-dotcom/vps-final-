@@ -1,0 +1,126 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+
+const { _test } = require("../services/customers/customer-recharge.service");
+
+test("three unpaid months including December start at October", () => {
+    const start = _test.rechargeMonthStart(new Date(2026, 11, 1), 3, 0);
+    assert.equal(start.getFullYear(), 2026);
+    assert.equal(start.getMonth(), 9);
+});
+
+test("two unpaid months including December start at November", () => {
+    const start = _test.rechargeMonthStart(new Date(2026, 11, 1), 2, 0);
+    assert.equal(start.getFullYear(), 2026);
+    assert.equal(start.getMonth(), 10);
+});
+
+test("one unpaid month in December starts at December", () => {
+    const start = _test.rechargeMonthStart(new Date(2026, 11, 1), 1, 0);
+    assert.equal(start.getFullYear(), 2026);
+    assert.equal(start.getMonth(), 11);
+});
+
+test("four unpaid months in December start at September", () => {
+    const start = _test.rechargeMonthStart(new Date(2026, 11, 1), 4, 0);
+    assert.equal(start.getFullYear(), 2026);
+    assert.equal(start.getMonth(), 8);
+});
+
+test("no arrears starts at the current month", () => {
+    const start = _test.rechargeMonthStart(new Date(2026, 11, 1), 0, 0);
+    assert.equal(start.getFullYear(), 2026);
+    assert.equal(start.getMonth(), 11);
+});
+
+test("one prepaid wallet month skips the current month", () => {
+    const start = _test.rechargeMonthStart(new Date(2026, 11, 1), 0, 1);
+    assert.equal(start.getFullYear(), 2027);
+    assert.equal(start.getMonth(), 0);
+});
+
+test("one of three arrears months leaves the remaining two unpaid", () => {
+    const result = _test.calculateMonthlySettlement(-1500, 500, 500);
+    assert.equal(result.balance, -1000);
+    assert.equal(result.dueCollected, 500);
+    assert.equal(result.dueLeft, 1000);
+    assert.equal(result.paid, false);
+});
+
+test("paying October through December marks December paid with zero wallet", () => {
+    const result = _test.calculateMonthlySettlement(-1500, 1500, 500, true);
+    assert.equal(result.balance, 0);
+    assert.equal(result.dueLeft, 0);
+    assert.equal(result.paid, true);
+});
+
+test("paying October and November only leaves December unpaid", () => {
+    const result = _test.calculateMonthlySettlement(-1500, 1000, 500, false);
+    assert.equal(result.balance, -500);
+    assert.equal(result.dueLeft, 500);
+    assert.equal(result.paid, false);
+});
+
+test("extra month payment clears arrears and reserves the next month in wallet", () => {
+    const result = _test.calculateMonthlySettlement(-1500, 2000, 500, true);
+    assert.equal(result.balance, 500);
+    assert.equal(result.dueLeft, 0);
+    assert.equal(result.walletBalance, 500);
+    assert.equal(result.paid, true);
+});
+
+test("advance money reduces arrears first and then becomes wallet credit", () => {
+    const result = _test.calculateMonthlySettlement(-200, 700, 500);
+    assert.equal(result.balance, 500);
+    assert.equal(result.dueCollected, 200);
+    assert.equal(result.dueLeft, 0);
+    assert.equal(result.paid, true);
+});
+
+test("current month is included when selected range continues into next month", () => {
+    const start = new Date(2026, 9, 1);
+    const end = new Date(2027, 0, 1);
+    assert.equal(_test.monthInRange(new Date(2026, 11, 1), start, end), true);
+});
+
+test("current month is not included when only earlier arrears are selected", () => {
+    const start = new Date(2026, 9, 1);
+    const end = new Date(2026, 10, 1);
+    assert.equal(_test.monthInRange(new Date(2026, 11, 1), start, end), false);
+});
+
+test("expired customer becomes paid immediately on monthly recharge", () => {
+    assert.equal(_test.monthlyRechargePaymentStatus("Expired", "unpaid"), "paid");
+    assert.equal(_test.monthlyRechargePaymentStatus("expired", "unpaid"), "paid");
+});
+
+test("active unpaid customer becomes paid after monthly recharge", () => {
+    assert.equal(_test.monthlyRechargePaymentStatus("Active", "unpaid"), "paid");
+});
+
+test("active paid customer remains paid after recharge", () => {
+    assert.equal(_test.monthlyRechargePaymentStatus("Active", "paid"), "paid");
+});
+
+test("Bulk Monthly wallet deposit clears old due and keeps remaining credit", () => {
+    const result = _test.calculateMonthlySettlement(-200, 700, 500, false);
+    assert.equal(result.dueCollected, 200);
+    assert.equal(result.dueLeft, 0);
+    assert.equal(result.balance, 500);
+    assert.equal(result.walletBalance, 500);
+});
+
+test("Bulk Monthly wallet deposit does not deduct monthly bill immediately", () => {
+    const result = _test.calculateMonthlySettlement(0, 1500, 500, false);
+    assert.equal(result.balance, 1500);
+    assert.equal(result.walletBalance, 1500);
+});
+
+test("Bulk Monthly wallet deposit with insufficient payment leaves due outstanding", () => {
+    const result = _test.calculateMonthlySettlement(-1500, 500, 500, false);
+    assert.equal(result.dueCollected, 500);
+    assert.equal(result.dueLeft, 1000);
+    assert.equal(result.balance, -1000);
+});

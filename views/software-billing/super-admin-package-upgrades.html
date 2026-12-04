@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Package Upgrade Requests | AmaderBill</title>
+    <link rel="stylesheet" href="/assets/css/billing.css">
+    <link rel="stylesheet" href="/assets/css/topbar.css">
+    <link rel="stylesheet" href="/assets/css/sidebar.css">
+    <link rel="stylesheet" href="/assets/css/super-admin-package-upgrades.css">
+</head>
+<body class="super-admin-upgrades-page" data-page="super-admin-package-upgrades">
+    <div id="topbarContainer"></div>
+    <div id="sidebarContainer"></div>
+
+    <main class="main-content requests-main">
+        <section id="upgradePageLoading" class="requests-loading" role="status">
+            <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+            Request লোড হচ্ছে...
+        </section>
+
+        <section id="superAdminUpgradeSection" class="requests-card" style="display:none;">
+            <header class="requests-header">
+                <div class="requests-heading-icon" aria-hidden="true">
+                    <i class="fa-solid fa-inbox"></i>
+                </div>
+                <div class="requests-heading-copy">
+                    <p class="requests-eyebrow">AMADERBILL · SUPER ADMIN</p>
+                    <h1>Package Upgrade Requests</h1>
+                    <p>ISP Admin-দের পাঠানো প্যাকেজ আপগ্রেডের অনুরোধগুলো এখানে দেখুন এবং যাচাই করে সিদ্ধান্ত নিন।</p>
+                </div>
+            </header>
+
+            <div class="requests-section-heading">
+                <div>
+                    <h2>জমা হওয়া অনুরোধ</h2>
+                    <p>Pending অনুরোধ Approve অথবা Reject করুন।</p>
+                </div>
+                <button type="button" class="requests-refresh" id="refreshUpgradeRequests">
+                    <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+                    Refresh
+                </button>
+            </div>
+
+            <div id="adminUpgradeMessage" class="requests-message" role="status" aria-live="polite"></div>
+            <div id="adminUpgradeRequests" class="requests-table-wrap" aria-live="polite">
+                <div class="requests-empty">Request লোড হচ্ছে...</div>
+            </div>
+            <p class="requests-footnote"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> এই পেজে শুধু Upgrade Request দেখানো হয়। এখানে কোনো পেমেন্ট বা সরাসরি প্যাকেজ পরিবর্তনের অপশন নেই।</p>
+        </section>
+    </main>
+
+    <script src="/assets/js/sidebar-loader.js"></script>
+    <script src="/assets/js/topbar-loader.js?v=20261126-alert-toasts"></script>
+    <script src="/assets/js/software-billing.js"></script>
+    <script src="/assets/js/i18n.js?v=mw7ynpem"></script>
+</body>
+</html>
