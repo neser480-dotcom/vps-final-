@@ -124,3 +124,17 @@ test("Bulk Monthly wallet deposit with insufficient payment leaves due outstandi
     assert.equal(result.dueLeft, 1000);
     assert.equal(result.balance, -1000);
 });
+
+test("December already taken from balance offers January", () => {
+    const today = new Date(2026, 11, 4);
+    const from = _test.firstUnpaidMonth(today, { payment_status: "paid", balance: 0, billing_cycle: "2027-01-03" });
+    const start = _test.rechargeMonthStart(from, 0, 0);
+    assert.equal(start.getFullYear(), 2027);
+    assert.equal(start.getMonth(), 0);
+});
+
+test("unpaid customer is still offered December", () => {
+    const today = new Date(2026, 11, 4);
+    const from = _test.firstUnpaidMonth(today, { payment_status: "unpaid", balance: 0, billing_cycle: "2027-01-03" });
+    assert.equal(from.getMonth(), 11);
+});

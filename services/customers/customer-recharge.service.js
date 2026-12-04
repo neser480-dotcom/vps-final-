@@ -213,6 +213,26 @@ function rechargeMonthStart(todayDate, dueMonths, heldMonths) {
     );
 }
 
+/*
+ * First month that has not been consumed yet. After the auto job takes a
+ * month from the balance, billing_cycle moves into a later month and the
+ * balance can be 0 - the current month must not be offered again.
+ */
+function firstUnpaidMonth(todayDate, customer) {
+    const current = new Date(todayDate.getFullYear(), todayDate.getMonth(), 1);
+    const cycle = parseDate(dateString(customer.billing_cycle));
+
+    const paid =
+        String(customer.payment_status || "").toLowerCase() === "paid" &&
+        Number(customer.balance || 0) >= 0;
+
+    if (!paid || !cycle) return current;
+
+    const cycleMonth = new Date(cycle.getFullYear(), cycle.getMonth(), 1);
+
+    return cycleMonth > current ? cycleMonth : current;
+}
+
 function monthInRange(monthDate, startDate, endDate) {
     if (!(monthDate instanceof Date) || !(startDate instanceof Date) || !(endDate instanceof Date)) {
         return false;
@@ -922,7 +942,7 @@ async function rechargeCustomer({
                 : 0;
 
         const keyDate = rechargeMonthStart(
-            todayDate,
+            firstUnpaidMonth(todayDate, customer),
             dueMonthCount,
             heldMonths
         );
@@ -1578,7 +1598,7 @@ async function rechargeFragment({ user, id }) {
         : 0;
 
     const baseKeyDate = rechargeMonthStart(
-        todayDate,
+        firstUnpaidMonth(todayDate, customer),
         dueMonthCount,
         heldMonths
     );
@@ -1896,6 +1916,7 @@ module.exports = {
         addMonths,
         addMonthsClamped,
         rechargeMonthStart,
+        firstUnpaidMonth,
         addDays,
         daysInMonth,
         formatDate,

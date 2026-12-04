@@ -502,11 +502,12 @@ async function processBulkRecharge({ user, body }) {
             |--------------------------------------------------------------------------
             | WALLET RULE (same as single recharge)
             |--------------------------------------------------------------------------
-            | amount = cash received. Balance = real money.
-            | - month already paid  -> not allowed
-            | - balance + amount covers one month -> one month is billed,
-            |   billing cycle moves ONE month, the rest stays in the balance
-            | - otherwise -> everything stays in the balance (nothing billed)
+            | amount = cash received. All of it goes to the balance.
+            | billing_cycle and promise_date are NOT changed here; the auto
+            | job takes the monthly bill from the balance and moves the dates.
+            | - month already paid -> not allowed
+            | - balance covers one month -> Active + paid
+            |--------------------------------------------------------------------------
             */
             const monthlyBill = money(customer.monthly_bill);
 
@@ -523,28 +524,9 @@ async function processBulkRecharge({ user, body }) {
                 throw new Error("Customer has no monthly bill.");
             }
 
-            const available = money(oldBalance + amount);
-            const covers = available >= monthlyBill;
-            const newBalance = covers
-                ? money(available - monthlyBill)
-                : available;
-
-            let newBillingCycle = oldBillingCycle;
+            const newBalance = money(oldBalance + amount);
+            const covers = newBalance >= monthlyBill;
             const newPromiseDate = oldPromiseDate;
-
-            if (covers) {
-                const cycleBase = dateOnly(customer.billing_cycle);
-                const nextDate = addMonths(
-                    isValidDateString(cycleBase) ? cycleBase : today,
-                    1
-                );
-                const cycleTime = timePartOf(customer.billing_cycle);
-
-                newBillingCycle =
-                    cycleTime && cycleTime !== "00:00:00"
-                        ? `${nextDate} ${cycleTime}`
-                        : nextDate;
-            }
 
             const newStatus = covers ? "Active" : oldStatus;
             const newPaymentStatus = covers ? "paid" : oldPaymentStatus;
@@ -560,8 +542,7 @@ async function processBulkRecharge({ user, body }) {
                 SET
                     balance = ?,
                     status = ?,
-                    payment_status = ?,
-                    billing_cycle = ?
+                    payment_status = ?
                 WHERE id = ?
                   AND company_id = ?
                   AND deleted_at IS NULL
@@ -571,7 +552,6 @@ async function processBulkRecharge({ user, body }) {
                     newBalance,
                     newStatus,
                     newPaymentStatus,
-                    newBillingCycle,
                     customerId,
                     companyId
                 ]
