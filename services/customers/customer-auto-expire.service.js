@@ -114,8 +114,26 @@ async function run({ log = console.log, settings = {} } = {}) {
         (deletedCol ? `\`${deletedCol}\` IS NULL AND ` : "") +
         (autoCol ? `COALESCE(\`${autoCol}\`, 1) = 1 AND ` : "");
 
-    /* Payment status does not exempt a customer after promise_date expires.
-       A successful renewal advances promise_date, preventing repeat deductions. */
+    /* A customer who is already 'paid' for this month (recharged, or renewed from
+       balance) and whose balance is not negative is NOT expired - even when
+       promise_date has passed and the balance is 0. The month-start job sets
+       payment_status back to 'unpaid' on the 1st, so the next month is checked again.
+       Customers whose balance still covers a full bill are NOT exempted here:
+       they stay in the list so the renewal below deducts the bill and moves
+       promise_date forward (otherwise their balance would never be used). */
+    const keepActive = payCol
+        ? `AND NOT (LOWER(\`${payCol}\`) = 'paid'
+                    AND COALESCE(balance, 0) >= 0
+                    AND NOT (COALESCE(monthly_bill, 0) > 0 AND COALESCE(balance, 0) >= COALESCE(monthly_bill, 0)))`
+        : "";
+
+    /* Day Left is calculated from billing_cycle. While billing_cycle has not
+       passed (Day Left today or in the future) the customer is still covered,
+       even if an old promise_date has passed - so nothing is expired or
+       deducted for them. Once billing_cycle passes, the normal rules apply. */
+    const billingCovered = billingCol
+        ? `AND NOT (\`${billingCol}\` > '1000-01-01' AND NOT ${expiredExpr(billingCol, now, today)})`
+        : "";
 
     const counts = { expired: 0, renewed: 0, reactivated: 0, skipped: 0, failed: 0 };
 
@@ -129,7 +147,7 @@ async function run({ log = console.log, settings = {} } = {}) {
             `SELECT id, company_id, name, mikrotik_id, monthly_bill, balance,
                     \`${userCol}\` AS pppoe, \`${promiseCol}\` AS promise
              FROM customers
-             WHERE ${common} LOWER(status) = 'active' AND ${expired}
+             WHERE ${common} LOWER(status) = 'active' AND ${expired} ${billingCovered} ${keepActive}
              ORDER BY id ASC
              LIMIT ?`,
             [cfg.MAX_PER_RUN]
