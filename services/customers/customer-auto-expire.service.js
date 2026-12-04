@@ -206,6 +206,36 @@ async function run({ log = console.log, settings = {} } = {}) {
                         log(`RENEWED ${label} (bill ${c.monthly_bill} taken from balance ${c.balance})`);
                         continue;
                     }
+
+                    counts.skipped++;
+                    log(`SKIP ${label}: renewal update affected 0 rows; retry next run.`);
+                    continue;
+                }
+
+                /* Recheck current DB state immediately before any MikroTik block. */
+                const [latestRows] = await db.query(
+                    `SELECT id, balance, monthly_bill, payment_status
+                     FROM customers
+                     WHERE id = ?
+                       AND ${common} LOWER(status) = 'active'
+                       AND ${expired} ${billingCovered} ${keepActive}
+                     LIMIT 1`,
+                    [cid]
+                );
+
+                if (!latestRows.length) {
+                    counts.skipped++;
+                    log(`SKIP ${label}: customer is no longer eligible for expiration.`);
+                    continue;
+                }
+
+                const latest = latestRows[0];
+
+                if (Number(latest.monthly_bill) > 0 &&
+                    Number(latest.balance) >= Number(latest.monthly_bill)) {
+                    counts.skipped++;
+                    log(`SKIP ${label}: current balance covers the bill; renewal will retry next run.`);
+                    continue;
                 }
 
                 const routerId = await ppp.resolveRouter(session, {
