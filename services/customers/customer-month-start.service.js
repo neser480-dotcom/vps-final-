@@ -4,7 +4,7 @@
 |--------------------------------------------------------------------------
 | CUSTOMER MONTH START
 |--------------------------------------------------------------------------
-| Runs once per month, on the 1st (Asia/Dhaka).
+| Runs once per month, on or after the 1st (Asia/Dhaka), on the first\n| scheduler pass after the configured day.
 |
 | For every customer (not deleted, all companies):
 |   - payment_status -> 'paid' if the balance covers one month, else 'unpaid'
@@ -32,7 +32,7 @@ const db = require("../../config/database");
 
 const SETTINGS = {
     TIMEZONE: "Asia/Dhaka",
-    RUN_ON_DAY: 1,            /* day of month the reset runs */
+    RUN_ON_DAY: 1,            /* earliest day of month the first scheduler pass may run it */
     RESET_BALANCE: false      /* wallet rule: balance is real money, never wiped */
 };
 
@@ -89,8 +89,13 @@ async function run({ log = console.log, settings = {}, force = false, dryRun = f
 
     const { period, day } = nowInZone(cfg.TIMEZONE);
 
-    if (!force && !dryRun && day !== cfg.RUN_ON_DAY) {
-        return { skipped: true, reason: "not the run day" };
+    /*
+     * If the app / scheduler was offline on RUN_ON_DAY, do not miss the
+     * month's billing baseline. Run on the first scheduler pass ON or AFTER
+     * the configured day; monthly_billing_runs still guarantees one run only.
+     */
+    if (!force && !dryRun && day < cfg.RUN_ON_DAY) {
+        return { skipped: true, reason: "before the run day" };
     }
 
     if (!dryRun) await ensureTables();
