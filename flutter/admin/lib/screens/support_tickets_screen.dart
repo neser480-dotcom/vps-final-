@@ -47,7 +47,7 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
       final staff = await ApiService.supportStaff(superAdmin: widget.superAdmin);
       final categories = await ApiService.supportCategories(superAdmin: widget.superAdmin);
       if (!mounted) return;
-      final raw = ticketData['items'];
+      final raw = ticketData['items'] ?? ticketData['data'];
       setState(() {
         _items = raw is List ? raw.map((e) => Map<String, dynamic>.from(e as Map)).toList() : [];
         _staff = staff;
