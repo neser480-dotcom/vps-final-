@@ -74,6 +74,8 @@ function apiGuard(req, res, next) {
 
 /* সবসময় কড়া CSRF (header X-CSRF-Token — multipart বডি পার্সের আগেও কাজ করে) */
 function csrfGuard(req, res, next) {
+    // Bearer-authenticated Super Admin mobile calls are not cookie-based and do not need CSRF.
+    if (req.auth && req.auth.type === "admin" && req.auth.isSuperAdmin) return next();
     const expected = String((req.session && req.session.csrf_token) || "");
     const sent = String(req.get("X-CSRF-Token") || (req.body && req.body.csrf_token) || "");
     const a = Buffer.from(expected, "utf8");
