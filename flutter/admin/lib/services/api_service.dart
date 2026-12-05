@@ -928,5 +928,28 @@ class ApiService {
       });
 
 
+  // Reseller management (Web reseller portal reused by mobile backend).
+  static Future<Map<String, dynamic>> resellers({String search = ''}) =>
+      _run(() async {
+        final r = await ApiClient.dio.get('/admin/resellers',
+            queryParameters: _q({'search': search}));
+        return Map<String, dynamic>.from(r.data);
+      });
+
+  static Future<Map<String, dynamic>> resellerOptions() => _run(() async {
+        final r = await ApiClient.dio.get('/admin/reseller-options');
+        return Map<String, dynamic>.from(r.data);
+      });
+
+  static Future<void> createReseller(Map<String, dynamic> body) =>
+      _run(() async {
+        await ApiClient.dio.post('/admin/resellers', data: body);
+      });
+
+  static Future<void> deleteReseller(int id) => _run(() async {
+        await ApiClient.dio.delete('/admin/resellers/$id');
+      });
+
+
 
 }
