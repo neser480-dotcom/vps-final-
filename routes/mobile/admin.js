@@ -259,6 +259,117 @@ router.put("/tickets/:id", requireMobilePermission("customer_edit"), async (req,
 });
 
 
+/* ISP Support Tickets: Web support module-এর mobile endpoints. */
+function supportScope(req) {
+    const role = String(req.auth.role || "").trim().toLowerCase().replace(/[\\s_-]+/g, "");
+    if (["superadmin", "admin", "companyadmin", "owner", "manager"].includes(role)) return { sql: "", params: [] };
+    if (["staff", "employee", "collector"].includes(role)) return { sql: " AND t.staff_id = ?", params: [Number(req.auth.userId)] };
+    return { sql: " AND 1 = 0", params: [] };
+}
+router.get("/support/staff", requireMobilePermission("support_ticket_view"), async (req, res, next) => {
+    try {
+        const company = scopeCompanyId(req);
+        if (!company) return res.status(403).json({ success: false, message: "কোম্পানি অ্যাক্সেস পাওয়া যায়নি।" });
+        const [rows] = await db.execute(
+            "SELECT id, COALESCE(NULLIF(fullname,''), NULLIF(name,''), username) AS name FROM users WHERE company_id = ? AND status = 'active' AND role IN ('staff','collector') ORDER BY fullname, name",
+            [company]);
+        res.json({ success: true, data: rows });
+    } catch (e) { next(e); }
+});
+router.get("/support/categories", requireMobilePermission("support_ticket_view"), async (req, res, next) => {
+    try {
+        const company = scopeCompanyId(req);
+        if (!company) return res.status(403).json({ success: false, message: "কোম্পানি অ্যাক্সেস পাওয়া যায়নি।" });
+        const search = String(req.query.search || "").trim().slice(0, 100);
+        const [rows] = await db.execute(
+            "SELECT id, name, created_at FROM support_ticket_categories WHERE company_id = ? AND (? = '' OR name LIKE ?) ORDER BY id DESC",
+            [company, search, "%" + search + "%"]);
+        res.json({ success: true, data: rows });
+    } catch (e) { next(e); }
+});
+router.post("/support/categories", requireMobilePermission("support_category_manage"), async (req, res, next) => {
+    try {
+        const company = scopeCompanyId(req);
+        const name = String(req.body?.name || "").trim().slice(0, 100);
+        if (!company) return res.status(403).json({ success: false, message: "কোম্পানি অ্যাক্সেস পাওয়া যায়নি।" });
+        if (!name) return bad(res, "Category Name আবশ্যক।");
+        const [dupes] = await db.execute("SELECT id FROM support_ticket_categories WHERE company_id = ? AND LOWER(TRIM(name)) = LOWER(TRIM(?)) LIMIT 1", [company, name]);
+        if (dupes.length) return res.status(409).json({ success: false, message: "এই ক্যাটাগরি আগে থেকেই আছে।" });
+        const [r] = await db.execute("INSERT INTO support_ticket_categories (company_id, name) VALUES (?, ?)", [company, name]);
+        res.status(201).json({ success: true, id: r.insertId });
+    } catch (e) { next(e); }
+});
+router.delete("/support/categories/:id", requireMobilePermission("support_category_manage"), async (req, res, next) => {
+    try {
+        const company = scopeCompanyId(req), id = Number(req.params.id);
+        if (!company) return res.status(403).json({ success: false, message: "কোম্পানি অ্যাক্সেস পাওয়া যায়নি।" });
+        const [r] = await db.execute("DELETE FROM support_ticket_categories WHERE id = ? AND company_id = ?", [id, company]);
+        if (!r.affectedRows) return res.status(404).json({ success: false, message: "ক্যাটাগরি পাওয়া যায়নি।" });
+        res.json({ success: true });
+    } catch (e) { next(e); }
+});
+router.post("/support-tickets", requireMobilePermission("support_ticket_create"), async (req, res, next) => {
+    try {
+        const company = scopeCompanyId(req);
+        const customerName = String(req.body?.customer_name || "").trim().slice(0, 150);
+        const message = String(req.body?.message || "").trim();
+        if (!company) return res.status(403).json({ success: false, message: "কোম্পানি অ্যাক্সেস পাওয়া যায়নি।" });
+        if (!customerName || !message) return bad(res, "Customer Name এবং Message আবশ্যক।");
+        const type = ["High", "Medium", "Low"].includes(String(req.body?.ticket_type)) ? String(req.body.ticket_type) : "Medium";
+        const staffId = req.body?.staff_id ? Number(req.body.staff_id) : null;
+        const categoryId = req.body?.category_id ? Number(req.body.category_id) : null;
+        let staffName = null;
+        if (staffId) {
+            const [rows] = await db.execute("SELECT COALESCE(NULLIF(fullname,''), NULLIF(name,''), username) AS name FROM users WHERE id = ? AND company_id = ? AND status = 'active' AND role IN ('staff','collector') LIMIT 1", [staffId, company]);
+            if (!rows.length) return bad(res, "সঠিক Staff নির্বাচন করুন।");
+            staffName = rows[0].name;
+        }
+        if (categoryId) {
+            const [rows] = await db.execute("SELECT id FROM support_ticket_categories WHERE id = ? AND company_id = ? LIMIT 1", [categoryId, company]);
+            if (!rows.length) return bad(res, "সঠিক Category নির্বাচন করুন।");
+        }
+        const code = "TCK-" + Date.now();
+        const subject = String(req.body?.subject || message).trim().slice(0, 255);
+        const customerId = req.body?.customer_id ? Number(req.body.customer_id) : null;
+        const [r] = await db.execute(
+            "INSERT INTO support_tickets (ticket_no,ticket_code,company_id,user_id,customer_id,customer_name,subject,problem_type,priority,message,staff_id,staff_name,category_id,ticket_type,status) VALUES (?,?,?,?,?,?,?,'Other','normal',?,?,?,?,?,'open')",
+            [code, code, company, req.auth.userId, customerId, customerName, subject, message, staffId, staffName, categoryId, type]);
+        res.status(201).json({ success: true, id: r.insertId, ticket_code: code });
+    } catch (e) { next(e); }
+});
+router.patch("/support-tickets/:id/assign", requireMobilePermission("support_ticket_manage"), async (req, res, next) => {
+    try {
+        const company = scopeCompanyId(req), id = Number(req.params.id);
+        if (!company) return res.status(403).json({ success: false, message: "কোম্পানি অ্যাক্সেস পাওয়া যায়নি।" });
+        const staffId = req.body?.staff_id ? Number(req.body.staff_id) : null;
+        const categoryId = req.body?.category_id ? Number(req.body.category_id) : null;
+        const type = ["High", "Medium", "Low"].includes(String(req.body?.ticket_type)) ? String(req.body.ticket_type) : "Medium";
+        let staffName = null;
+        if (staffId) {
+            const [rows] = await db.execute("SELECT COALESCE(NULLIF(fullname,''), NULLIF(name,''), username) AS name FROM users WHERE id = ? AND company_id = ? AND status = 'active' AND role IN ('staff','collector') LIMIT 1", [staffId, company]);
+            if (!rows.length) return bad(res, "সঠিক Staff নির্বাচন করুন।");
+            staffName = rows[0].name;
+        }
+        if (categoryId) {
+            const [rows] = await db.execute("SELECT id FROM support_ticket_categories WHERE id = ? AND company_id = ? LIMIT 1", [categoryId, company]);
+            if (!rows.length) return bad(res, "সঠিক Category নির্বাচন করুন।");
+        }
+        const [r] = await db.execute("UPDATE support_tickets SET staff_id = ?, staff_name = ?, category_id = ?, ticket_type = ? WHERE id = ? AND company_id = ?", [staffId, staffName, categoryId, type, id, company]);
+        if (!r.affectedRows) return res.status(404).json({ success: false, message: "টিকিট পাওয়া যায়নি।" });
+        res.json({ success: true });
+    } catch (e) { next(e); }
+});
+router.delete("/support-tickets/:id", requireMobilePermission("support_ticket_delete"), async (req, res, next) => {
+    try {
+        const company = scopeCompanyId(req), id = Number(req.params.id);
+        if (!company) return res.status(403).json({ success: false, message: "কোম্পানি অ্যাক্সেস পাওয়া যায়নি।" });
+        const scope = supportScope(req);
+        const [r] = await db.execute("DELETE t FROM support_tickets t WHERE t.id = ? AND t.company_id = ?" + scope.sql, [id, company, ...scope.params]);
+        if (!r.affectedRows) return res.status(404).json({ success: false, message: "টিকিট পাওয়া যায়নি বা অনুমতি নেই।" });
+        res.json({ success: true });
+    } catch (e) { next(e); }
+});
+
 /* ISP Support Tickets: mobile equivalent of Web support/tickets. */
 router.get("/support-tickets", requireMobilePermission("support_ticket_view"), async (req, res, next) => {
     try {
@@ -266,8 +377,9 @@ router.get("/support-tickets", requireMobilePermission("support_ticket_view"), a
         if (!company) return res.status(403).json({ success: false, message: "কোম্পানি অ্যাক্সেস পাওয়া যায়নি।" });
         const status = String(req.query.status || "").trim();
         const search = String(req.query.search || "").trim().slice(0, 100);
-        const where = ["t.company_id = ?"];
-        const params = [company];
+        const scope = supportScope(req);
+        const where = ["t.company_id = ?" + scope.sql];
+        const params = [company, ...scope.params];
         const statusMap = { Pending: "open", Process: "in_progress", Completed: "resolved" };
         if (status) {
             const normalized = statusMap[status] || status;
@@ -278,9 +390,9 @@ router.get("/support-tickets", requireMobilePermission("support_ticket_view"), a
             params.push(normalized);
         }
         if (search) {
-            where.push("(t.ticket_code LIKE ? OR t.ticket_no LIKE ? OR t.customer_name LIKE ? OR t.subject LIKE ? OR t.message LIKE ?)");
+            where.push("(t.ticket_code LIKE ? OR t.ticket_no LIKE ? OR t.customer_name LIKE ? OR t.subject LIKE ? OR t.message LIKE ? OR t.staff_name LIKE ?)");
             const like = "%" + search + "%";
-            params.push(like, like, like, like, like);
+            params.push(like, like, like, like, like, like);
         }
         const [rows] = await db.execute(
             `SELECT t.id, COALESCE(NULLIF(t.ticket_code,''), t.ticket_no) AS ticket_code,
@@ -303,8 +415,8 @@ router.patch("/support-tickets/:id/status", requireMobilePermission("support_tic
         const status = map[String(req.body?.status || "").trim()];
         if (!Number.isInteger(id) || id <= 0 || !status) return bad(res, "ভুল টিকিট বা স্ট্যাটাস।");
         const [result] = await db.execute(
-            "UPDATE support_tickets SET status = ? WHERE id = ? AND company_id = ?",
-            [status, id, company]);
+            "UPDATE support_tickets t SET t.status = ? WHERE t.id = ? AND t.company_id = ?" + supportScope(req).sql,
+            [status, id, company, ...supportScope(req).params]);
         if (!result.affectedRows) return res.status(404).json({ success: false, message: "টিকিট পাওয়া যায়নি।" });
         return res.json({ success: true, message: "টিকিটের স্ট্যাটাস আপডেট হয়েছে।" });
     } catch (e) { next(e); }
