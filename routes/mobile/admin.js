@@ -396,7 +396,7 @@ router.get("/support-tickets", requireMobilePermission("support_ticket_view"), a
         }
         const [rows] = await db.execute(
             `SELECT t.id, COALESCE(NULLIF(t.ticket_code,''), t.ticket_no) AS ticket_code,
-                    t.customer_id, t.customer_name, t.subject, t.message, t.staff_name,
+                    t.customer_id, t.customer_name, t.subject, t.message, t.staff_id, t.staff_name, t.category_id,
                     t.ticket_type, t.status, t.created_at, COALESCE(c.name, '') AS category_name
              FROM support_tickets t
              LEFT JOIN support_ticket_categories c ON c.id = t.category_id AND c.company_id = t.company_id
@@ -415,7 +415,7 @@ router.patch("/support-tickets/:id/status", requireMobilePermission("support_tic
         const status = map[String(req.body?.status || "").trim()];
         if (!Number.isInteger(id) || id <= 0 || !status) return bad(res, "ভুল টিকিট বা স্ট্যাটাস।");
         const [result] = await db.execute(
-            "UPDATE support_tickets t SET t.status = ? WHERE t.id = ? AND t.company_id = ?" + supportScope(req).sql,
+            "UPDATE support_tickets SET status = ? WHERE id = ? AND company_id = ?" + supportScope(req).sql,
             [status, id, company, ...supportScope(req).params]);
         if (!result.affectedRows) return res.status(404).json({ success: false, message: "টিকিট পাওয়া যায়নি।" });
         return res.json({ success: true, message: "টিকিটের স্ট্যাটাস আপডেট হয়েছে।" });
