@@ -47,7 +47,6 @@ Widget screenFor(String key) {
       return const SupportTicketsScreen();
     case 'reseller':
       return const ResellerScreen();
-    case 'sa_updates':
     case 'sa_apk':
       return const SaApkManagementScreen();
     case 'sa_upgrade':

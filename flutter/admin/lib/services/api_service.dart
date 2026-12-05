@@ -1042,7 +1042,9 @@ class ApiService {
         });
         final r = await ApiClient.dio.post('/admin/super/apk/upload',
             data: form,
-            options: Options(contentType: 'multipart/form-data'),
+            options: Options(contentType: 'multipart/form-data',
+                sendTimeout: const Duration(minutes: 10),
+                receiveTimeout: const Duration(minutes: 10)),
             onSendProgress: onSendProgress);
         return Map<String, dynamic>.from(r.data);
       });

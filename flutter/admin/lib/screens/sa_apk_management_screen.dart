@@ -1,5 +1,5 @@
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../services/api_service.dart';
 import '../widgets/admin_scaffold.dart';
 
@@ -33,7 +33,7 @@ class _SaApkManagementScreenState extends State<SaApkManagementScreen> {
       setState(() => _rows = rows);
       final maxCode = rows.where((r) => r['app_type'] == _appType)
           .fold<int>(0, (m, r) => (r['version_code'] as num?)?.toInt() ?? m);
-      if (_versionCode.text.isEmpty) _versionCode.text = '\u0024{maxCode + 1}';
+      if (_versionCode.text.isEmpty) _versionCode.text = '${maxCode + 1}';
     } catch (e) {
       if (mounted) setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
     } finally { if (mounted) setState(() => _loading = false); }

@@ -1166,7 +1166,7 @@ router.post("/apk/upload", async (req, res, next) => {
     try {
         const result = await invokeRouter(appDownloadRouter, req, {
             method: "POST", url: "/apk", csrf: true
-        });
+        }, 10 * 60 * 1000);
         return res.status(result.status || 500).json(result.body || { success: false });
     } catch (e) { next(e); }
 });
