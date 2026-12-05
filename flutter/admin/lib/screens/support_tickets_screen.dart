@@ -42,17 +42,15 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
   Future<void> _load() async {
     setState(() { _loading = true; _error = null; });
     try {
-      final values = await Future.wait([
-        ApiService.supportTickets(status: _status, search: _search.text.trim()),
-        ApiService.supportStaff(),
-        ApiService.supportCategories(),
-      ]);
+      final ticketData = await ApiService.supportTickets(status: _status, search: _search.text.trim());
+      final staff = await ApiService.supportStaff();
+      final categories = await ApiService.supportCategories();
       if (!mounted) return;
-      final raw = values[0]['items'];
+      final raw = ticketData['items'];
       setState(() {
         _items = raw is List ? raw.map((e) => Map<String, dynamic>.from(e as Map)).toList() : [];
-        _staff = values[1];
-        _categories = values[2];
+        _staff = staff;
+        _categories = categories;
         _loading = false;
       });
     } catch (e) {
@@ -241,6 +239,30 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
     );
   }
 
+  Widget _ticketList() {
+    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_error != null) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(_error!, textAlign: TextAlign.center),
+            TextButton(onPressed: _load, child: Text(tr('আবার চেষ্টা', 'Retry'))),
+          ],
+        ),
+      );
+    }
+    if (_items.isEmpty) return Center(child: Text(tr('কোনো টিকিট নেই', 'No tickets found')));
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView.separated(
+        itemCount: _items.length,
+        separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.line),
+        itemBuilder: (_, i) => _ticket(_items[i]),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => LangBuilder(builder: (_) => AdminScaffold(
     current: 'support_tickets',
@@ -251,18 +273,42 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
       IconButton(onPressed: _load, icon: const Icon(Icons.sync)),
     ],
     body: Column(children: [
-      Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 6), child: TextField(
-        controller: _search, onSubmitted: (_) => _load(),
-        decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: tr('টিকিট/গ্রাহক খুঁজুন', 'Search ticket/customer'), border: const OutlineInputBorder(), isDense: true))),
-      Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: DropdownButtonFormField<String>(
-        value: _status, decoration: InputDecoration(labelText: tr('স্ট্যাটাস', 'Status'), border: const OutlineInputBorder(), isDense: true),
-        items: const [DropdownMenuItem(value: '', child: Text('All')), DropdownMenuItem(value: 'open', child: Text('Pending')), DropdownMenuItem(value: 'in_progress', child: Text('Process')), DropdownMenuItem(value: 'waiting_user', child: Text('Waiting User')), DropdownMenuItem(value: 'resolved', child: Text('Completed')), DropdownMenuItem(value: 'closed', child: Text('Closed'))],
-        onChanged: (v) { if (v != null) { setState(() => _status = v); _load(); } })),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+        child: TextField(
+          controller: _search,
+          onSubmitted: (_) => _load(),
+          decoration: InputDecoration(
+            prefixIcon: const Icon(Icons.search),
+            hintText: tr('টিকিট/গ্রাহক খুঁজুন', 'Search ticket/customer'),
+            border: const OutlineInputBorder(),
+            isDense: true,
+          ),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: DropdownButtonFormField<String>(
+          value: _status,
+          decoration: InputDecoration(labelText: tr('স্ট্যাটাস', 'Status'), border: const OutlineInputBorder(), isDense: true),
+          items: const [
+            DropdownMenuItem(value: '', child: Text('All')),
+            DropdownMenuItem(value: 'open', child: Text('Pending')),
+            DropdownMenuItem(value: 'in_progress', child: Text('Process')),
+            DropdownMenuItem(value: 'waiting_user', child: Text('Waiting User')),
+            DropdownMenuItem(value: 'resolved', child: Text('Completed')),
+            DropdownMenuItem(value: 'closed', child: Text('Closed')),
+          ],
+          onChanged: (v) {
+            if (v != null) {
+              setState(() => _status = v);
+              _load();
+            }
+          },
+        ),
+      ),
       const SizedBox(height: 6),
-      Expanded(child: _loading ? const Center(child: CircularProgressIndicator()) : _error != null
-        ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(_error!, textAlign: TextAlign.center), TextButton(onPressed: _load, child: Text(tr('আবার চেষ্টা', 'Retry')))])
-        : _items.isEmpty ? Center(child: Text(tr('কোনো টিকিট নেই', 'No tickets found')))
-        : RefreshIndicator(onRefresh: _load, child: ListView.separated(itemCount: _items.length, separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.line), itemBuilder: (_, i) => _ticket(_items[i])))),
+      Expanded(child: _ticketList()),
     ]),
   ));
 }
