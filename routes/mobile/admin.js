@@ -457,28 +457,28 @@ function resellerBridge(method, url, queryFromReq = true) {
         } catch (e) { return next(e); }
     };
 }
-router.get("/resellers", requireMobilePermission("reseller_view"), resellerBridge("GET", "/resellers"));
-router.post("/resellers", requireMobilePermission("reseller_manage"), resellerBridge("POST", "/resellers", false));
-router.delete("/resellers/:id", requireMobilePermission("reseller_manage"), (req, res, next) => {
+router.get("/resellers", resellerBridge("GET", "/resellers"));
+router.post("/resellers", resellerBridge("POST", "/resellers", false));
+router.delete("/resellers/:id", (req, res, next) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) return bad(res, "ভুল Reseller ID।");
     return resellerBridge("DELETE", `/resellers/${id}`, false)(req, res, next);
 });
-router.get("/reseller-options", requireMobilePermission("reseller_view"), resellerBridge("GET", "/options"));
-router.get("/reseller-recharges", requireMobilePermission("reseller_view"), resellerBridge("GET", "/recharges"));
-router.patch("/reseller-recharges/:id/status", requireMobilePermission("reseller_manage"), (req, res, next) => {
+router.get("/reseller-options", resellerBridge("GET", "/options"));
+router.get("/reseller-recharges", resellerBridge("GET", "/recharges"));
+router.patch("/reseller-recharges/:id/status", (req, res, next) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) return bad(res, "ভুল Recharge ID।");
     return resellerBridge("PATCH", `/recharges/${id}/status`, false)(req, res, next);
 });
-router.get("/reseller-sms-requests", requireMobilePermission("reseller_view"), resellerBridge("GET", "/sms-requests"));
-router.patch("/reseller-sms-requests/:id/status", requireMobilePermission("reseller_manage"), (req, res, next) => {
+router.get("/reseller-sms-requests", resellerBridge("GET", "/sms-requests"));
+router.patch("/reseller-sms-requests/:id/status", (req, res, next) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) return bad(res, "ভুল SMS Request ID।");
     return resellerBridge("PATCH", `/sms-requests/${id}/status`, false)(req, res, next);
 });
-router.get("/reseller-withdrawals", requireMobilePermission("reseller_view"), resellerBridge("GET", "/withdrawals"));
-router.patch("/reseller-withdrawals/:id/status", requireMobilePermission("reseller_manage"), (req, res, next) => {
+router.get("/reseller-withdrawals", resellerBridge("GET", "/withdrawals"));
+router.patch("/reseller-withdrawals/:id/status", (req, res, next) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) return bad(res, "ভুল Withdrawal ID।");
     return resellerBridge("PATCH", `/withdrawals/${id}/status`, false)(req, res, next);
