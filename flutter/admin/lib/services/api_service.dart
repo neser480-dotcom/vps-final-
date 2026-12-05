@@ -997,6 +997,15 @@ class ApiService {
     await ApiClient.dio.delete('/admin/super/support-numbers/$id');
   });
 
+  static Future<Map<String,dynamic>> softwareBillCurrent() => _run(() async {
+    final r=await ApiClient.dio.get('/admin/software-billing/current');
+    return Map<String,dynamic>.from(r.data);
+  });
+  static Future<List<Map<String,dynamic>>> softwareBillHistory() => _run(() async {
+    final r=await ApiClient.dio.get('/admin/software-billing/history');
+    return _list(r.data['payments']??[]);
+  });
+
 
 
 }

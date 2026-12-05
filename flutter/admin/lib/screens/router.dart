@@ -15,6 +15,7 @@ import 'support_tickets_screen.dart';
 import 'reseller_screen.dart';
 import 'sa_upgrade_screen.dart';
 import 'isp_support_screen.dart';
+import 'software_bill_screen.dart';
 import 'customer_recharge_screen.dart';
 import 'bulk_recharge_screen.dart';
 import 'employee_screen.dart';
@@ -49,6 +50,10 @@ Widget screenFor(String key) {
       return const SaUpgradeScreen();
     case 'isp_support':
       return const IspSupportScreen();
+    case 'netfee_bill':
+      return const SoftwareBillScreen();
+    case 'last_bill':
+      return const SoftwareBillScreen(historyOnly: true);
     case 'dashboard':
       return const DashboardScreen();
     case 'area':

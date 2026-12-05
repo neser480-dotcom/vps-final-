@@ -484,6 +484,22 @@ router.patch("/reseller-withdrawals/:id/status", (req, res, next) => {
     return resellerBridge("PATCH", `/withdrawals/${id}/status`, false)(req, res, next);
 });
 
+
+/* ISP software bill and payment history — reuse the existing Web controller. */
+const softwareBillingRouter = require("../software-billing/softwareBilling");
+router.get("/software-billing/current", async (req, res, next) => {
+    try {
+        const result = await invokeRouter(softwareBillingRouter, req, { method: "GET", url: "/current" });
+        return res.status(result.status || 500).json(result.body || { success: false });
+    } catch (e) { next(e); }
+});
+router.get("/software-billing/history", async (req, res, next) => {
+    try {
+        const result = await invokeRouter(softwareBillingRouter, req, { method: "GET", url: "/history" });
+        return res.status(result.status || 500).json(result.body || { success: false });
+    } catch (e) { next(e); }
+});
+
 /* Phase 3 */
 router.use("/mikrotik", require("./adminMikrotik"));
 router.use("/customers", require("./adminCustomers"));
