@@ -5,223 +5,195 @@ import '../widgets/admin_scaffold.dart';
 
 class ResellerScreen extends StatefulWidget {
   const ResellerScreen({super.key});
-
   @override
   State<ResellerScreen> createState() => _ResellerScreenState();
 }
 
-class _ResellerScreenState extends State<ResellerScreen> {
+class _ResellerScreenState extends State<ResellerScreen> with SingleTickerProviderStateMixin {
+  late final TabController _tabs;
   final _search = TextEditingController();
-  Map<String, dynamic> _result = {};
+  Map<String, dynamic> _resellers = {};
+  Map<String, dynamic> _recharges = {};
+  List<Map<String, dynamic>> _sms = [];
+  List<Map<String, dynamic>> _withdrawals = [];
   bool _loading = false;
   String? _error;
 
   @override
   void initState() {
     super.initState();
+    _tabs = TabController(length: 4, vsync: this)..addListener(() {
+      if (!_tabs.indexIsChanging) _load();
+    });
     _load();
   }
-
   @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
-  }
+  void dispose() { _tabs.dispose(); _search.dispose(); super.dispose(); }
 
   Future<void> _load() async {
     setState(() { _loading = true; _error = null; });
     try {
-      final data = await ApiService.resellers(search: _search.text.trim());
-      if (!mounted) return;
-      setState(() => _result = data);
+      final q = _search.text.trim();
+      if (_tabs.index == 0) {
+        _resellers = await ApiService.resellers(search: q);
+      } else if (_tabs.index == 1) {
+        _recharges = await ApiService.resellerRecharges(search: q);
+      } else if (_tabs.index == 2) {
+        _sms = await ApiService.resellerSmsRequests(search: q);
+      } else {
+        _withdrawals = await ApiService.resellerWithdrawals(search: q);
+      }
     } catch (e) {
-      if (!mounted) return;
-      setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
+      _error = e.toString().replaceFirst('Exception: ', '');
     } finally {
       if (mounted) setState(() => _loading = false);
     }
   }
 
   String _v(Map<String, dynamic> row, String key) => row[key]?.toString() ?? '';
-  String _money(dynamic value) => '৳ ${(num.tryParse('${value ?? 0}') ?? 0).toStringAsFixed(2)}';
+  String _money(dynamic v) => '৳ ${(num.tryParse('${v ?? 0}') ?? 0).toStringAsFixed(2)}';
 
   Future<void> _create() async {
-    final name = TextEditingController();
-    final mobile = TextEditingController();
-    final nid = TextEditingController();
-    final address = TextEditingController();
-    final email = TextEditingController();
-    final website = TextEditingController();
+    final fields = List.generate(6, (_) => TextEditingController());
+    final labels = ['Name *','Mobile *','NID No *','Address *','E-mail *','Website'];
     String status = 'active';
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, refresh) => AlertDialog(
-          title: const Text('Add Reseller'),
-          content: SizedBox(
-            width: 440,
-            child: SingleChildScrollView(
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                for (final field in <(String, TextEditingController, TextInputType)>[
-                  ('Name *', name, TextInputType.name),
-                  ('Mobile *', mobile, TextInputType.phone),
-                  ('NID No *', nid, TextInputType.text),
-                  ('Address *', address, TextInputType.streetAddress),
-                  ('E-mail *', email, TextInputType.emailAddress),
-                  ('Website', website, TextInputType.url),
-                ]) ...[
-                  TextField(controller: field.$2, keyboardType: field.$3,
-                    decoration: InputDecoration(labelText: field.$1, border: const OutlineInputBorder())),
-                  const SizedBox(height: 10),
-                ],
-                DropdownButtonFormField<String>(
-                  value: status,
-                  decoration: const InputDecoration(labelText: 'Status', border: OutlineInputBorder()),
-                  items: const [
-                    DropdownMenuItem(value: 'active', child: Text('Active')),
-                    DropdownMenuItem(value: 'inactive', child: Text('Inactive')),
-                  ],
-                  onChanged: (v) { if (v != null) refresh(() => status = v); },
-                ),
-              ]),
+    final saved = await showDialog<bool>(context: context, builder: (dc) =>
+      StatefulBuilder(builder: (context, refresh) => AlertDialog(
+        title: const Text('Add Reseller'),
+        content: SizedBox(width: 440, child: SingleChildScrollView(child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i=0;i<fields.length;i++) ...[
+              TextField(controller: fields[i], decoration: InputDecoration(labelText: labels[i], border: const OutlineInputBorder())),
+              const SizedBox(height: 9),
+            ],
+            DropdownButtonFormField<String>(
+              value: status, decoration: const InputDecoration(labelText: 'Status', border: OutlineInputBorder()),
+              items: const [DropdownMenuItem(value:'active',child:Text('Active')),DropdownMenuItem(value:'inactive',child:Text('Inactive'))],
+              onChanged: (v) { if(v!=null) refresh(()=>status=v); },
             ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-            FilledButton(onPressed: () {
-              if ([name, mobile, nid, address, email].any((c) => c.text.trim().isEmpty)) {
-                ScaffoldMessenger.of(dialogContext).showSnackBar(
-                  const SnackBar(content: Text('সব * চিহ্নিত তথ্য পূরণ করুন।')));
-                return;
-              }
-              Navigator.pop(dialogContext, true);
-            }, child: const Text('Save')),
           ],
-        ),
-      ),
-    );
-    if (saved != true) return;
-    try {
-      await ApiService.createReseller({
-        'name': name.text.trim(), 'mobile': mobile.text.trim(),
-        'nid_no': nid.text.trim(), 'address': address.text.trim(),
-        'email': email.text.trim(), 'website': website.text.trim(),
-        'status': status, 'commission_type': 'global',
-        'areas': [], 'packages': [], 'permissions': [],
-      });
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Reseller created successfully.')));
-      _load();
-    } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))));
+        ))),
+        actions: [
+          TextButton(onPressed:()=>Navigator.pop(dc,false),child:const Text('Cancel')),
+          FilledButton(onPressed:(){
+            if(fields.take(5).any((c)=>c.text.trim().isEmpty)) {
+              ScaffoldMessenger.of(dc).showSnackBar(const SnackBar(content:Text('সব * চিহ্নিত তথ্য পূরণ করুন।')));
+              return;
+            }
+            Navigator.pop(dc,true);
+          },child:const Text('Save')),
+        ],
+      )));
+    if (saved == true) {
+      try {
+        await ApiService.createReseller({
+          'name':fields[0].text.trim(),'mobile':fields[1].text.trim(),'nid_no':fields[2].text.trim(),
+          'address':fields[3].text.trim(),'email':fields[4].text.trim(),'website':fields[5].text.trim(),
+          'status':status,'commission_type':'global','areas':[],'packages':[],'permissions':[],
+        });
+        if(mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Reseller created.')));
+        _load();
+      } catch(e) { if(mounted) _message(e); }
     }
+    for(final c in fields) { c.dispose(); }
   }
 
-  Future<void> _delete(Map<String, dynamic> row) async {
-    final id = int.tryParse(_v(row, 'id')) ?? 0;
-    if (id <= 0) return;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(_v(row, 'name')),
-        content: const Text('এই Reseller মুছে ফেলবেন?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('না')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('মুছুন')),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    try {
-      await ApiService.deleteReseller(id);
-      _load();
-    } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))));
-    }
+  void _message(Object e) => ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content:Text(e.toString().replaceFirst('Exception: ',''))));
+
+  Future<void> _deleteReseller(Map<String,dynamic> row) async {
+    final id=int.tryParse(_v(row,'id'))??0;
+    if(id<=0) return;
+    final ok=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(
+      title:Text(_v(row,'name')),content:const Text('এই Reseller মুছে ফেলবেন?'),
+      actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('না')),
+        TextButton(onPressed:()=>Navigator.pop(c,true),child:const Text('মুছুন'))]));
+    if(ok==true) { try { await ApiService.deleteReseller(id); _load(); } catch(e) { if(mounted) _message(e); } }
   }
+
+  Future<void> _status(Map<String,dynamic> row, String type, String value) async {
+    final id=int.tryParse(_v(row,'id'))??0;
+    if(id<=0) return;
+    try {
+      if(type=='recharge') await ApiService.updateResellerRechargeStatus(id,value);
+      if(type=='sms') await ApiService.updateResellerSmsStatus(id,value);
+      if(type=='withdrawal') await ApiService.updateResellerWithdrawalStatus(id,value);
+      _load();
+    } catch(e) { if(mounted) _message(e); }
+  }
+
+  List<Map<String,dynamic>> _rows(dynamic data) => (data as List? ?? const [])
+    .whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList();
+
+  Widget _resellerList() {
+    final rows=_rows(_resellers['data']);
+    final s=_resellers['summary'] is Map ? Map<String,dynamic>.from(_resellers['summary']) : <String,dynamic>{};
+    return Column(children:[
+      Padding(padding:const EdgeInsets.all(10),child:Row(children:[
+        Expanded(child:_summary('Resellers',s['total_resellers']??0)),
+        Expanded(child:_summary('Customers',s['total_customers']??0)),
+        Expanded(child:_summary('Balance',_money(s['total_balance']))),
+      ])),
+      Expanded(child:rows.isEmpty?const Center(child:Text('কোনো Reseller পাওয়া যায়নি।')):
+        ListView.separated(itemCount:rows.length,separatorBuilder:(_,__)=>const Divider(height:1),
+          itemBuilder:(c,i){final r=rows[i];return ListTile(
+            leading:const CircleAvatar(child:Icon(Icons.person_outline)),
+            title:Text(_v(r,'name'),style:const TextStyle(fontWeight:FontWeight.w600)),
+            subtitle:Text('${_v(r,'mobile')} · ${_v(r,'total_customers')} customers\n${_money(r['balance'])} · ${_v(r,'status')}'),
+            isThreeLine:true,trailing:PopupMenuButton<String>(
+              onSelected:(v){if(v=='delete')_deleteReseller(r);},
+              itemBuilder:(_)=>const[PopupMenuItem(value:'delete',child:Text('Delete'))]));})),
+    ]);
+  }
+
+  Widget _recordList(List<Map<String,dynamic>> rows, String type) {
+    if(rows.isEmpty) return const Center(child:Text('কোনো রেকর্ড পাওয়া যায়নি।'));
+    final statuses=type=='recharge'?['paid','unpaid','pending','rejected']:
+      type=='sms'?['pending','approved','rejected']:['pending','approved','paid','rejected'];
+    return ListView.separated(itemCount:rows.length,separatorBuilder:(_,__)=>const Divider(height:1),
+      itemBuilder:(c,i){final r=rows[i];final amount=type=='sms'?'SMS: ${_v(r,'sms_amount')} · ${_money(r['money_amount'])}':_money(r['amount']);
+        final subtitle=type=='withdrawal'?' ${_v(r,'method')} · ${_v(r,'account_info')}':type=='recharge'?' ${_v(r,'medium')} · ${_v(r,'comment')}': '';
+        return ListTile(
+          title:Text(_v(r,'reseller_name'),style:const TextStyle(fontWeight:FontWeight.w600)),
+          subtitle:Text('$amount · ${_v(r,'status')}$subtitle\n${_v(r,'created_at')}'),
+          isThreeLine:true,
+          trailing:PopupMenuButton<String>(
+            tooltip:'Update status',
+            onSelected:(v)=>_status(r,type,v),
+            itemBuilder:(_)=>statuses.map((s)=>PopupMenuItem(value:s,child:Text(s.toUpperCase()))).toList(),
+          ),
+        );
+      });
+  }
+
+  Widget _summary(String label,dynamic value)=>Card(child:Padding(padding:const EdgeInsets.all(9),
+    child:Column(children:[Text(value.toString(),style:const TextStyle(fontSize:17,fontWeight:FontWeight.bold,color:AppColors.navy)),
+      Text(label,style:const TextStyle(fontSize:11,color:AppColors.muted))])));
 
   @override
-  Widget build(BuildContext context) {
-    final rows = (_result['data'] as List? ?? const [])
-        .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-    final summary = _result['summary'] is Map
-        ? Map<String, dynamic>.from(_result['summary']) : <String, dynamic>{};
-    return AdminScaffold(
-      current: 'reseller',
-      title: 'Reseller',
-      actions: [
-        IconButton(onPressed: _load, icon: const Icon(Icons.refresh)),
-        IconButton(onPressed: _create, icon: const Icon(Icons.add)),
-      ],
-      body: Column(children: [
-        Padding(
-          padding: const EdgeInsets.all(12),
-          child: TextField(
-            controller: _search,
-            onSubmitted: (_) => _load(),
-            decoration: InputDecoration(
-              hintText: 'Search reseller...',
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: IconButton(icon: const Icon(Icons.search), onPressed: _load),
-              border: const OutlineInputBorder(),
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Row(children: [
-            Expanded(child: _summary('Resellers', summary['total_resellers'] ?? 0)),
-            const SizedBox(width: 8),
-            Expanded(child: _summary('Customers', summary['total_customers'] ?? 0)),
-            const SizedBox(width: 8),
-            Expanded(child: _summary('Balance', _money(summary['total_balance']))),
-          ]),
-        ),
-        const SizedBox(height: 8),
-        Expanded(child: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-            ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Text(_error!, textAlign: TextAlign.center),
-                TextButton(onPressed: _load, child: const Text('Retry')),
-              ]))
-            : rows.isEmpty
-              ? const Center(child: Text('কোনো Reseller পাওয়া যায়নি।'))
-              : RefreshIndicator(
-                  onRefresh: _load,
-                  child: ListView.separated(
-                    itemCount: rows.length,
-                    separatorBuilder: (_, __) => const Divider(height: 1),
-                    itemBuilder: (context, index) {
-                      final row = rows[index];
-                      final active = _v(row, 'status') == 'active';
-                      return ListTile(
-                        leading: CircleAvatar(child: Text(_v(row, 'name').isEmpty ? 'R' : _v(row, 'name')[0].toUpperCase())),
-                        title: Text(_v(row, 'name'), style: const TextStyle(fontWeight: FontWeight.w600)),
-                        subtitle: Text('${_v(row, 'mobile')} · ${_v(row, 'total_customers')} customers\n${_money(row['balance'])} · ${active ? 'Active' : 'Inactive'}'),
-                        isThreeLine: true,
-                        trailing: PopupMenuButton<String>(
-                          onSelected: (v) { if (v == 'delete') _delete(row); },
-                          itemBuilder: (_) => const [PopupMenuItem(value: 'delete', child: Text('Delete'))],
-                        ),
-                      );
-                    },
-                  ),
-                )),
-      ]),
-    );
-  }
-
-  Widget _summary(String label, dynamic value) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(10),
-      child: Column(children: [
-        Text(value.toString(), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.navy)),
-        const SizedBox(height: 4),
-        Text(label, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-      ]),
-    ),
+  Widget build(BuildContext context) => AdminScaffold(
+    current:'reseller',title:'Reseller',
+    actions:[
+      IconButton(onPressed:_load,icon:const Icon(Icons.refresh)),
+      if(_tabs.index==0) IconButton(onPressed:_create,icon:const Icon(Icons.add)),
+    ],
+    body:Column(children:[
+      Padding(padding:const EdgeInsets.fromLTRB(10,10,10,6),child:TextField(
+        controller:_search,onSubmitted:(_)=>_load(),
+        decoration:InputDecoration(hintText:'Search...',prefixIcon:const Icon(Icons.search),
+          suffixIcon:IconButton(onPressed:_load,icon:const Icon(Icons.search)),border:const OutlineInputBorder()))),
+      TabBar(controller:_tabs,isScrollable:true,tabs:const[
+        Tab(text:'Resellers'),Tab(text:'Recharge'),Tab(text:'SMS Requests'),Tab(text:'Withdrawals')]),
+      Expanded(child:_loading?const Center(child:CircularProgressIndicator()):
+        _error!=null?Center(child:Column(mainAxisSize:MainAxisSize.min,children:[
+          Text(_error!,textAlign:TextAlign.center),TextButton(onPressed:_load,child:const Text('Retry'))])):
+        TabBarView(controller:_tabs,children:[
+          _resellerList(),
+          _recordList(_rows(_recharges['data']),'recharge'),
+          _recordList(_sms,'sms'),
+          _recordList(_withdrawals,'withdrawal'),
+        ])),
+    ]),
   );
 }
