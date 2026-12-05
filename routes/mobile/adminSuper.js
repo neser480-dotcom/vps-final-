@@ -1191,3 +1191,31 @@ router.post("/support-tickets", (req, res, next) => saSupportBridge(req, res, ne
 router.patch("/support-tickets/:id/assign", (req, res, next) => saSupportBridge(req, res, next, "PATCH", `/tickets/${req.params.id}/assign`, req.body));
 router.patch("/support-tickets/:id/status", (req, res, next) => saSupportBridge(req, res, next, "PATCH", `/tickets/${req.params.id}/status`, req.body));
 router.delete("/support-tickets/:id", (req, res, next) => saSupportBridge(req, res, next, "DELETE", `/tickets/${req.params.id}`));
+
+
+// Super Admin website management — reuse the existing Web content controller/router.
+const websiteManagementRouter = require("../admin/website-management");
+router.get("/website/draft", async (req, res, next) => {
+    try {
+        const result = await invokeRouter(websiteManagementRouter, req, { method: "GET", url: "/draft" });
+        return res.status(result.status || 500).json(result.body || { success: false });
+    } catch (e) { next(e); }
+});
+router.put("/website/draft", async (req, res, next) => {
+    try {
+        const result = await invokeRouter(websiteManagementRouter, req, { method: "PUT", url: "/draft", body: req.body || {} });
+        return res.status(result.status || 500).json(result.body || { success: false });
+    } catch (e) { next(e); }
+});
+router.post("/website/publish", async (req, res, next) => {
+    try {
+        const result = await invokeRouter(websiteManagementRouter, req, { method: "POST", url: "/publish", body: req.body || {} });
+        return res.status(result.status || 500).json(result.body || { success: false });
+    } catch (e) { next(e); }
+});
+router.post("/website/restore-backup", async (req, res, next) => {
+    try {
+        const result = await invokeRouter(websiteManagementRouter, req, { method: "POST", url: "/restore-backup", body: req.body || {} });
+        return res.status(result.status || 500).json(result.body || { success: false });
+    } catch (e) { next(e); }
+});

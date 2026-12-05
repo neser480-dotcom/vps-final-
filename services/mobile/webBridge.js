@@ -10,7 +10,7 @@
 function webSession(auth) {
     return {
         user_id: auth.userId, username: auth.username, fullname: auth.fullname,
-        role: auth.role, company_id: auth.companyId,
+        role: auth.isSuperAdmin ? 'super_admin' : auth.role, company_id: auth.companyId,
         client_type: null, customer_id: null          // Mobile Token-এ Web Session-এর এই ফিল্ড অপ্রয়োজনীয়
     };
 }

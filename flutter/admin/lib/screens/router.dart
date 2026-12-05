@@ -16,6 +16,7 @@ import 'reseller_screen.dart';
 import 'sa_upgrade_screen.dart';
 import 'isp_support_screen.dart';
 import 'sa_apk_management_screen.dart';
+import 'sa_website_management_screen.dart';
 import 'software_bill_screen.dart';
 import 'customer_recharge_screen.dart';
 import 'bulk_recharge_screen.dart';
@@ -51,6 +52,8 @@ Widget screenFor(String key) {
       return const ResellerScreen();
     case 'sa_apk':
       return const SaApkManagementScreen();
+    case 'sa_website':
+      return const SaWebsiteManagementScreen();
     case 'sa_upgrade':
       return const SaUpgradeScreen();
     case 'isp_support':

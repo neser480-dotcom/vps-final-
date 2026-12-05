@@ -1049,4 +1049,20 @@ class ApiService {
         return Map<String, dynamic>.from(r.data);
       });
 
+
+  // Super Admin website content editor (same draft/publish controller as Web Admin).
+  static Future<Map<String, dynamic>> saWebsiteDraft() => _run(() async {
+        final r = await ApiClient.dio.get('/admin/super/website/draft');
+        return Map<String, dynamic>.from(r.data);
+      });
+  static Future<void> saveSaWebsiteDraft(Map<String, dynamic> content) => _run(() async {
+        await ApiClient.dio.put('/admin/super/website/draft', data: {'content': content});
+      });
+  static Future<void> publishSaWebsite() => _run(() async {
+        await ApiClient.dio.post('/admin/super/website/publish');
+      });
+  static Future<void> restoreSaWebsiteBackup() => _run(() async {
+        await ApiClient.dio.post('/admin/super/website/restore-backup');
+      });
+
 }
