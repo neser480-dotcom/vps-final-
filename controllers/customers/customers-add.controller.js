@@ -12,6 +12,13 @@ const {
     addPppoeSecret
 } = require('../../services/mikrotik/routeros.service');
 
+const ppp =
+    require('../../services/ppp.service');
+
+const {
+    dhakaNow
+} = require('../../services/customers/first-activation');
+
 const {
     getDivisions,
     getDistricts,
@@ -1765,6 +1772,9 @@ const autoConnection =
             `;
 
 
+            const addedAt =
+                dhakaNow();
+
             const values = [
 
                 session.userId,
@@ -1823,12 +1833,8 @@ const autoConnection =
                     'email'
                 ),
 
-                nullable(
-                    postValue(
-                        body,
-                        'billing_cycle'
-                    )
-                ),
+                /* dates are set automatically - nothing to type */
+                addedAt,
 
                 nullable(
                     postValue(
@@ -1873,22 +1879,8 @@ const autoConnection =
 
                 'unpaid',
 
-                /*
-                 * Promise date = billing cycle date, saved together with the
-                 * customer (a promise date from the form wins if it is sent).
-                 */
-                nullable(
-                    postValue(
-                        body,
-                        'promise_date'
-                    )
-                ) ||
-                nullable(
-                    postValue(
-                        body,
-                        'billing_cycle'
-                    )
-                )
+                /* promise date = billing cycle date */
+                addedAt
 
             ];
 
@@ -1972,6 +1964,47 @@ const autoConnection =
             */
 
             await conn.commit();
+
+            /*
+             * No money yet -> block right away; the first recharge restores
+             * the line. If the router call fails the customer stays Active
+             * and the auto-expire job (billing_cycle = now) blocks it later.
+             */
+            const openingBalance =
+                Number(postValue(body, 'balance') || 0);
+
+            if (
+                String(status).toLowerCase() === 'active' &&
+                monthlyFee > 0 &&
+                openingBalance < monthlyFee
+            ) {
+                const pppSession =
+                    ppp.createSession({ companyId: session.companyId });
+
+                try {
+                    const api =
+                        await pppSession.api(mikrotikId);
+
+                    await ppp.blockCustomer(api, {
+                        pppoe: pppoeName,
+                        blockProfileName: await ppp.blockProfile(mikrotikId),
+                        customerId: newCustomerId
+                    });
+
+                    await pool.query(
+                        "UPDATE customers SET status = 'Expired' WHERE id = ? AND company_id = ? LIMIT 1",
+                        [newCustomerId, session.companyId]
+                    );
+                } catch (blockError) {
+                    console.error(
+                        'customers-add block:',
+                        blockError.message
+                    );
+                } finally {
+                    await pppSession.closeAll();
+                }
+            }
+
 
 
             /*

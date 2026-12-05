@@ -59,8 +59,9 @@
       var c = h("div", { "class": "about-content" }, d.label && h("span", { style: "color:var(--primary);font-weight:700;", text: d.label }), h("h2", { text: d.title }));
       list(d.paragraphs).forEach(function (p) { c.append(h("p", { text: p })); });
       c.append(pts, btn(d.button_label, d.button_url));
+      var aboutImage = d.image || "/assets/images/about-amaderbill-demo.png";
       return h("section", { "class": "section", id: s.id }, h("div", { "class": "container about-grid" },
-        h("div", { "class": "about-visual" }, d.image ? h("img", { src: d.image, alt: d.title || "", style: "max-width:100%;border-radius:16px" }) : h("div", { "class": "about-symbol", text: (d.title || "A").charAt(0) })), c));
+        h("div", { "class": "about-visual" }, h("img", { src: aboutImage, alt: "AmaderBill ISP billing software dashboard on laptop and mobile", style: "width:100%;height:auto;max-width:100%;border-radius:16px;object-fit:contain" })), c));
     },
     features: function (s) {
       return wrap(s, "section-light", grid("features-grid", s.data.items, function (i) {

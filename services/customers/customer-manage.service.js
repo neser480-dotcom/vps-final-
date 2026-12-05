@@ -574,6 +574,45 @@ async function editFragment({ user, id }) {
     return html;
 }
 
+/*
+ * Only the PPPoE secret fields that really changed on this edit.
+ * Empty list = MikroTik is not touched at all (name, phone, address ...).
+ * The profile is sent only for a package or status change, and never moves
+ * a customer who stays Expired off the block profile.
+ */
+function editedMonthlyBill(customer, body, packageId, packagePrice) {
+    if (body.monthly_bill !== undefined && String(body.monthly_bill).trim() !== "") {
+        const typed = Number(body.monthly_bill);
+        if (!Number.isFinite(typed) || typed < 0) {
+            throw new ManageError("Monthly Fee must be a valid amount.");
+        }
+        return typed;
+    }
+
+    return Number(customer.package_id || 0) !== packageId ? packagePrice : null;
+}
+
+function secretChanges(customer, next) {
+    const same = (a, b) => String(a || "").trim() === String(b || "").trim();
+    const statusChanged =
+        String(customer.status || "").trim().toLowerCase() !== next.status.toLowerCase();
+    const packageChanged = Number(customer.package_id || 0) !== next.packageId;
+
+    const params = [];
+
+    if (!same(customer.pppoe_username, next.name)) params.push(`=name=${next.name}`);
+    if (!same(customer.pppoe_password, next.password)) params.push(`=password=${next.password}`);
+    if (statusChanged || (packageChanged && next.status !== "Expired")) {
+        params.push(`=profile=${next.profile}`);
+    }
+    if (!same(customer.comments, next.comment)) params.push(`=comment=${next.comment}`);
+    if (statusChanged) {
+        params.push(`=disabled=${next.status === "Inactive" ? "yes" : "no"}`);
+    }
+
+    return { params, statusChanged };
+}
+
 /* -----------------------------------------------------------------------
    UPDATE CUSTOMER / MIKROTIK
 ------------------------------------------------------------------------ */
@@ -719,7 +758,6 @@ async function updateCustomer({ user, body }) {
 
     const pairs = [
         ["package_id", newPackageId],
-        ["monthly_bill", packagePrice],
         ["pppoe_username", newName],
         ["pppoe_password", newPassword],
         ["comments", newComment],
@@ -729,6 +767,9 @@ async function updateCustomer({ user, body }) {
     const put = (column, value) => {
         if (columnSet.has(column)) pairs.push([column, value]);
     };
+
+    const monthlyBill = editedMonthlyBill(customer, body, newPackageId, packagePrice);
+    if (monthlyBill !== null) put("monthly_bill", monthlyBill);
 
     if (routerChanged) put("mikrotik_id", newRouterId);
     if (newCustomerId !== null) put("customer_id", newCustomerId);
@@ -851,6 +892,16 @@ for (const field of ["reference_name", "reference_mobile"]) {
     }
 
     // ---- MikroTik ----
+    const changes = secretChanges(customer, {
+        name: newName,
+        password: newPassword,
+        packageId: newPackageId,
+        profile,
+        comment: newComment,
+        status: newStatus
+    });
+    const touchMikrotik = routerChanged || changes.params.length > 0;
+
     const session = ppp.createSession({
         companyId: customer.company_id,
         isSuper: true
@@ -859,7 +910,9 @@ for (const field of ["reference_name", "reference_mobile"]) {
     let moveNote = "";
 
     try {
-        if (!routerChanged) {
+        if (!touchMikrotik) {
+            // Nothing MikroTik-related changed: no connection, no restart.
+        } else if (!routerChanged) {
             let api;
 
             try {
@@ -884,28 +937,13 @@ for (const field of ["reference_name", "reference_mobile"]) {
                 );
             }
 
-            // Nothing typed and nothing saved in the database: keep the comment
-            // that already exists on the MikroTik secret instead of erasing it.
-            if (!newComment &&
-                !String(customer.comments || "").trim() &&
-                String(secret.comment || "").trim()) {
-                newComment = String(secret.comment).trim();
-
-                const commentPair = pairs.find(p => p[0] === "comments");
-                if (commentPair) commentPair[1] = newComment;
-            }
-
             try {
                 await api.write("/ppp/secret/set", [
                     `=.id=${secret[".id"]}`,
-                    `=name=${newName}`,
-                    `=password=${newPassword}`,
-                    `=profile=${profile}`,
-                    `=comment=${newComment}`,
-                    `=disabled=${newStatus === "Inactive" ? "yes" : "no"}`
+                    ...changes.params
                 ]);
 
-                if (newStatus === "Expired") {
+                if (newStatus === "Expired" && changes.statusChanged) {
                     const blockProfile = await ppp.blockProfile(newRouterId);
                     await ppp.blockCustomer(api, {
                         pppoe: newName,
@@ -1015,7 +1053,9 @@ for (const field of ["reference_name", "reference_mobile"]) {
         (routerChanged ? ` | MikroTik: ${oldRouterId} -> ${newRouterId}` : "")
     );
 
-    return "Customer updated successfully. MikroTik PPPoE also updated." + moveNote;
+    return touchMikrotik
+        ? "Customer updated successfully. MikroTik PPPoE also updated." + moveNote
+        : "Customer updated successfully.";
 }
 
 /* -----------------------------------------------------------------------
@@ -1658,6 +1698,8 @@ async function profileFragment({ user, id }) {
 ------------------------------------------------------------------------ */
 
 module.exports = {
+    secretChanges,
+    editedMonthlyBill,
     ManageError,
     editFragment,
     updateCustomer,

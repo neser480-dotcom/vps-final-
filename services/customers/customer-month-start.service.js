@@ -62,11 +62,26 @@ async function ensureTables() {
 
     await db.query(
         `CREATE TABLE IF NOT EXISTS monthly_billing_runs (
-            period CHAR(7) NOT NULL PRIMARY KEY,
+            company_id BIGINT NOT NULL,
+            period CHAR(7) NOT NULL,
             ran_at DATETIME NOT NULL,
-            affected INT NOT NULL DEFAULT 0
+            affected INT NOT NULL DEFAULT 0,
+            PRIMARY KEY (company_id, period)
          )`
     );
+
+    if (!(await hasColumn("monthly_billing_runs", "company_id"))) {
+        await db.query("ALTER TABLE monthly_billing_runs ADD COLUMN company_id BIGINT NOT NULL DEFAULT 0 FIRST");
+    }
+
+    const [runIndexes] = await db.query("SHOW INDEX FROM monthly_billing_runs WHERE Key_name = 'PRIMARY'");
+    const primaryColumns = runIndexes
+        .sort((a, b) => Number(a.Seq_in_index) - Number(b.Seq_in_index))
+        .map(x => x.Column_name);
+
+    if (primaryColumns.join(",") !== "company_id,period") {
+        await db.query("ALTER TABLE monthly_billing_runs DROP PRIMARY KEY, ADD PRIMARY KEY (company_id, period)");
+    }
 
     await db.query(
         `CREATE TABLE IF NOT EXISTS monthly_billing_snapshots (
@@ -83,7 +98,12 @@ async function ensureTables() {
     );
 }
 
-async function run({ log = console.log, settings = {}, force = false, dryRun = false } = {}) {
+async function run({ companyId, log = console.log, settings = {}, force = false, dryRun = false } = {}) {
+
+    const cid = Number(companyId);
+    if (!Number.isSafeInteger(cid) || cid <= 0) {
+        throw new Error("A valid companyId is required for Month Start");
+    }
 
     const cfg = { ...SETTINGS, ...settings };
 
@@ -157,10 +177,11 @@ async function run({ log = console.log, settings = {}, force = false, dryRun = f
                 SUM(CASE WHEN (${promiseSql}) IS NOT NULL
                           AND (${promiseSql}) < NOW() THEN 1 ELSE 0 END) AS promise_date_already_passed
              FROM customers
-             WHERE ${notDeleted} AND ${dueThisMonth}`
+             WHERE company_id = ? AND ${notDeleted} AND ${dueThisMonth}`,
+            [cid]
         );
 
-        return { dryRun: true, period, ...row };
+        return { dryRun: true, company_id: cid, period, ...row };
     }
 
     const conn = await db.getConnection();
@@ -170,8 +191,8 @@ async function run({ log = console.log, settings = {}, force = false, dryRun = f
         await conn.beginTransaction();
 
         const [mark] = await conn.query(
-            "INSERT IGNORE INTO monthly_billing_runs (period, ran_at, affected) VALUES (?, NOW(), 0)",
-            [period]
+            "INSERT IGNORE INTO monthly_billing_runs (company_id, period, ran_at, affected) VALUES (?, ?, NOW(), 0)",
+            [cid, period]
         );
 
         if (!mark.affectedRows) {
@@ -184,8 +205,8 @@ async function run({ log = console.log, settings = {}, force = false, dryRun = f
                 (period, customer_id, company_id, balance, payment_status, promise_date)
              SELECT ?, id, company_id, balance, payment_status, promise_date
              FROM customers
-             WHERE ${notDeleted}`,
-            [period]
+             WHERE company_id = ? AND ${notDeleted}`,
+            [period, cid]
         );
 
         /* balance is assigned BEFORE promise_date so it still sees the old promise_date */
@@ -196,12 +217,13 @@ async function run({ log = console.log, settings = {}, force = false, dryRun = f
                      THEN 'paid' ELSE 'unpaid' END,
                  ${balanceSet}
                  promise_date = ${promiseSql}
-             WHERE ${notDeleted} AND ${dueThisMonth}`
+             WHERE company_id = ? AND ${notDeleted} AND ${dueThisMonth}`,
+            [cid]
         );
 
         await conn.query(
-            "UPDATE monthly_billing_runs SET affected = ? WHERE period = ?",
-            [upd.affectedRows, period]
+            "UPDATE monthly_billing_runs SET affected = ? WHERE company_id = ? AND period = ?",
+            [upd.affectedRows, cid, period]
         );
 
         await conn.commit();
@@ -217,8 +239,9 @@ async function run({ log = console.log, settings = {}, force = false, dryRun = f
                         CONCAT('Month start ${period}: ', COUNT(*), ' customers set unpaid'),
                         'customers', NOW()
                  FROM customers
-                 WHERE ${notDeleted}
-                 GROUP BY company_id`
+                 WHERE company_id = ? AND ${notDeleted}
+                 GROUP BY company_id`,
+                [cid]
             );
         } catch (_) {}
 

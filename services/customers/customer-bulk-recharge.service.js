@@ -23,6 +23,7 @@
 
 const db = require("../../config/database");
 const ppp = require("../ppp.service");
+const { firstActivation } = require("./first-activation");
 
 /*
 |--------------------------------------------------------------------------
@@ -524,9 +525,19 @@ async function processBulkRecharge({ user, body }) {
                 throw new Error("Customer has no monthly bill.");
             }
 
-            const newBalance = money(oldBalance + amount);
-            const covers = newBalance >= monthlyBill;
-            const newPromiseDate = oldPromiseDate;
+            const deposited = money(oldBalance + amount);
+            const covers = deposited >= monthlyBill;
+
+            /* new customer: first full recharge starts the month now */
+            const activation = await firstActivation(connection, {
+                customerId,
+                status: customer.status,
+                balance: deposited,
+                monthlyBill
+            });
+
+            const newBalance = activation ? activation.balance : deposited;
+            const newPromiseDate = activation ? activation.until : oldPromiseDate;
 
             const newStatus = covers ? "Active" : oldStatus;
             const newPaymentStatus = covers ? "paid" : oldPaymentStatus;
@@ -542,7 +553,9 @@ async function processBulkRecharge({ user, body }) {
                 SET
                     balance = ?,
                     status = ?,
-                    payment_status = ?
+                    payment_status = ?,
+                    billing_cycle = COALESCE(?, billing_cycle),
+                    promise_date = COALESCE(?, promise_date)
                 WHERE id = ?
                   AND company_id = ?
                   AND deleted_at IS NULL
@@ -552,6 +565,8 @@ async function processBulkRecharge({ user, body }) {
                     newBalance,
                     newStatus,
                     newPaymentStatus,
+                    activation ? activation.until : null,
+                    activation ? activation.until : null,
                     customerId,
                     companyId
                 ]

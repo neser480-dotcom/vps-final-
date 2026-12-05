@@ -38,9 +38,26 @@ async function tick() {
 
             /* month start FIRST, so old promise dates never expire anyone on the 1st */
             try {
-                await monthStart.run({
-                    log: msg => console.log("[monthStart]", msg)
-                });
+                const [companies] = await conn.query(
+                    "SELECT DISTINCT company_id FROM customers WHERE company_id IS NOT NULL AND company_id > 0"
+                );
+
+                for (const row of companies) {
+                    const companyId = Number(row.company_id);
+
+                    try {
+                        await monthStart.run({
+                            companyId,
+                            log: msg => console.log(`[monthStart][company:${companyId}]`, msg)
+                        });
+                    } catch (e) {
+                        console.error(
+                            `[monthStart][company:${companyId}] error:`,
+                            e.message
+                        );
+                        // Continue with the next company.
+                    }
+                }
             } catch (e) {
                 console.error("[monthStart] error:", e.message);
             }

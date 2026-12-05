@@ -26,6 +26,7 @@
 
 const db = require("../../config/database");
 const ppp = require("../ppp.service");
+const { firstActivation } = require("./first-activation");
 
 const BILL_TYPES = ["Bill", "Advance"];
 const BILLING_TYPES = ["Monthly", "Daily"];
@@ -1079,6 +1080,19 @@ async function rechargeCustomer({
         const newPromiseDate = (alreadyPaid || monthlyWalletMode)
             ? existingPromiseDate
             : newBillingCycle;
+        const activation = (monthlyWalletMode && !isDeposit)
+            ? await firstActivation(conn, {
+                customerId: customerDbId,
+                status: customer.status,
+                balance: newBalance,
+                monthlyBill
+            })
+            : null;
+
+        const finalBalance = activation ? activation.balance : newBalance;
+        const finalCycle = activation ? activation.until : newBillingCycle;
+        const finalPromise = activation ? activation.until : newPromiseDate;
+
         /*
          * Insert payment record with balance/status snapshots.
          */
@@ -1129,7 +1143,7 @@ async function rechargeCustomer({
                 // State before recharge
                 roundMoney(currentBalance),
                 // State after recharge
-                newBalance,
+                finalBalance,
                 customer.billing_cycle ?? null,
                 customer.promise_date ?? null,
                 customer.status ?? null,
@@ -1155,7 +1169,7 @@ async function rechargeCustomer({
                AND company_id = ?
              LIMIT 1`,
             [
-                newBalance,
+                finalBalance,
                 monthlyBill,
                 /* Expired customers become paid on recharge; others retain status until promise-date deduction. */
                 monthlyWalletMode
@@ -1169,8 +1183,10 @@ async function rechargeCustomer({
                                     : (customer.payment_status || "unpaid")
                             )
                             : "paid",
-                (monthlyWalletMode || alreadyPaid) ? customer.billing_cycle : newBillingCycle,
-                newPromiseDate,
+                activation
+                    ? activation.until
+                    : (monthlyWalletMode || alreadyPaid) ? customer.billing_cycle : newBillingCycle,
+                finalPromise,
                 customerDbId,
                 companyId
             ]
@@ -1197,7 +1213,7 @@ async function rechargeCustomer({
             ` | Days: ${opts.selectedDays}` +
             ` | Bill Type: ${opts.billType}` +
             ` | Discount: ৳${money(opts.discount)}` +
-            ` | Billing Cycle: ${newBillingCycle}`;
+            ` | Billing Cycle: ${finalCycle}`;
 
         try {
             await conn.query(
@@ -1266,9 +1282,9 @@ async function rechargeCustomer({
             extra_to_balance: extraToWallet,
             advance,
             total_payable: monthlyWalletMode ? cashAmount : amount,
-            balance: newBalance,
-            promise_date: newPromiseDate,
-            billing_cycle: newBillingCycle,
+            balance: finalBalance,
+            promise_date: finalPromise,
+            billing_cycle: finalCycle,
             billing_type: opts.billingType,
             recharge_month: opts.rechargeMonth,
             selected_days: opts.selectedDays,

@@ -21,6 +21,24 @@
         return String(field(form, name)?.value || "").trim();
     }
 
+    function getDhakaDateTimeLocal() {
+        const parts = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "Asia/Dhaka",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            hourCycle: "h23"
+        }).formatToParts(new Date());
+
+        const p = Object.fromEntries(
+            parts.map(part => [part.type, part.value])
+        );
+
+        return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+    }
+
     async function request(url, options = {}) {
         const response = await fetch(url, {
             credentials: "same-origin",
@@ -277,6 +295,16 @@ async function loadUpazilas(form, districtId) {
         if (!form || initializedForm === form) return;
 
         initializedForm = form;
+
+        // Default both dates to the current Bangladesh date and time.
+        const defaultDateTime = getDhakaDateTimeLocal();
+
+        ["billing_cycle", "connection_date"].forEach(name => {
+            const input = field(form, name);
+            if (input && !input.value) {
+                input.value = defaultDateTime;
+            }
+        });
 
         form.addEventListener("submit", submitForm);
 
