@@ -321,7 +321,7 @@ router.post("/support/categories", requireSupportPermission("support_category_ma
         res.status(201).json({ success: true, id: r.insertId });
     } catch (e) { next(e); }
 });
-router.delete("/support/categories/:id", requireMobilePermission("support_category_manage"), async (req, res, next) => {
+router.delete("/support/categories/:id", requireSupportPermission("support_category_manage", "support_ticket_manage"), async (req, res, next) => {
     try {
         const company = scopeCompanyId(req), id = Number(req.params.id);
         if (!company) return res.status(403).json({ success: false, message: "কোম্পানি অ্যাক্সেস পাওয়া যায়নি।" });
