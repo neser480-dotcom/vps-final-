@@ -21,6 +21,8 @@ class SupportTicketsScreen extends StatefulWidget {
 class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
   final _search = TextEditingController();
   List<Map<String, dynamic>> _items = [];
+  List<Map<String, dynamic>> _staff = [];
+  List<Map<String, dynamic>> _categories = [];
   String _status = '';
   bool _loading = true;
   String? _error;
@@ -40,17 +42,103 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
   Future<void> _load() async {
     setState(() { _loading = true; _error = null; });
     try {
-      final data = await ApiService.supportTickets(status: _status, search: _search.text.trim());
+      final values = await Future.wait([
+        ApiService.supportTickets(status: _status, search: _search.text.trim()),
+        ApiService.supportStaff(),
+        ApiService.supportCategories(),
+      ]);
       if (!mounted) return;
-      final raw = data['items'];
+      final raw = values[0]['items'];
       setState(() {
         _items = raw is List ? raw.map((e) => Map<String, dynamic>.from(e as Map)).toList() : [];
+        _staff = values[1];
+        _categories = values[2];
         _loading = false;
       });
     } catch (e) {
       if (!mounted) return;
       setState(() { _error = e.toString().replaceFirst('Exception: ', ''); _loading = false; });
     }
+  }
+
+  Future<void> _createTicket() async {
+    final name = TextEditingController();
+    final subject = TextEditingController();
+    final message = TextEditingController();
+    String type = 'Medium';
+    int? staffId;
+    int? categoryId;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(builder: (ctx, setDialog) => AlertDialog(
+        title: Text(tr('নতুন সাপোর্ট টিকিট', 'Create Support Ticket')),
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: name, decoration: InputDecoration(labelText: tr('গ্রাহকের নাম *', 'Customer Name *'))),
+          TextField(controller: subject, decoration: InputDecoration(labelText: tr('বিষয়', 'Subject'))),
+          TextField(controller: message, minLines: 2, maxLines: 4, decoration: InputDecoration(labelText: tr('সমস্যার বিবরণ *', 'Message *'))),
+          DropdownButtonFormField<int?>(value: staffId, decoration: InputDecoration(labelText: tr('দায়িত্বপ্রাপ্ত স্টাফ', 'Assign Staff')),
+            items: [const DropdownMenuItem<int?>(value: null, child: Text('Unassigned')), ..._staff.map((e) => DropdownMenuItem<int?>(value: (e['id'] as num).toInt(), child: Text(_ticketText(e['name']))))],
+            onChanged: (v) => setDialog(() => staffId = v)),
+          DropdownButtonFormField<int?>(value: categoryId, decoration: InputDecoration(labelText: tr('ক্যাটাগরি', 'Category')),
+            items: [const DropdownMenuItem<int?>(value: null, child: Text('No Category')), ..._categories.map((e) => DropdownMenuItem<int?>(value: (e['id'] as num).toInt(), child: Text(_ticketText(e['name']))))],
+            onChanged: (v) => setDialog(() => categoryId = v)),
+          DropdownButtonFormField<String>(value: type, decoration: InputDecoration(labelText: tr('অগ্রাধিকার', 'Priority')),
+            items: const [DropdownMenuItem(value: 'High', child: Text('High')), DropdownMenuItem(value: 'Medium', child: Text('Medium')), DropdownMenuItem(value: 'Low', child: Text('Low'))],
+            onChanged: (v) => setDialog(() => type = v ?? 'Medium')),
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('বাতিল', 'Cancel'))),
+          ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('তৈরি করুন', 'Create'))),
+        ],
+      )),
+    );
+    if (ok != true) return;
+    if (name.text.trim().isEmpty || message.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('নাম ও বিবরণ আবশ্যক', 'Name and message are required'))));
+      return;
+    }
+    try {
+      await ApiService.createSupportTicket({
+        'customer_name': name.text.trim(),
+        'subject': subject.text.trim(),
+        'message': message.text.trim(),
+        'ticket_type': type,
+        if (staffId != null) 'staff_id': staffId,
+        if (categoryId != null) 'category_id': categoryId,
+      });
+      await _load();
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+    }
+  }
+
+  Future<void> _manageCategories() async {
+    final name = TextEditingController();
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(tr('টিকিট ক্যাটাগরি', 'Ticket Categories')),
+        content: SizedBox(width: 360, child: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: name, decoration: InputDecoration(labelText: tr('নতুন ক্যাটাগরি', 'New category'))),
+          const SizedBox(height: 8),
+          ..._categories.map((c) => ListTile(dense: true, title: Text(_ticketText(c['name'])), trailing: IconButton(
+            icon: const Icon(Icons.delete_outline, color: Colors.red),
+            onPressed: () async {
+              try { await ApiService.deleteSupportCategory((c['id'] as num).toInt()); if (mounted) { Navigator.pop(ctx); await _load(); _manageCategories(); } }
+              catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e'))); }
+            },
+          ))),
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('বন্ধ', 'Close'))),
+          ElevatedButton(onPressed: () async {
+            if (name.text.trim().isEmpty) return;
+            try { await ApiService.createSupportCategory(name.text.trim()); if (mounted) Navigator.pop(ctx); await _load(); }
+            catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e'))); }
+          }, child: Text(tr('যোগ করুন', 'Add'))),
+        ],
+      ),
+    );
   }
 
   Future<void> _changeStatus(Map<String, dynamic> ticket) async {
@@ -74,39 +162,82 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
     if (result == null) return;
     try {
       await ApiService.updateSupportTicketStatus((ticket['id'] as num).toInt(), result);
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('স্ট্যাটাস আপডেট হয়েছে', 'Status updated'))));
-      _load();
+      await _load();
     } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
     }
+  }
+
+  Future<void> _assign(Map<String, dynamic> ticket) async {
+    int? staffId = ticket['staff_id'] is num ? (ticket['staff_id'] as num).toInt() : null;
+    int? categoryId = ticket['category_id'] is num ? (ticket['category_id'] as num).toInt() : null;
+    String type = _ticketText(ticket['ticket_type'], 'Medium');
+    final ok = await showDialog<bool>(context: context, builder: (ctx) => StatefulBuilder(builder: (ctx, setDialog) => AlertDialog(
+      title: Text(tr('টিকিট Assign / Update', 'Assign / Update Ticket')),
+      content: Column(mainAxisSize: MainAxisSize.min, children: [
+        DropdownButtonFormField<int?>(value: staffId, decoration: InputDecoration(labelText: 'Staff'),
+          items: [const DropdownMenuItem<int?>(value: null, child: Text('Unassigned')), ..._staff.map((e) => DropdownMenuItem<int?>(value: (e['id'] as num).toInt(), child: Text(_ticketText(e['name']))))],
+          onChanged: (v) => setDialog(() => staffId = v)),
+        DropdownButtonFormField<int?>(value: categoryId, decoration: InputDecoration(labelText: 'Category'),
+          items: [const DropdownMenuItem<int?>(value: null, child: Text('No Category')), ..._categories.map((e) => DropdownMenuItem<int?>(value: (e['id'] as num).toInt(), child: Text(_ticketText(e['name']))))],
+          onChanged: (v) => setDialog(() => categoryId = v)),
+        DropdownButtonFormField<String>(value: ['High','Medium','Low'].contains(type) ? type : 'Medium', decoration: InputDecoration(labelText: 'Priority'),
+          items: const [DropdownMenuItem(value: 'High', child: Text('High')), DropdownMenuItem(value: 'Medium', child: Text('Medium')), DropdownMenuItem(value: 'Low', child: Text('Low'))],
+          onChanged: (v) => setDialog(() => type = v ?? 'Medium')),
+      ]),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('বাতিল', 'Cancel'))), ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('সেভ', 'Save')))],
+    )));
+    if (ok != true) return;
+    try {
+      await ApiService.assignSupportTicket((ticket['id'] as num).toInt(), {
+        if (staffId != null) 'staff_id': staffId,
+        if (categoryId != null) 'category_id': categoryId,
+        'ticket_type': type,
+      });
+      await _load();
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+    }
+  }
+
+  Future<void> _delete(Map<String, dynamic> ticket) async {
+    final yes = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+      title: Text(tr('টিকিট মুছবেন?', 'Delete ticket?')),
+      content: Text(_ticketText(ticket['ticket_code'], '#${ticket['id']}')),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('না', 'No'))), ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('মুছুন', 'Delete')))],
+    ));
+    if (yes != true) return;
+    try { await ApiService.deleteSupportTicket((ticket['id'] as num).toInt()); await _load(); }
+    catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e'))); }
   }
 
   Widget _ticket(Map<String, dynamic> t) {
     final status = _ticketText(t['status'], 'open');
-    final statusColor = status == 'resolved' || status == 'closed' ? Colors.green : status == 'in_progress' ? AppColors.orange : AppColors.sky;
-    return InkWell(
-      onTap: () => _changeStatus(t),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Expanded(child: Text(_ticketText(t['ticket_code'], '#${t['id']}'), style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.navy))),
-            Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-              decoration: BoxDecoration(color: statusColor.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)),
-              child: Text(status.replaceAll('_', ' ').toUpperCase(), style: TextStyle(color: statusColor, fontSize: 10, fontWeight: FontWeight.bold))),
-          ]),
-          const SizedBox(height: 5),
-          Text(_ticketText(t['subject'], tr('বিষয় নেই', 'No subject')), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 4),
-          Text('${_ticketText(t['customer_name'])} · ${_ticketText(t['category_name'], '—')}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-          const SizedBox(height: 5),
-          Text(_ticketText(t['message']), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13)),
-          const SizedBox(height: 5),
-          Text(_ticketText(t['created_at']).replaceFirst('T', ' ').split('.').first, style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+    final statusColor = status == 'resolved' || status == 'closed' ? Colors.green : status == 'in_progress' || status == 'waiting_user' ? AppColors.orange : AppColors.sky;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: Text(_ticketText(t['ticket_code'], '#${t['id']}'), style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.navy))),
+          Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+            decoration: BoxDecoration(color: statusColor.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)),
+            child: Text(status.replaceAll('_', ' ').toUpperCase(), style: TextStyle(color: statusColor, fontSize: 10, fontWeight: FontWeight.bold))),
         ]),
-      ),
+        const SizedBox(height: 5),
+        Text(_ticketText(t['subject'], tr('বিষয় নেই', 'No subject')), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 4),
+        Text('${_ticketText(t['customer_name'])} · ${_ticketText(t['category_name'], '—')}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+        const SizedBox(height: 5),
+        Text(_ticketText(t['message']), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13)),
+        const SizedBox(height: 5),
+        Text(_ticketText(t['staff_name'], 'Unassigned') + ' · ' + _ticketText(t['ticket_type'], 'Medium'), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+        Text(_ticketText(t['created_at']).replaceFirst('T', ' ').split('.').first, style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+        Wrap(spacing: 8, children: [
+          TextButton.icon(onPressed: () => _changeStatus(t), icon: const Icon(Icons.sync_alt), label: Text(tr('স্ট্যাটাস', 'Status'))),
+          TextButton.icon(onPressed: () => _assign(t), icon: const Icon(Icons.assignment_ind_outlined), label: Text(tr('Assign', 'Assign'))),
+          TextButton.icon(onPressed: () => _delete(t), icon: const Icon(Icons.delete_outline), label: Text(tr('মুছুন', 'Delete'))),
+        ]),
+      ]),
     );
   }
 
@@ -114,7 +245,11 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
   Widget build(BuildContext context) => LangBuilder(builder: (_) => AdminScaffold(
     current: 'support_tickets',
     title: tr('সাপোর্ট টিকিট', 'Support Tickets'),
-    actions: [IconButton(onPressed: _load, icon: const Icon(Icons.sync))],
+    actions: [
+      IconButton(onPressed: _manageCategories, tooltip: 'Categories', icon: const Icon(Icons.category_outlined)),
+      IconButton(onPressed: _createTicket, tooltip: 'New ticket', icon: const Icon(Icons.add_circle_outline)),
+      IconButton(onPressed: _load, icon: const Icon(Icons.sync)),
+    ],
     body: Column(children: [
       Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 6), child: TextField(
         controller: _search, onSubmitted: (_) => _load(),
@@ -125,7 +260,7 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
         onChanged: (v) { if (v != null) { setState(() => _status = v); _load(); } })),
       const SizedBox(height: 6),
       Expanded(child: _loading ? const Center(child: CircularProgressIndicator()) : _error != null
-        ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(_error!, textAlign: TextAlign.center), TextButton(onPressed: _load, child: Text(tr('আবার চেষ্টা', 'Retry')))]))
+        ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(_error!, textAlign: TextAlign.center), TextButton(onPressed: _load, child: Text(tr('আবার চেষ্টা', 'Retry')))])
         : _items.isEmpty ? Center(child: Text(tr('কোনো টিকিট নেই', 'No tickets found')))
         : RefreshIndicator(onRefresh: _load, child: ListView.separated(itemCount: _items.length, separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.line), itemBuilder: (_, i) => _ticket(_items[i])))),
     ]),
