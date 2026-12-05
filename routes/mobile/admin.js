@@ -261,7 +261,7 @@ router.put("/tickets/:id", requireMobilePermission("customer_edit"), async (req,
 
 /* ISP Support Tickets: Web support module-এর mobile endpoints. */
 function supportScope(req) {
-    const role = String(req.auth.role || "").trim().toLowerCase().replace(/[\\s_-]+/g, "");
+    const role = String(req.auth.role || "").trim().toLowerCase().replace(/[\s_-]+/g, "");
     if (["superadmin", "admin", "companyadmin", "owner", "manager"].includes(role)) return { sql: "", params: [] };
     if (["staff", "employee", "collector"].includes(role)) return { sql: " AND t.staff_id = ?", params: [Number(req.auth.userId)] };
     return { sql: " AND 1 = 0", params: [] };
