@@ -38,13 +38,13 @@ class _SaPaymentReviewScreenState extends State<SaPaymentReviewScreen> with Sing
     final value=c.text.trim();c.dispose();return ok==true?value:null;
   }
   Future<void> _paymentAction(Map<String,dynamic> row,String action)async{
-    final note=action=='resolve'?await _note('Resolve review','What was checked or corrected?'): '';
+    final note=action=='resolve'?await _note('Resolve review',hint:'What was checked or corrected?'): '';
     if(action=='resolve'&&(note==null||note.length<3)){_msg('কমপক্ষে ৩ অক্ষরের নোট দিন।',error:true);return;}
     try{await ApiService.saPaymentReviewAction((row['id'] as num).toInt(),action,note:note??'');_msg('Action saved.');await _load();}
     catch(e){_msg(e.toString(),error:true);}
   }
   Future<void> _requestRefund(Map<String,dynamic> row)async{
-    final reason=await _note('Request refund','Reason for refund');
+    final reason=await _note('Request refund',hint:'Reason for refund');
     if(reason==null||reason.length<3){_msg('Refund reason কমপক্ষে ৩ অক্ষরের হতে হবে।',error:true);return;}
     final yes=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:const Text('Request refund?'),
       content:Text('Transaction #${row['id']} — ${_money(row['amount'])}. This creates a refund request; it does not immediately alter the ledger.'),
@@ -61,8 +61,8 @@ class _SaPaymentReviewScreenState extends State<SaPaymentReviewScreen> with Sing
           content:const Text('This checks the provider refund status.'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('Check'))]));
         if(yes!=true)return;await ApiService.saRefundReconcile(id);
       }else{
-        final ref=await _note('Provider refund reference','Provider refund reference');
-        final note=await _note('Ledger reconciliation note','Adjustment reference and what was changed');
+        final ref=await _note('Provider refund reference',hint:'Provider refund reference');
+        final note=await _note('Ledger reconciliation note',hint:'Adjustment reference and what was changed');
         if(ref==null||ref.length<3||note==null||note.length<5){_msg('Provider reference এবং reconciliation note আবশ্যক।',error:true);return;}
         final yes=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:const Text('Confirm manual reconciliation?'),
           content:const Text('Continue only after the provider refund and customer/SaaS ledger adjustment are completed.'),
@@ -73,7 +73,7 @@ class _SaPaymentReviewScreenState extends State<SaPaymentReviewScreen> with Sing
     }catch(e){_msg(e.toString(),error:true);}
   }
   Future<void> _smsAction(Map<String,dynamic> row,String action)async{
-    final note=await _note(action=='reviewed'?'Verify SMS evidence':'Reject SMS','Provider portal/bank statement review note');
+    final note=await _note(action=='reviewed'?'Verify SMS evidence':'Reject SMS',hint:'Provider portal/bank statement review note');
     if(note==null||note.length<3){_msg('কমপক্ষে ৩ অক্ষরের note দিন।',error:true);return;}
     try{await ApiService.saPaymentSmsReview((row['id'] as num).toInt(),action,note);_msg('SMS review saved. No payment was applied.');await _load();}
     catch(e){_msg(e.toString(),error:true);}
