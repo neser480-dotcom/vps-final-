@@ -973,6 +973,16 @@ class ApiService {
   static Future<void> updateResellerWithdrawalStatus(int id, String status) =>
       _run(() async { await ApiClient.dio.patch('/admin/reseller-withdrawals/$id/status', data: {'status': status}); });
 
+  static Future<List<Map<String, dynamic>>> saUpgradeRequests() => _run(() async {
+        final r = await ApiClient.dio.get('/admin/super/upgrade-requests');
+        return _list(r.data['requests'] ?? []);
+      });
+  static Future<void> reviewSaUpgradeRequest(int id, String action, {String note = ''}) =>
+      _run(() async {
+        await ApiClient.dio.post('/admin/super/upgrade-requests/$id/review',
+            data: {'action': action, 'note': note});
+      });
+
 
 
 }

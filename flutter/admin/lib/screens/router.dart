@@ -13,6 +13,7 @@ import 'sa_pricing_screen.dart';
 import 'placeholder_screen.dart';
 import 'support_tickets_screen.dart';
 import 'reseller_screen.dart';
+import 'sa_upgrade_screen.dart';
 import 'customer_recharge_screen.dart';
 import 'bulk_recharge_screen.dart';
 import 'employee_screen.dart';
@@ -43,6 +44,8 @@ Widget screenFor(String key) {
       return const SupportTicketsScreen();
     case 'reseller':
       return const ResellerScreen();
+    case 'sa_upgrade':
+      return const SaUpgradeScreen();
     case 'dashboard':
       return const DashboardScreen();
     case 'area':

@@ -1087,5 +1087,26 @@ router.post("/payment-gateways/save", async (req, res) => {
         });
     }
 });
+
+/* Super Admin package upgrade requests — reuse the Web controller and CSRF checks. */
+const softwareBillingRouter = require("../software-billing/softwareBilling");
+const { invokeRouter } = require("../../services/mobile/webBridge");
+router.get("/upgrade-requests", async (req, res, next) => {
+    try {
+        const result = await invokeRouter(softwareBillingRouter, req, { method: "GET", url: "/admin/upgrade-requests" });
+        return res.status(result.status || 500).json(result.body || { success: false });
+    } catch (e) { next(e); }
+});
+router.post("/upgrade-requests/:id/review", async (req, res, next) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ success: false, message: "Invalid upgrade request ID." });
+    try {
+        const result = await invokeRouter(softwareBillingRouter, req, {
+            method: "POST", url: `/admin/upgrade-requests/${id}/review`, body: req.body || {}, csrf: true
+        });
+        return res.status(result.status || 500).json(result.body || { success: false });
+    } catch (e) { next(e); }
+});
+
 module.exports = router;
 
