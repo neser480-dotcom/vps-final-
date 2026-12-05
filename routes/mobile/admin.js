@@ -258,6 +258,58 @@ router.put("/tickets/:id", requireMobilePermission("customer_edit"), async (req,
     } catch (e) { next(e); }
 });
 
+
+/* ISP Support Tickets: mobile equivalent of Web support/tickets. */
+router.get("/support-tickets", requireMobilePermission("support_ticket_view"), async (req, res, next) => {
+    try {
+        const company = scopeCompanyId(req);
+        if (!company) return res.status(403).json({ success: false, message: "কোম্পানি অ্যাক্সেস পাওয়া যায়নি।" });
+        const status = String(req.query.status || "").trim();
+        const search = String(req.query.search || "").trim().slice(0, 100);
+        const where = ["t.company_id = ?"];
+        const params = [company];
+        const statusMap = { Pending: "open", Process: "in_progress", Completed: "resolved" };
+        if (status) {
+            const normalized = statusMap[status] || status;
+            if (!["open", "in_progress", "waiting_user", "resolved", "closed"].includes(normalized)) {
+                return bad(res, "ভুল স্ট্যাটাস।");
+            }
+            where.push("t.status = ?");
+            params.push(normalized);
+        }
+        if (search) {
+            where.push("(t.ticket_code LIKE ? OR t.ticket_no LIKE ? OR t.customer_name LIKE ? OR t.subject LIKE ? OR t.message LIKE ?)");
+            const like = "%" + search + "%";
+            params.push(like, like, like, like, like);
+        }
+        const [rows] = await db.execute(
+            `SELECT t.id, COALESCE(NULLIF(t.ticket_code,''), t.ticket_no) AS ticket_code,
+                    t.customer_id, t.customer_name, t.subject, t.message, t.staff_name,
+                    t.ticket_type, t.status, t.created_at, COALESCE(c.name, '') AS category_name
+             FROM support_tickets t
+             LEFT JOIN support_ticket_categories c ON c.id = t.category_id AND c.company_id = t.company_id
+             WHERE ${where.join(" AND ")} ORDER BY t.id DESC LIMIT 200`, params);
+        return res.json({ success: true, count: rows.length, items: rows.map(r => ({ ...r, created_at: iso(r.created_at) })) });
+    } catch (e) { next(e); }
+});
+
+router.patch("/support-tickets/:id/status", requireMobilePermission("support_ticket_status_update"), async (req, res, next) => {
+    try {
+        const company = scopeCompanyId(req);
+        if (!company) return res.status(403).json({ success: false, message: "কোম্পানি অ্যাক্সেস পাওয়া যায়নি।" });
+        const id = Number(req.params.id);
+        const map = { Pending: "open", Process: "in_progress", Completed: "resolved",
+            open: "open", in_progress: "in_progress", waiting_user: "waiting_user", resolved: "resolved", closed: "closed" };
+        const status = map[String(req.body?.status || "").trim()];
+        if (!Number.isInteger(id) || id <= 0 || !status) return bad(res, "ভুল টিকিট বা স্ট্যাটাস।");
+        const [result] = await db.execute(
+            "UPDATE support_tickets SET status = ? WHERE id = ? AND company_id = ?",
+            [status, id, company]);
+        if (!result.affectedRows) return res.status(404).json({ success: false, message: "টিকিট পাওয়া যায়নি।" });
+        return res.json({ success: true, message: "টিকিটের স্ট্যাটাস আপডেট হয়েছে।" });
+    } catch (e) { next(e); }
+});
+
 /* Phase 3 */
 router.use("/mikrotik", require("./adminMikrotik"));
 router.use("/customers", require("./adminCustomers"));

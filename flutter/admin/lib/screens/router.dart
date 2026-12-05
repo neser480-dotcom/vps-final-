@@ -11,6 +11,7 @@ import 'registration_screen.dart';
 import 'sa_billing_screen.dart';
 import 'sa_pricing_screen.dart';
 import 'placeholder_screen.dart';
+import 'support_tickets_screen.dart';
 import 'customer_recharge_screen.dart';
 import 'bulk_recharge_screen.dart';
 import 'employee_screen.dart';
@@ -37,6 +38,8 @@ import 'deposit_report_screen.dart';
 /// ড্রয়ারের key অনুযায়ী পেজ। নতুন পেজ বানালে এখানে যোগ করুন।
 Widget screenFor(String key) {
   switch (key) {
+    case 'support_tickets':
+      return const SupportTicketsScreen();
     case 'dashboard':
       return const DashboardScreen();
     case 'area':

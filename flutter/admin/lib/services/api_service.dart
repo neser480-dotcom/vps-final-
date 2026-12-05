@@ -879,4 +879,21 @@ class ApiService {
         return Map<String, dynamic>.from(r.data);
       });
 
+
+  // ISP Support Tickets (Web support/tickets parity: list and status update).
+  static Future<Map<String, dynamic>> supportTickets({String status = '', String search = ''}) =>
+      _run(() async {
+        final r = await ApiClient.dio.get('/admin/support-tickets',
+            queryParameters: _q({'status': status, 'search': search}));
+        return Map<String, dynamic>.from(r.data);
+      });
+
+  static Future<Map<String, dynamic>> updateSupportTicketStatus(int id, String status) =>
+      _run(() async {
+        final r = await ApiClient.dio.patch('/admin/support-tickets/$id/status',
+            data: {'status': status});
+        return Map<String, dynamic>.from(r.data);
+      });
+
+
 }

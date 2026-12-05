@@ -64,6 +64,7 @@ class _AppDrawerState extends State<AppDrawer> {
           Icons.library_add_check_outlined, 'বাল্ক রিচার্জ'),
     ], bn: 'গ্রাহক (PPPoE)', triangle: true),
     _Entry('manager', 'Manager', Icons.account_circle),
+    _Entry('support_tickets', 'Support Tickets', Icons.confirmation_number, 'সাপোর্ট টিকিট'),
     _Entry('collector', 'Collector', Icons.directions_walk),
     _Entry('reseller', 'Reseller', Icons.hub_outlined),
     _Entry('employee', 'Employee', Icons.badge_outlined),
