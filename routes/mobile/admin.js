@@ -259,6 +259,28 @@ router.put("/tickets/:id", requireMobilePermission("customer_edit"), async (req,
 });
 
 
+function requireSupportPermission(primary, legacy) {
+    return async (req, res, next) => {
+        try {
+            if (!req.auth || req.auth.type !== "admin") {
+                return res.status(401).json({ success: false, message: "আবার লগইন করুন।" });
+            }
+            if (req.auth.hasFullAccess) return next();
+            const keys = legacy ? [primary, legacy] : [primary];
+            const placeholders = keys.map(() => "?").join(",");
+            const [rows] = await db.execute(
+                `SELECT permission_key, allowed FROM user_permissions
+                 WHERE user_id = ? AND company_id = ? AND permission_key IN (${placeholders})`,
+                [req.auth.userId, req.auth.companyId, ...keys]);
+            if (rows.some(row => Number(row.allowed) === 1)) return next();
+            return res.status(403).json({
+                success: false, code: "FORBIDDEN",
+                message: `আপনার এই কাজের অনুমতি নেই। (প্রয়োজন: ${primary})`
+            });
+        } catch (e) { return next(e); }
+    };
+}
+
 /* ISP Support Tickets: Web support module-এর mobile endpoints. */
 function supportScope(req) {
     const role = String(req.auth.role || "").trim().toLowerCase().replace(/[\s_-]+/g, "");
@@ -266,7 +288,7 @@ function supportScope(req) {
     if (["staff", "employee", "collector"].includes(role)) return { sql: " AND t.staff_id = ?", params: [Number(req.auth.userId)] };
     return { sql: " AND 1 = 0", params: [] };
 }
-router.get("/support/staff", requireMobilePermission("support_ticket_view"), async (req, res, next) => {
+router.get("/support/staff", requireSupportPermission("support_ticket_view"), async (req, res, next) => {
     try {
         const company = scopeCompanyId(req);
         if (!company) return res.status(403).json({ success: false, message: "কোম্পানি অ্যাক্সেস পাওয়া যায়নি।" });
@@ -276,7 +298,7 @@ router.get("/support/staff", requireMobilePermission("support_ticket_view"), asy
         res.json({ success: true, data: rows });
     } catch (e) { next(e); }
 });
-router.get("/support/categories", requireMobilePermission("support_ticket_view"), async (req, res, next) => {
+router.get("/support/categories", requireSupportPermission("support_category_view", "support_ticket_view"), async (req, res, next) => {
     try {
         const company = scopeCompanyId(req);
         if (!company) return res.status(403).json({ success: false, message: "কোম্পানি অ্যাক্সেস পাওয়া যায়নি।" });
@@ -287,7 +309,7 @@ router.get("/support/categories", requireMobilePermission("support_ticket_view")
         res.json({ success: true, data: rows });
     } catch (e) { next(e); }
 });
-router.post("/support/categories", requireMobilePermission("support_category_manage"), async (req, res, next) => {
+router.post("/support/categories", requireSupportPermission("support_category_manage", "support_ticket_manage"), async (req, res, next) => {
     try {
         const company = scopeCompanyId(req);
         const name = String(req.body?.name || "").trim().slice(0, 100);
@@ -308,7 +330,7 @@ router.delete("/support/categories/:id", requireMobilePermission("support_catego
         res.json({ success: true });
     } catch (e) { next(e); }
 });
-router.post("/support-tickets", requireMobilePermission("support_ticket_create"), async (req, res, next) => {
+router.post("/support-tickets", requireSupportPermission("support_ticket_create", "support_ticket_manage"), async (req, res, next) => {
     try {
         const company = scopeCompanyId(req);
         const customerName = String(req.body?.customer_name || "").trim().slice(0, 150);
@@ -359,7 +381,7 @@ router.patch("/support-tickets/:id/assign", requireMobilePermission("support_tic
         res.json({ success: true });
     } catch (e) { next(e); }
 });
-router.delete("/support-tickets/:id", requireMobilePermission("support_ticket_delete"), async (req, res, next) => {
+router.delete("/support-tickets/:id", requireSupportPermission("support_ticket_delete", "support_ticket_manage"), async (req, res, next) => {
     try {
         const company = scopeCompanyId(req), id = Number(req.params.id);
         if (!company) return res.status(403).json({ success: false, message: "কোম্পানি অ্যাক্সেস পাওয়া যায়নি।" });
@@ -405,7 +427,7 @@ router.get("/support-tickets", requireMobilePermission("support_ticket_view"), a
     } catch (e) { next(e); }
 });
 
-router.patch("/support-tickets/:id/status", requireMobilePermission("support_ticket_status_update"), async (req, res, next) => {
+router.patch("/support-tickets/:id/status", requireSupportPermission("support_ticket_status_update", "support_ticket_manage"), async (req, res, next) => {
     try {
         const company = scopeCompanyId(req);
         if (!company) return res.status(403).json({ success: false, message: "কোম্পানি অ্যাক্সেস পাওয়া যায়নি।" });
