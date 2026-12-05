@@ -1108,5 +1108,35 @@ router.post("/upgrade-requests/:id/review", async (req, res, next) => {
     } catch (e) { next(e); }
 });
 
+
+/* Super Admin ISP support contact numbers — reuse the existing Web router. */
+const supportNumbersRouter = require("../super-admin/support-numbers.routes");
+router.get("/support-numbers", async (req, res, next) => {
+    try {
+        const result = await invokeRouter(supportNumbersRouter, req, { method: "GET", url: "/" });
+        return res.status(result.status || 500).json(result.body || { success: false });
+    } catch (e) { next(e); }
+});
+router.post("/support-numbers", async (req, res, next) => {
+    try {
+        const result = await invokeRouter(supportNumbersRouter, req, { method: "POST", url: "/", body: req.body || {} });
+        return res.status(result.status || 500).json(result.body || { success: false });
+    } catch (e) { next(e); }
+});
+router.put("/support-numbers/:id", async (req, res, next) => {
+    const id=Number(req.params.id); if(!Number.isInteger(id)||id<=0) return res.status(400).json({success:false,message:"Invalid ID."});
+    try {
+        const result = await invokeRouter(supportNumbersRouter, req, { method: "PUT", url: `/${id}`, body: req.body || {} });
+        return res.status(result.status || 500).json(result.body || { success: false });
+    } catch (e) { next(e); }
+});
+router.delete("/support-numbers/:id", async (req, res, next) => {
+    const id=Number(req.params.id); if(!Number.isInteger(id)||id<=0) return res.status(400).json({success:false,message:"Invalid ID."});
+    try {
+        const result = await invokeRouter(supportNumbersRouter, req, { method: "DELETE", url: `/${id}` });
+        return res.status(result.status || 500).json(result.body || { success: false });
+    } catch (e) { next(e); }
+});
+
 module.exports = router;
 

@@ -983,6 +983,20 @@ class ApiService {
             data: {'action': action, 'note': note});
       });
 
+  static Future<List<Map<String,dynamic>>> saSupportNumbers() => _run(() async {
+    final r=await ApiClient.dio.get('/admin/super/support-numbers');
+    return _list(r.data['data']??[]);
+  });
+  static Future<void> createSaSupportNumber(Map<String,dynamic> body) => _run(() async {
+    await ApiClient.dio.post('/admin/super/support-numbers',data:body);
+  });
+  static Future<void> updateSaSupportNumber(int id,Map<String,dynamic> body) => _run(() async {
+    await ApiClient.dio.put('/admin/super/support-numbers/$id',data:body);
+  });
+  static Future<void> deleteSaSupportNumber(int id) => _run(() async {
+    await ApiClient.dio.delete('/admin/super/support-numbers/$id');
+  });
+
 
 
 }
