@@ -950,6 +950,29 @@ class ApiService {
         await ApiClient.dio.delete('/admin/resellers/$id');
       });
 
+  static Future<Map<String, dynamic>> resellerRecharges({String search = '', String status = ''}) =>
+      _run(() async {
+        final r = await ApiClient.dio.get('/admin/reseller-recharges',
+            queryParameters: _q({'search': search, 'status': status}));
+        return Map<String, dynamic>.from(r.data);
+      });
+  static Future<void> updateResellerRechargeStatus(int id, String status) =>
+      _run(() async { await ApiClient.dio.patch('/admin/reseller-recharges/$id/status', data: {'status': status}); });
+  static Future<List<Map<String, dynamic>>> resellerSmsRequests({String search = ''}) =>
+      _run(() async {
+        final r = await ApiClient.dio.get('/admin/reseller-sms-requests', queryParameters: _q({'search': search}));
+        return _list(r.data['data'] ?? []);
+      });
+  static Future<void> updateResellerSmsStatus(int id, String status) =>
+      _run(() async { await ApiClient.dio.patch('/admin/reseller-sms-requests/$id/status', data: {'status': status}); });
+  static Future<List<Map<String, dynamic>>> resellerWithdrawals({String search = ''}) =>
+      _run(() async {
+        final r = await ApiClient.dio.get('/admin/reseller-withdrawals', queryParameters: _q({'search': search}));
+        return _list(r.data['data'] ?? []);
+      });
+  static Future<void> updateResellerWithdrawalStatus(int id, String status) =>
+      _run(() async { await ApiClient.dio.patch('/admin/reseller-withdrawals/$id/status', data: {'status': status}); });
+
 
 
 }
