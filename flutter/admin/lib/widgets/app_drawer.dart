@@ -125,7 +125,7 @@ class _AppDrawerState extends State<AppDrawer> {
     ]),
     _MenuGroup('Support / Problems', Icons.support_agent, [
       _Entry('isp_support', 'ISP Support', Icons.headset_mic),
-      _Entry('support_tickets', 'Support Tickets', Icons.confirmation_number),
+      _Entry('sa_support_tickets', 'Support Tickets', Icons.confirmation_number),
     ]),
     _MenuGroup('Network', Icons.lan, [
       _Entry('mikrotik', 'MikroTik', Icons.router),
