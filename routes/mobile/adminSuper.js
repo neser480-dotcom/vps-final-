@@ -1239,3 +1239,21 @@ router.post("/payment-review/refunds/reconcile", (req, res, next) => saPaymentBr
 router.post("/payment-review/refunds/resolve", (req, res, next) => saPaymentBridge(req, res, next, "POST", "/refund/resolve", {}, req.body, true));
 router.get("/payment-review/sms", (req, res, next) => saPaymentBridge(req, res, next, "GET", "/sms/list", req.query));
 router.post("/payment-review/sms/review", (req, res, next) => saPaymentBridge(req, res, next, "POST", "/sms/review", {}, req.body, true));
+
+
+// Super Admin AI Help chat/settings — reuse the Web AI Help router and encrypted key store.
+const aiHelpRouter = require("../ai-help/ai-help.routes");
+const saAiBridge = async (req, res, next, method, url, query, body) => {
+    try {
+        const result = await invokeRouter(aiHelpRouter, req, {
+            method, url, query: query || {}, body: body || {}
+        });
+        return res.status(result.status || 500).json(result.body || { success: false });
+    } catch (e) { return next(e); }
+};
+router.get("/ai/status", (req, res, next) => saAiBridge(req, res, next, "GET", "/status"));
+router.get("/ai/settings", (req, res, next) => saAiBridge(req, res, next, "GET", "/settings"));
+router.put("/ai/settings", (req, res, next) => saAiBridge(req, res, next, "PUT", "/settings", {}, req.body));
+router.post("/ai/chat", (req, res, next) => saAiBridge(req, res, next, "POST", "/chat", {}, req.body));
+router.get("/ai/conversations", (req, res, next) => saAiBridge(req, res, next, "GET", "/conversations", req.query));
+router.get("/ai/history", (req, res, next) => saAiBridge(req, res, next, "GET", "/history", req.query));

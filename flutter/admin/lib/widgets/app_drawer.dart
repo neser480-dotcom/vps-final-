@@ -128,6 +128,10 @@ class _AppDrawerState extends State<AppDrawer> {
     _MenuGroup('Software Updates', Icons.sync, [
       _Entry('sa_upgrade', 'Package Upgrade Requests', Icons.upgrade),
     ]),
+    _MenuGroup('AI Help', Icons.smart_toy, [
+      _Entry('sa_ai_chat', 'AI Help Chat', Icons.chat),
+      _Entry('sa_ai_settings', 'AI Help Settings', Icons.tune),
+    ]),
     _MenuGroup('Support / Problems', Icons.support_agent, [
       _Entry('sa_isp_support', 'ISP Support', Icons.headset_mic),
       _Entry('sa_support_tickets', 'Support Tickets', Icons.confirmation_number),

@@ -1094,4 +1094,31 @@ class ApiService {
         await ApiClient.dio.post('/admin/super/payment-review/sms/review', data: {'id': id, 'action': action, 'note': note});
       });
 
+
+  static Future<Map<String, dynamic>> saAiStatus() => _run(() async {
+        final r = await ApiClient.dio.get('/admin/super/ai/status');
+        return Map<String, dynamic>.from(r.data);
+      });
+  static Future<Map<String, dynamic>> saAiSettings() => _run(() async {
+        final r = await ApiClient.dio.get('/admin/super/ai/settings');
+        return Map<String, dynamic>.from(r.data);
+      });
+  static Future<void> saveSaAiSettings(List<Map<String, dynamic>> providers) => _run(() async {
+        await ApiClient.dio.put('/admin/super/ai/settings', data: {'providers': providers});
+      });
+  static Future<Map<String, dynamic>> saAiChat(String message, {String conversationId = ''}) => _run(() async {
+        final r = await ApiClient.dio.post('/admin/super/ai/chat', data: {
+          'message': message, if (conversationId.isNotEmpty) 'conversation_id': conversationId
+        });
+        return Map<String, dynamic>.from(r.data);
+      });
+  static Future<List<Map<String, dynamic>>> saAiConversations() => _run(() async {
+        final r = await ApiClient.dio.get('/admin/super/ai/conversations');
+        return _list(r.data['conversations'] ?? []);
+      });
+  static Future<List<Map<String, dynamic>>> saAiHistory(String conversationId) => _run(() async {
+        final r = await ApiClient.dio.get('/admin/super/ai/history', queryParameters: {'conversation_id': conversationId});
+        return _list(r.data['messages'] ?? []);
+      });
+
 }
