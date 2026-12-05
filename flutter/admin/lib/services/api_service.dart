@@ -909,17 +909,23 @@ class ApiService {
         await ApiClient.dio.post('/admin/support/categories', data: {'name': name});
       });
 
-  static Future<void> deleteSupportCategory(int id) =>
-      _run(() async => ApiClient.dio.delete('/admin/support/categories/$id'));
+  static Future<void> deleteSupportCategory(int id) => _run(() async {
+        await ApiClient.dio.delete('/admin/support/categories/$id');
+      });
 
   static Future<void> createSupportTicket(Map<String, dynamic> body) =>
-      _run(() async => ApiClient.dio.post('/admin/support-tickets', data: body));
+      _run(() async {
+        await ApiClient.dio.post('/admin/support-tickets', data: body);
+      });
 
   static Future<void> assignSupportTicket(int id, Map<String, dynamic> body) =>
-      _run(() async => ApiClient.dio.patch('/admin/support-tickets/$id/assign', data: body));
+      _run(() async {
+        await ApiClient.dio.patch('/admin/support-tickets/$id/assign', data: body);
+      });
 
-  static Future<void> deleteSupportTicket(int id) =>
-      _run(() async => ApiClient.dio.delete('/admin/support-tickets/$id'));
+  static Future<void> deleteSupportTicket(int id) => _run(() async {
+        await ApiClient.dio.delete('/admin/support-tickets/$id');
+      });
 
 
 
