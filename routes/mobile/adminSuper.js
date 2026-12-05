@@ -296,7 +296,9 @@ const SYSTEM_PERMISSIONS = {
     reseller_customer_bulk_area_edit: "Reseller Customer Bulk Area Edit",
     reseller_customer_bulk_payment_status_edit: "Reseller Customer Bulk Payment Status Edit",
     bulk_transfer_to_reseller: "Bulk Transfer To Reseller",
-    bandwidth_reseller: "Bandwidth Reseller"
+    bandwidth_reseller: "Bandwidth Reseller",
+    support_ticket_view: "Support Ticket View",
+    support_ticket_status_update: "Support Ticket Status Update"
 };
 
 const PERMISSION_KEYS = Object.keys(SYSTEM_PERMISSIONS);
