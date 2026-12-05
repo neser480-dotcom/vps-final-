@@ -16,8 +16,8 @@ class _IspSupportScreenState extends State<IspSupportScreen>{
   Future<void> _edit([Map<String,dynamic>? row]) async{
     final name=TextEditingController(text:_v(row??{},'name'));
     final mobile=TextEditingController(text:_v(row??{},'mobile'));
-    final start=TextEditingController(text:_v(row??{},'start_time').substring(0,_v(row??{},'start_time').length.clamp(0,5)));
-    final end=TextEditingController(text:_v(row??{},'end_time').substring(0,_v(row??{},'end_time').length.clamp(0,5)));
+    final start=TextEditingController(text:_v(row??{},'start_time').substring(0,_v(row??{},'start_time').length.clamp(0,5).toInt()));
+    final end=TextEditingController(text:_v(row??{},'end_time').substring(0,_v(row??{},'end_time').length.clamp(0,5).toInt()));
     final ok=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(
       title:Text(row==null?'Add Support Contact':'Edit Support Contact'),
       content:SizedBox(width:420,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
