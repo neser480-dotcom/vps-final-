@@ -218,7 +218,7 @@ class _ResellerScreenState extends State<ResellerScreen> {
     child: Padding(
       padding: const EdgeInsets.all(10),
       child: Column(children: [
-        Text('$value'.replaceFirst('$', ''), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.navy)),
+        Text(value.toString(), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.navy)),
         const SizedBox(height: 4),
         Text(label, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
       ]),
