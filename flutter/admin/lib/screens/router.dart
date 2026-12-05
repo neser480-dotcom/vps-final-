@@ -52,6 +52,10 @@ Widget screenFor(String key) {
       return const ResellerScreen();
     case 'sa_apk':
       return const SaApkManagementScreen();
+    case 'sa_isp_support':
+      return const SupportTicketsScreen(superAdmin: true, currentKey: 'sa_isp_support');
+    case 'sa_support_numbers':
+      return const IspSupportScreen();
     case 'sa_website':
       return const SaWebsiteManagementScreen();
     case 'sa_upgrade':

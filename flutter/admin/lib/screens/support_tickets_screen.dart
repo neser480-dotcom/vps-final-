@@ -13,7 +13,8 @@ String _ticketText(dynamic v, [String fallback = '']) {
 
 class SupportTicketsScreen extends StatefulWidget {
   final bool superAdmin;
-  const SupportTicketsScreen({super.key, this.superAdmin = false});
+  final String? currentKey;
+  const SupportTicketsScreen({super.key, this.superAdmin = false, this.currentKey});
 
   @override
   State<SupportTicketsScreen> createState() => _SupportTicketsScreenState();
@@ -266,7 +267,7 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
 
   @override
   Widget build(BuildContext context) => LangBuilder(builder: (_) => AdminScaffold(
-    current: widget.superAdmin ? 'sa_support_tickets' : 'support_tickets',
+    current: widget.currentKey ?? (widget.superAdmin ? 'sa_support_tickets' : 'support_tickets'),
     title: tr('সাপোর্ট টিকিট', 'Support Tickets'),
     actions: [
       IconButton(onPressed: _manageCategories, tooltip: 'Categories', icon: const Icon(Icons.category_outlined)),
