@@ -1,0 +1,64 @@
+import 'package:material_ui/material_ui.dart';
+import '../services/api_service.dart';
+import '../widgets/admin_scaffold.dart';
+
+class IspSupportScreen extends StatefulWidget {
+  const IspSupportScreen({super.key});
+  @override
+  State<IspSupportScreen> createState()=>_IspSupportScreenState();
+}
+class _IspSupportScreenState extends State<IspSupportScreen>{
+  List<Map<String,dynamic>> _rows=[];bool _loading=false;String? _error;
+  @override void initState(){super.initState();_load();}
+  Future<void> _load() async {setState(()=>_loading=true);_error=null;try{_rows=await ApiService.saSupportNumbers();}catch(e){_error=e.toString().replaceFirst('Exception: ','');}finally{if(mounted)setState(()=>_loading=false);}}
+  String _v(Map<String,dynamic> r,String k)=>r[k]?.toString()??'';
+  void _msg(Object e)=>ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString().replaceFirst('Exception: ',''))));
+  Future<void> _edit([Map<String,dynamic>? row]) async{
+    final name=TextEditingController(text:_v(row??{},'name'));
+    final mobile=TextEditingController(text:_v(row??{},'mobile'));
+    final start=TextEditingController(text:_v(row??{},'start_time').substring(0,_v(row??{},'start_time').length.clamp(0,5)));
+    final end=TextEditingController(text:_v(row??{},'end_time').substring(0,_v(row??{},'end_time').length.clamp(0,5)));
+    final ok=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(
+      title:Text(row==null?'Add Support Contact':'Edit Support Contact'),
+      content:SizedBox(width:420,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
+        for(final pair in <(String,TextEditingController)>[('Name',name),('Mobile',mobile),('Start Time (HH:MM)',start),('End Time (HH:MM)',end)])...[
+          TextField(controller:pair.$2,decoration:InputDecoration(labelText:pair.$1,border:const OutlineInputBorder())),
+          const SizedBox(height:10),
+        ],
+      ]))),
+      actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancel')),
+        FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('Save'))],
+    ));
+    if(ok==true){
+      final body={'name':name.text.trim(),'mobile':mobile.text.trim(),'start_time':start.text.trim(),'end_time':end.text.trim()};
+      try{final id=int.tryParse(_v(row??{},'id'))??0;if(id>0){await ApiService.updateSaSupportNumber(id,body);}else{await ApiService.createSaSupportNumber(body);}await _load();}
+      catch(e){if(mounted)_msg(e);}
+    }
+    name.dispose();mobile.dispose();start.dispose();end.dispose();
+  }
+  Future<void> _delete(Map<String,dynamic> row) async{
+    final id=int.tryParse(_v(row,'id'))??0;if(id<=0)return;
+    final ok=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(
+      title:const Text('Delete support contact?'),content:Text(_v(row,'name')),
+      actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancel')),
+        TextButton(onPressed:()=>Navigator.pop(c,true),child:const Text('Delete'))]));
+    if(ok==true){try{await ApiService.deleteSaSupportNumber(id);_load();}catch(e){if(mounted)_msg(e);}}
+  }
+  @override Widget build(BuildContext context)=>AdminScaffold(
+    current:'isp_support',title:'ISP Support',
+    actions:[IconButton(onPressed:_load,icon:const Icon(Icons.refresh)),IconButton(onPressed:()=>_edit(),icon:const Icon(Icons.add))],
+    body:_loading?const Center(child:CircularProgressIndicator()):
+      _error!=null?Center(child:Column(mainAxisSize:MainAxisSize.min,children:[Text(_error!,textAlign:TextAlign.center),TextButton(onPressed:_load,child:const Text('Retry'))])):
+      _rows.isEmpty?const Center(child:Text('কোনো Support Contact নেই।')):
+      RefreshIndicator(onRefresh:_load,child:ListView.separated(itemCount:_rows.length,
+        separatorBuilder:(_,__)=>const Divider(height:1),
+        itemBuilder:(c,i){final r=_rows[i];return ListTile(
+          leading:const CircleAvatar(child:Icon(Icons.support_agent)),
+          title:Text(_v(r,'name'),style:const TextStyle(fontWeight:FontWeight.w600)),
+          subtitle:Text('${_v(r,'mobile')}\n${_v(r,'start_time')} - ${_v(r,'end_time')}'),
+          isThreeLine:true,
+          trailing:PopupMenuButton<String>(onSelected:(v){if(v=='edit')_edit(r);if(v=='delete')_delete(r);},
+            itemBuilder:(_)=>const[PopupMenuItem(value:'edit',child:Text('Edit')),PopupMenuItem(value:'delete',child:Text('Delete'))]),
+        );})),
+  );
+}
