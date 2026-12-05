@@ -45,6 +45,8 @@ Widget screenFor(String key) {
   switch (key) {
     case 'support_tickets':
       return const SupportTicketsScreen();
+    case 'sa_support_tickets':
+      return const SupportTicketsScreen(superAdmin: true);
     case 'reseller':
       return const ResellerScreen();
     case 'sa_apk':

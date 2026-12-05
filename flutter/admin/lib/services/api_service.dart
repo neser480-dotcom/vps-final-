@@ -881,50 +881,50 @@ class ApiService {
 
 
   // ISP Support Tickets (Web support/tickets parity: list and status update).
-  static Future<Map<String, dynamic>> supportTickets({String status = '', String search = ''}) =>
+  static Future<Map<String, dynamic>> supportTickets({String status = '', String search = '', bool superAdmin = false}) =>
       _run(() async {
-        final r = await ApiClient.dio.get('/admin/support-tickets',
+        final r = await ApiClient.dio.get(superAdmin ? '/admin/super/support-tickets' : '/admin/support-tickets',
             queryParameters: _q({'status': status, 'search': search}));
         return Map<String, dynamic>.from(r.data);
       });
 
-  static Future<Map<String, dynamic>> updateSupportTicketStatus(int id, String status) =>
+  static Future<Map<String, dynamic>> updateSupportTicketStatus(int id, String status, {bool superAdmin = false}) =>
       _run(() async {
-        final r = await ApiClient.dio.patch('/admin/support-tickets/$id/status',
+        final r = await ApiClient.dio.patch(superAdmin ? '/admin/super/support-tickets/$id/status' : '/admin/support-tickets/$id/status',
             data: {'status': status});
         return Map<String, dynamic>.from(r.data);
       });
-  static Future<List<Map<String, dynamic>>> supportStaff() => _run(() async {
-        final r = await ApiClient.dio.get('/admin/support/staff');
+  static Future<List<Map<String, dynamic>>> supportStaff({bool superAdmin = false}) => _run(() async {
+        final r = await ApiClient.dio.get(superAdmin ? '/admin/super/support/staff' : '/admin/support/staff');
         return _list(r.data['data'] ?? []);
       });
 
-  static Future<List<Map<String, dynamic>>> supportCategories() => _run(() async {
-        final r = await ApiClient.dio.get('/admin/support/categories');
+  static Future<List<Map<String, dynamic>>> supportCategories({bool superAdmin = false}) => _run(() async {
+        final r = await ApiClient.dio.get(superAdmin ? '/admin/super/support/categories' : '/admin/support/categories');
         return _list(r.data['data'] ?? []);
       });
 
-  static Future<void> createSupportCategory(String name) =>
+  static Future<void> createSupportCategory(String name, {bool superAdmin = false}) =>
       _run(() async {
-        await ApiClient.dio.post('/admin/support/categories', data: {'name': name});
+        await ApiClient.dio.post(superAdmin ? '/admin/super/support/categories' : '/admin/support/categories', data: {'name': name});
       });
 
-  static Future<void> deleteSupportCategory(int id) => _run(() async {
-        await ApiClient.dio.delete('/admin/support/categories/$id');
+  static Future<void> deleteSupportCategory(int id, {bool superAdmin = false}) => _run(() async {
+        await ApiClient.dio.delete(superAdmin ? '/admin/super/support/categories/$id' : '/admin/support/categories/$id');
       });
 
-  static Future<void> createSupportTicket(Map<String, dynamic> body) =>
+  static Future<void> createSupportTicket(Map<String, dynamic> body, {bool superAdmin = false}) =>
       _run(() async {
-        await ApiClient.dio.post('/admin/support-tickets', data: body);
+        await ApiClient.dio.post(superAdmin ? '/admin/super/support-tickets' : '/admin/support-tickets', data: body);
       });
 
-  static Future<void> assignSupportTicket(int id, Map<String, dynamic> body) =>
+  static Future<void> assignSupportTicket(int id, Map<String, dynamic> body, {bool superAdmin = false}) =>
       _run(() async {
-        await ApiClient.dio.patch('/admin/support-tickets/$id/assign', data: body);
+        await ApiClient.dio.patch(superAdmin ? '/admin/super/support-tickets/$id/assign' : '/admin/support-tickets/$id/assign', data: body);
       });
 
-  static Future<void> deleteSupportTicket(int id) => _run(() async {
-        await ApiClient.dio.delete('/admin/support-tickets/$id');
+  static Future<void> deleteSupportTicket(int id, {bool superAdmin = false}) => _run(() async {
+        await ApiClient.dio.delete(superAdmin ? '/admin/super/support-tickets/$id' : '/admin/support-tickets/$id');
       });
 
 

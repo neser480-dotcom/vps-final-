@@ -1170,3 +1170,24 @@ router.post("/apk/upload", async (req, res, next) => {
         return res.status(result.status || 500).json(result.body || { success: false });
     } catch (e) { next(e); }
 });
+
+
+// Super Admin support tickets use the same Web support router and permission checks.
+const supportRouter = require("../support/support.routes");
+const saSupportBridge = async (req, res, next, method, url, body) => {
+    try {
+        const result = await invokeRouter(supportRouter, req, {
+            method, url, query: req.query || {}, body: body || {}
+        });
+        return res.status(result.status || 500).json(result.body || { success: false });
+    } catch (e) { return next(e); }
+};
+router.get("/support-tickets", (req, res, next) => saSupportBridge(req, res, next, "GET", "/tickets"));
+router.get("/support/staff", (req, res, next) => saSupportBridge(req, res, next, "GET", "/staff"));
+router.get("/support/categories", (req, res, next) => saSupportBridge(req, res, next, "GET", "/categories"));
+router.post("/support/categories", (req, res, next) => saSupportBridge(req, res, next, "POST", "/categories", req.body));
+router.delete("/support/categories/:id", (req, res, next) => saSupportBridge(req, res, next, "DELETE", `/categories/${req.params.id}`));
+router.post("/support-tickets", (req, res, next) => saSupportBridge(req, res, next, "POST", "/tickets", req.body));
+router.patch("/support-tickets/:id/assign", (req, res, next) => saSupportBridge(req, res, next, "PATCH", `/tickets/${req.params.id}/assign`, req.body));
+router.patch("/support-tickets/:id/status", (req, res, next) => saSupportBridge(req, res, next, "PATCH", `/tickets/${req.params.id}/status`, req.body));
+router.delete("/support-tickets/:id", (req, res, next) => saSupportBridge(req, res, next, "DELETE", `/tickets/${req.params.id}`));

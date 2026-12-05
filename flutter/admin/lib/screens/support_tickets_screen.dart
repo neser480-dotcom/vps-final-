@@ -12,7 +12,8 @@ String _ticketText(dynamic v, [String fallback = '']) {
 }
 
 class SupportTicketsScreen extends StatefulWidget {
-  const SupportTicketsScreen({super.key});
+  final bool superAdmin;
+  const SupportTicketsScreen({super.key, this.superAdmin = false});
 
   @override
   State<SupportTicketsScreen> createState() => _SupportTicketsScreenState();
@@ -42,9 +43,9 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
   Future<void> _load() async {
     setState(() { _loading = true; _error = null; });
     try {
-      final ticketData = await ApiService.supportTickets(status: _status, search: _search.text.trim());
-      final staff = await ApiService.supportStaff();
-      final categories = await ApiService.supportCategories();
+      final ticketData = await ApiService.supportTickets(status: _status, search: _search.text.trim(), superAdmin: widget.superAdmin);
+      final staff = await ApiService.supportStaff(superAdmin: widget.superAdmin);
+      final categories = await ApiService.supportCategories(superAdmin: widget.superAdmin);
       if (!mounted) return;
       final raw = ticketData['items'];
       setState(() {
@@ -103,7 +104,7 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
         'ticket_type': type,
         if (staffId != null) 'staff_id': staffId,
         if (categoryId != null) 'category_id': categoryId,
-      });
+      }, superAdmin: widget.superAdmin);
       await _load();
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
@@ -122,7 +123,7 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
           ..._categories.map((c) => ListTile(dense: true, title: Text(_ticketText(c['name'])), trailing: IconButton(
             icon: const Icon(Icons.delete_outline, color: Colors.red),
             onPressed: () async {
-              try { await ApiService.deleteSupportCategory((c['id'] as num).toInt()); if (mounted) { Navigator.pop(ctx); await _load(); _manageCategories(); } }
+              try { await ApiService.deleteSupportCategory((c['id'] as num).toInt(), superAdmin: widget.superAdmin); if (mounted) { Navigator.pop(ctx); await _load(); _manageCategories(); } }
               catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e'))); }
             },
           ))),
@@ -131,7 +132,7 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('বন্ধ', 'Close'))),
           ElevatedButton(onPressed: () async {
             if (name.text.trim().isEmpty) return;
-            try { await ApiService.createSupportCategory(name.text.trim()); if (mounted) Navigator.pop(ctx); await _load(); }
+            try { await ApiService.createSupportCategory(name.text.trim(), superAdmin: widget.superAdmin); if (mounted) Navigator.pop(ctx); await _load(); }
             catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e'))); }
           }, child: Text(tr('যোগ করুন', 'Add'))),
         ],
@@ -159,7 +160,7 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
     );
     if (result == null) return;
     try {
-      await ApiService.updateSupportTicketStatus((ticket['id'] as num).toInt(), result);
+      await ApiService.updateSupportTicketStatus((ticket['id'] as num).toInt(), result, superAdmin: widget.superAdmin);
       await _load();
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
@@ -191,7 +192,7 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
         if (staffId != null) 'staff_id': staffId,
         if (categoryId != null) 'category_id': categoryId,
         'ticket_type': type,
-      });
+      }, superAdmin: widget.superAdmin);
       await _load();
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
@@ -205,7 +206,7 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
       actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('না', 'No'))), ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('মুছুন', 'Delete')))],
     ));
     if (yes != true) return;
-    try { await ApiService.deleteSupportTicket((ticket['id'] as num).toInt()); await _load(); }
+    try { await ApiService.deleteSupportTicket((ticket['id'] as num).toInt(), superAdmin: widget.superAdmin); await _load(); }
     catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e'))); }
   }
 
@@ -265,7 +266,7 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
 
   @override
   Widget build(BuildContext context) => LangBuilder(builder: (_) => AdminScaffold(
-    current: 'support_tickets',
+    current: widget.superAdmin ? 'sa_support_tickets' : 'support_tickets',
     title: tr('সাপোর্ট টিকিট', 'Support Tickets'),
     actions: [
       IconButton(onPressed: _manageCategories, tooltip: 'Categories', icon: const Icon(Icons.category_outlined)),
