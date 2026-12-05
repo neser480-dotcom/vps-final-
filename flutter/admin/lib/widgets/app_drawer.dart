@@ -111,6 +111,7 @@ class _AppDrawerState extends State<AppDrawer> {
           Icons.receipt_long),
       _Entry('sa_billing', 'Pay Now', Icons.payments),
       _Entry('sa_manual_payment', 'Manual Payment', Icons.handshake),
+      _Entry('sa_payment_review', 'Payment Review', Icons.fact_check),
       _Entry('payment_gateways', 'Payment Gateways', Icons.account_balance_wallet),
       _Entry('sa_pricing', 'Negotiated Pricing', Icons.price_change_outlined),
       _Entry('sa_billing_extend', 'Extend Due Date', Icons.event_available),

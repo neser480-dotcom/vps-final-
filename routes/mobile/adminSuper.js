@@ -1219,3 +1219,23 @@ router.post("/website/restore-backup", async (req, res, next) => {
         return res.status(result.status || 500).json(result.body || { success: false });
     } catch (e) { next(e); }
 });
+
+
+// Super Admin online payment review, refunds and Android SMS inbox.
+const paymentGatewayRouter = require("../billing/paymentGateway");
+const saPaymentBridge = async (req, res, next, method, url, query, body, csrf) => {
+    try {
+        const result = await invokeRouter(paymentGatewayRouter, req, {
+            method, url, query: query || {}, body: body || {}, csrf: Boolean(csrf)
+        });
+        return res.status(result.status || 500).json(result.body || { success: false });
+    } catch (e) { return next(e); }
+};
+router.get("/payment-review/list", (req, res, next) => saPaymentBridge(req, res, next, "GET", "/review/list", req.query));
+router.post("/payment-review/action", (req, res, next) => saPaymentBridge(req, res, next, "POST", "/review/action", {}, req.body, true));
+router.get("/payment-review/refunds", (req, res, next) => saPaymentBridge(req, res, next, "GET", "/refund/list"));
+router.post("/payment-review/refunds/request", (req, res, next) => saPaymentBridge(req, res, next, "POST", "/refund/request", {}, req.body, true));
+router.post("/payment-review/refunds/reconcile", (req, res, next) => saPaymentBridge(req, res, next, "POST", "/refund/reconcile", {}, req.body, true));
+router.post("/payment-review/refunds/resolve", (req, res, next) => saPaymentBridge(req, res, next, "POST", "/refund/resolve", {}, req.body, true));
+router.get("/payment-review/sms", (req, res, next) => saPaymentBridge(req, res, next, "GET", "/sms/list", req.query));
+router.post("/payment-review/sms/review", (req, res, next) => saPaymentBridge(req, res, next, "POST", "/sms/review", {}, req.body, true));

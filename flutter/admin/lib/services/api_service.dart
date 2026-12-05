@@ -1065,4 +1065,33 @@ class ApiService {
         await ApiClient.dio.post('/admin/super/website/restore-backup');
       });
 
+
+  static Future<List<Map<String, dynamic>>> saPaymentReviewList(String filter) => _run(() async {
+        final r = await ApiClient.dio.get('/admin/super/payment-review/list', queryParameters: {'filter': filter});
+        return _list(r.data['items'] ?? []);
+      });
+  static Future<void> saPaymentReviewAction(int id, String action, {String note = ''}) => _run(() async {
+        await ApiClient.dio.post('/admin/super/payment-review/action', data: {'id': id, 'action': action, 'note': note});
+      });
+  static Future<List<Map<String, dynamic>>> saRefundList() => _run(() async {
+        final r = await ApiClient.dio.get('/admin/super/payment-review/refunds');
+        return _list(r.data['items'] ?? []);
+      });
+  static Future<void> saRefundRequest(int paymentTransactionId, String reason) => _run(() async {
+        await ApiClient.dio.post('/admin/super/payment-review/refunds/request', data: {'payment_transaction_id': paymentTransactionId, 'reason': reason});
+      });
+  static Future<void> saRefundReconcile(int id) => _run(() async {
+        await ApiClient.dio.post('/admin/super/payment-review/refunds/reconcile', data: {'id': id});
+      });
+  static Future<void> saRefundResolve(int id, String note, String providerRef) => _run(() async {
+        await ApiClient.dio.post('/admin/super/payment-review/refunds/resolve', data: {'id': id, 'note': note, 'provider_refund_id': providerRef});
+      });
+  static Future<List<Map<String, dynamic>>> saPaymentSmsList(String filter) => _run(() async {
+        final r = await ApiClient.dio.get('/admin/super/payment-review/sms', queryParameters: {'filter': filter});
+        return _list(r.data['items'] ?? []);
+      });
+  static Future<void> saPaymentSmsReview(int id, String action, String note) => _run(() async {
+        await ApiClient.dio.post('/admin/super/payment-review/sms/review', data: {'id': id, 'action': action, 'note': note});
+      });
+
 }
