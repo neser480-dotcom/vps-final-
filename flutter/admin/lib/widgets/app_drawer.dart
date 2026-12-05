@@ -115,13 +115,18 @@ class _AppDrawerState extends State<AppDrawer> {
       _Entry('sa_pricing', 'Negotiated Pricing', Icons.price_change_outlined),
       _Entry('sa_billing_extend', 'Extend Due Date', Icons.event_available),
     ]),
+    _MenuGroup('Website Management', Icons.language, [
+      _Entry('sa_website', 'Manage Website', Icons.web),
+      _Entry('sa_apk', 'APK Management', Icons.android),
+      _Entry('isp_support', 'Amader Bill Support Numbers', Icons.headset_mic),
+    ]),
     _MenuGroup('Notice Board', Icons.campaign, [
       _Entry('sa_notices', 'All Notices', Icons.list_alt),
       _Entry('sa_notice_add', 'New Notice', Icons.add),
     ]),
     _MenuGroup('Software Updates', Icons.sync, [
-      _Entry('sa_updates', 'Updates', Icons.system_update_alt),
-      _Entry('sa_upgrade', 'Upgrade', Icons.upgrade),
+      _Entry('sa_updates', 'APK Management', Icons.system_update_alt),
+      _Entry('sa_upgrade', 'Package Upgrade Requests', Icons.upgrade),
     ]),
     _MenuGroup('Support / Problems', Icons.support_agent, [
       _Entry('isp_support', 'ISP Support', Icons.headset_mic),

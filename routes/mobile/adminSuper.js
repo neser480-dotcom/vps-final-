@@ -1140,3 +1140,33 @@ router.delete("/support-numbers/:id", async (req, res, next) => {
 
 module.exports = router;
 
+
+
+// Super Admin APK management — reuse the existing Web APK release handlers.
+const appDownloadRouter = require("../app-download/appDownload");
+router.get("/apk/releases", async (req, res, next) => {
+    try {
+        const result = await invokeRouter(appDownloadRouter, req, {
+            method: "GET", url: "/admin/releases", query: req.query || {}
+        });
+        return res.status(result.status || 500).json(result.body || { success: false });
+    } catch (e) { next(e); }
+});
+router.put("/apk/releases/:id", async (req, res, next) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ success: false, message: "Invalid release ID." });
+    try {
+        const result = await invokeRouter(appDownloadRouter, req, {
+            method: "PUT", url: `/apk/${id}`, body: req.body || {}, csrf: true
+        });
+        return res.status(result.status || 500).json(result.body || { success: false });
+    } catch (e) { next(e); }
+});
+router.post("/apk/upload", async (req, res, next) => {
+    try {
+        const result = await invokeRouter(appDownloadRouter, req, {
+            method: "POST", url: "/apk", csrf: true
+        });
+        return res.status(result.status || 500).json(result.body || { success: false });
+    } catch (e) { next(e); }
+});

@@ -1008,4 +1008,43 @@ class ApiService {
 
 
 
+
+  // Super Admin APK releases (same app-download release handlers as Web Admin).
+  static Future<List<Map<String, dynamic>>> saApkReleases({String appType = ''}) =>
+      _run(() async {
+        final r = await ApiClient.dio.get('/admin/super/apk/releases',
+            queryParameters: _q({'app_type': appType}));
+        return _list(r.data['releases'] ?? []);
+      });
+
+  static Future<void> updateSaApkRelease(int id, Map<String, dynamic> body) =>
+      _run(() async {
+        await ApiClient.dio.put('/admin/super/apk/releases/$id', data: body);
+      });
+
+  static Future<Map<String, dynamic>> uploadSaApk({
+    required String path,
+    required String appType,
+    required String versionName,
+    required int versionCode,
+    String releaseNotes = '',
+    bool publish = false,
+    void Function(int, int)? onSendProgress,
+  }) => _run(() async {
+        final form = FormData.fromMap({
+          'app_type': appType,
+          'version_name': versionName,
+          'version_code': '$versionCode',
+          'release_notes': releaseNotes,
+          'publish': publish ? '1' : '0',
+          'apk': await MultipartFile.fromFile(path,
+              filename: path.split(RegExp(r'[/\\\\]')).last),
+        });
+        final r = await ApiClient.dio.post('/admin/super/apk/upload',
+            data: form,
+            options: Options(contentType: 'multipart/form-data'),
+            onSendProgress: onSendProgress);
+        return Map<String, dynamic>.from(r.data);
+      });
+
 }
