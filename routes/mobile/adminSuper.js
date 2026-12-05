@@ -298,7 +298,12 @@ const SYSTEM_PERMISSIONS = {
     bulk_transfer_to_reseller: "Bulk Transfer To Reseller",
     bandwidth_reseller: "Bandwidth Reseller",
     support_ticket_view: "Support Ticket View",
-    support_ticket_status_update: "Support Ticket Status Update"
+    support_ticket_status_update: "Support Ticket Status Update",
+    support_ticket_create: "Support Ticket Create",
+    support_ticket_manage: "Support Ticket Manage",
+    support_ticket_delete: "Support Ticket Delete",
+    support_category_view: "Support Category View",
+    support_category_manage: "Support Category Manage"
 };
 
 const PERMISSION_KEYS = Object.keys(SYSTEM_PERMISSIONS);
