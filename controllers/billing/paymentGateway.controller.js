@@ -723,7 +723,9 @@ async function startPayment({
             clientIp: clientIpV4(req),
             urls: {
                 callback:
-                    `${baseUrl(req)}/api/payment-gateway/${gateway}/callback/${transaction.transactionId}`
+                    `${baseUrl(req)}/api/payment-gateway/${gateway}/callback/${transaction.transactionId}`,
+                ipn:
+                    `${baseUrl(req)}/api/payment-gateway/ipn/sslcommerz`
             }
         });
 
@@ -1897,39 +1899,101 @@ async function result(req, res) {
 
 async function ipn(req, res) {
     const gateway = String(req.params?.gateway || "").trim().toLowerCase();
-    if (gateway !== "shurjopay") {
+
+    try {
+        if (gateway === "sslcommerz") {
+            /*
+             * SSLCommerz sends a server-to-server POST with tran_id/status.
+             * Treat the payload only as a notification: settlement calls the
+             * merchant-side Query + Validation APIs and checks amount/currency.
+             */
+            const transactionId = String(
+                req.body?.tran_id || req.query?.tran_id || ""
+            ).trim();
+
+            if (!/^[A-Za-z0-9]{6,40}$/.test(transactionId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Valid SSLCommerz tran_id is required."
+                });
+            }
+
+            const transaction =
+                await paymentService.getTransactionByTransactionId(transactionId);
+
+            if (!transaction || transaction.gateway !== "sslcommerz") {
+                return res.status(404).json({
+                    success: false,
+                    message: "SSLCommerz payment transaction not found."
+                });
+            }
+
+            const providerStatus = String(req.body?.status || "").trim().toUpperCase();
+
+            /* Non-success notifications cannot settle a payment. */
+            if (providerStatus && providerStatus !== "VALID") {
+                return res.status(200).json({
+                    success: true,
+                    ignored: true,
+                    transaction_id: transaction.transaction_id
+                });
+            }
+
+            const outcome = await settlement.settle(transaction, {
+                clientIp: clientIpV4(req)
+            });
+
+            return res.status(200).json({
+                success: true,
+                state: outcome.state,
+                transaction_id: transaction.transaction_id
+            });
+        }
+
+        if (gateway === "shurjopay") {
+            const providerOrderId = String(
+                req.body?.order_id || req.query?.order_id || ""
+            ).trim();
+
+            if (!providerOrderId || providerOrderId.length > 150) {
+                return res.status(400).json({
+                    success: false,
+                    message: "ShurjoPay order_id is required."
+                });
+            }
+
+            const transaction = await paymentService.getTransactionByGatewaySessionId(
+                "shurjopay", providerOrderId
+            );
+
+            if (!transaction) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Payment transaction not found."
+                });
+            }
+
+            const outcome = await settlement.settle(transaction, {
+                clientIp: clientIpV4(req)
+            });
+
+            return res.status(200).json({
+                success: true,
+                state: outcome.state,
+                transaction_id: transaction.transaction_id
+            });
+        }
+
         return res.status(501).json({
             success: false,
             message: "IPN is not enabled for this gateway."
         });
-    }
-
-    try {
-        const providerOrderId = String(
-            req.body?.order_id || req.query?.order_id || ""
-        ).trim();
-        if (!providerOrderId || providerOrderId.length > 150) {
-            return res.status(400).json({ success: false, message: "ShurjoPay order_id is required." });
-        }
-
-        const transaction = await paymentService.getTransactionByGatewaySessionId(
-            "shurjopay", providerOrderId
-        );
-        if (!transaction) {
-            return res.status(404).json({ success: false, message: "Payment transaction not found." });
-        }
-
-        const outcome = await settlement.settle(transaction, {
-            clientIp: clientIpV4(req)
-        });
-        return res.status(200).json({
-            success: true,
-            state: outcome.state,
-            transaction_id: transaction.transaction_id
-        });
     } catch (error) {
-        console.error("SHURJOPAY IPN ERROR:", error);
-        return res.status(500).json({ success: false, message: "Unable to verify ShurjoPay IPN." });
+        console.error(`${gateway.toUpperCase()} IPN ERROR:`, error);
+        return res.status(500).json({
+            success: false,
+            message: `Unable to verify ${gateway} IPN.`
+        });
     }
 }
 
