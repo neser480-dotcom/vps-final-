@@ -1161,4 +1161,22 @@ class ApiService {
         return Map<String,dynamic>.from(r.data['data'] ?? {});
       });
 
+
+  static Future<Map<String,dynamic>> customerNotificationSettings() => _run(() async {
+    final r=await ApiClient.dio.get('/admin/customer-notifications/settings');
+    return Map<String,dynamic>.from(r.data['settings'] ?? {});
+  });
+  static Future<Map<String,dynamic>> saveCustomerNotificationSettings(Map<String,dynamic> body) => _run(() async {
+    final r=await ApiClient.dio.put('/admin/customer-notifications/settings',data:body);
+    return Map<String,dynamic>.from(r.data['settings'] ?? {});
+  });
+  static Future<List<Map<String,dynamic>>> customerNotificationHistory() => _run(() async {
+    final r=await ApiClient.dio.get('/admin/customer-notifications/history');
+    return _list(r.data['data'] ?? []);
+  });
+  static Future<Map<String,dynamic>> broadcastCustomerNotification(Map<String,dynamic> body) => _run(() async {
+    final r=await ApiClient.dio.post('/admin/customer-notifications/broadcast',data:body);
+    return Map<String,dynamic>.from(r.data);
+  });
+
 }

@@ -526,3 +526,15 @@ router.post("/message/purchase",(req,res,next)=>messageBridge(req,res,next,"POST
 
 module.exports = router;
 
+
+/* Customer push notifications: reuse Web settings/history/broadcast logic. */
+const customerNotificationsRouter = require("../notifications/customer-notifications.routes");
+async function customerNotificationsBridge(req,res,next,method,url,query={},body={}) {
+  try { const out=await invokeRouter(customerNotificationsRouter,req,{method,url,query,body});
+    return res.status(out.status||500).json(out.body||{success:false});
+  } catch(e){return next(e);}
+}
+router.get("/customer-notifications/settings",(req,res,next)=>customerNotificationsBridge(req,res,next,"GET","/settings"));
+router.put("/customer-notifications/settings",(req,res,next)=>customerNotificationsBridge(req,res,next,"PUT","/settings",{},req.body));
+router.get("/customer-notifications/history",(req,res,next)=>customerNotificationsBridge(req,res,next,"GET","/history",req.query));
+router.post("/customer-notifications/broadcast",(req,res,next)=>customerNotificationsBridge(req,res,next,"POST","/broadcast",{},req.body));
