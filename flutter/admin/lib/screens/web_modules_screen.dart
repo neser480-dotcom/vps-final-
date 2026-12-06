@@ -17,6 +17,7 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
   Timer? _debounce;
   List<Map<String, dynamic>> _rows = [];
   List<Map<String, dynamic>> _bandwidthOptions = [];
+  List<Map<String, dynamic>> _resellerOptions = [];
   bool _loading = false;
   bool _hasMore = false;
   int _page = 1;
@@ -43,10 +44,8 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
   void initState() {
     super.initState();
     _load(reset: true);
-    if (widget.module == 'bandwidth_resellers' ||
-        widget.module == 'bandwidth_collections') {
-      _loadBandwidthOptions();
-    }
+    if (widget.module == 'bandwidth_resellers') _loadBandwidthOptions();
+    if (widget.module == 'bandwidth_collections') _loadResellerOptions();
   }
 
   @override
@@ -62,6 +61,16 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
       final raw = d['data'] is List ? d['data'] as List : const [];
       if (!mounted) return;
       setState(() => _bandwidthOptions =
+          raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList());
+    } catch (_) {}
+  }
+
+  Future<void> _loadResellerOptions() async {
+    try {
+      final d = await ApiService.webModuleList('bandwidth_resellers');
+      final raw = d['data'] is List ? d['data'] as List : const [];
+      if (!mounted) return;
+      setState(() => _resellerOptions =
           raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList());
     } catch (_) {}
   }
@@ -224,7 +233,7 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
         ('start_time', 'Start Time (HH:MM)'), ('end_time', 'End Time (HH:MM)'),
       ],
       'bandwidth_collections' => const [
-        ('reseller_id', 'Reseller ID'), ('amount', 'Collection Amount'),
+        ('amount', 'Collection Amount'),
         ('payment_method', 'Payment Method'), ('reference_no', 'Reference No'),
         ('note', 'Note'),
       ],
@@ -242,6 +251,8 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
       fields['start_time']!.text = fields['start_time']!.text.isEmpty ? '09:00' : fields['start_time']!.text;
       fields['end_time']!.text = fields['end_time']!.text.isEmpty ? '18:00' : fields['end_time']!.text;
     }
+    int? selectedBandwidthId = int.tryParse('${row?['bandwidth_id'] ?? ''}');
+    int? selectedResellerId = int.tryParse('${row?['reseller_id'] ?? ''}');
     bool saving = false;
     final ok = await showDialog<bool>(
       context: context,
@@ -255,6 +266,39 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  if (widget.module == 'bandwidth_resellers')
+                    DropdownButtonFormField<int>(
+                      value: selectedBandwidthId,
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Bandwidth Item (optional)',
+                        border: OutlineInputBorder(),
+                      ),
+                      items: [
+                        const DropdownMenuItem<int>(value: null, child: Text('Not selected')),
+                        ..._bandwidthOptions.map((item) => DropdownMenuItem<int>(
+                          value: int.tryParse('${item['id']}'),
+                          child: Text('${item['name'] ?? 'Bandwidth'}'),
+                        )),
+                      ],
+                      onChanged: (v) => refresh(() => selectedBandwidthId = v),
+                    ),
+                  if (widget.module == 'bandwidth_resellers') const SizedBox(height: 10),
+                  if (widget.module == 'bandwidth_collections')
+                    DropdownButtonFormField<int>(
+                      value: selectedResellerId,
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Bandwidth Reseller',
+                        border: OutlineInputBorder(),
+                      ),
+                      items: _resellerOptions.map((item) => DropdownMenuItem<int>(
+                        value: int.tryParse('${item['id']}'),
+                        child: Text('${item['reseller_name'] ?? 'Reseller'}'),
+                      )).toList(),
+                      onChanged: (v) => refresh(() => selectedResellerId = v),
+                    ),
+                  if (widget.module == 'bandwidth_collections') const SizedBox(height: 10),
                   for (final spec in specs) ...[
                     TextField(
                       controller: fields[spec.$1],
@@ -269,9 +313,6 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
                     ),
                     const SizedBox(height: 10),
                   ],
-                  if (widget.module == 'bandwidth_collections')
-                    const Text('Reseller ID তালিকা থেকে দেখে দিন; এটি Bandwidth Reseller-এর ID।',
-                        style: TextStyle(fontSize: 12, color: Colors.grey)),
                 ],
               ),
             ),
@@ -286,6 +327,16 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
                 final body = <String, dynamic>{};
                 for (final entry in fields.entries) {
                   body[entry.key] = entry.value.text.trim();
+                }
+                if (widget.module == 'bandwidth_resellers' && selectedBandwidthId != null) {
+                  body['bandwidth_id'] = selectedBandwidthId;
+                }
+                if (widget.module == 'bandwidth_collections') {
+                  if (selectedResellerId == null) {
+                    _message('একটি Bandwidth Reseller নির্বাচন করুন।');
+                    return;
+                  }
+                  body['reseller_id'] = selectedResellerId;
                 }
                 for (final k in ['unit_rate','allocated_mbps','rate_per_mbps','due_amount','amount','reseller_id']) {
                   if (body.containsKey(k)) body[k] = num.tryParse('${body[k]}') ?? 0;
@@ -532,9 +583,9 @@ class _TutorialTile extends StatelessWidget {
   final String title;
   const _TutorialTile({required this.title});
   @override
-  Widget build(BuildContext context) => const ListTile(
-    leading: Icon(Icons.play_circle_outline, color: Colors.blueGrey),
-    title: Text('Tutorial'),
-    subtitle: Text('Video link not configured'),
+  Widget build(BuildContext context) => ListTile(
+    leading: const Icon(Icons.play_circle_outline, color: Colors.blueGrey),
+    title: Text(title),
+    subtitle: const Text('Video link not configured'),
   );
 }
