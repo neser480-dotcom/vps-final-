@@ -28,7 +28,7 @@ Future<void> _forwardSms(SmsMessage sms) async {
   if (deviceId == null || token == null) return;
 
   final prefs = await SharedPreferences.getInstance();
-  final fingerprint = '\${sender}_\${body}_\${sms.date ?? 0}';
+  final fingerprint = '${sender}_${body}_${sms.date ?? 0}';
   final seen = prefs.getStringList('sent_fingerprints') ?? <String>[];
   if (seen.contains(fingerprint)) return;
 
@@ -139,6 +139,22 @@ class _PairingPageState extends State<PairingPage> {
   }
 
   Future<void> _unlink() async {
+    final token = await secureStore.read(key: 'api_token');
+    if (token != null) {
+      try {
+        final response = await http.post(
+          Uri.parse('$apiBase/api/sms-responder/devices/${Uri.encodeComponent(deviceId)}/revoke'),
+          headers: {'Authorization': 'Bearer $token'},
+        ).timeout(const Duration(seconds: 15));
+        if (response.statusCode != 200) {
+          final data = jsonDecode(response.body);
+          throw Exception(data is Map ? (data['message'] ?? 'ডিভাইস বিচ্ছিন্ন করা যায়নি') : 'ডিভাইস বিচ্ছিন্ন করা যায়নি');
+        }
+      } catch (e) {
+        if (mounted) setState(() => status = 'সার্ভার থেকে বিচ্ছিন্ন করা যায়নি: $e');
+        return;
+      }
+    }
     await secureStore.delete(key: 'api_token');
     if (!mounted) return;
     setState(() { paired = false; status = 'ডিভাইস বিচ্ছিন্ন করা হয়েছে'; });
