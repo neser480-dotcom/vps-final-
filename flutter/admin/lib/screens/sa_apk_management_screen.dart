@@ -92,7 +92,7 @@ class _SaApkManagementScreenState extends State<SaApkManagementScreen> {
     final yes = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
       title: const Text('APK স্থায়ীভাবে Delete করবেন?'),
       content: Text(
-        '${row['app_name'] ?? row['app_type']} — ${row['version_name']} (${row['version_code']})\\n\\n'
+        '${row['app_name'] ?? row['app_type']} — ${row['version_name']} (${row['version_code']})\n\n'
         'Database record এবং সার্ভারের APK ফাইল দুটোই মুছে যাবে। এই কাজটি ফেরানো যাবে না।',
       ),
       actions: [
