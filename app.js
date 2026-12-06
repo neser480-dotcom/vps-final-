@@ -174,9 +174,6 @@ const {
 const paymentGatewayRoutes =
     require("./routes/billing/paymentGateway");
 
-const smsResponderRoutes =
-    require("./routes/billing/smsResponder");
-
 
 /*
 |--------------------------------------------------------------------------
@@ -612,11 +609,6 @@ app.use(
 app.use(
     "/api/payment-gateway",
     paymentGatewayRoutes
-);
-
-app.use(
-    "/api/sms-responder",
-    smsResponderRoutes
 );
 
 /*
