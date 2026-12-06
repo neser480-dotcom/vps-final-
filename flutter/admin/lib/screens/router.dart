@@ -63,6 +63,7 @@ Widget screenFor(String key) {
     case 'reseller_collection':
     case 'tutorial':
       return WebModuleScreen(module: key);
+    case 'amaderbill_support':
     case 'support_tickets':
       return const SupportTicketsScreen();
     case 'sa_support_tickets':
