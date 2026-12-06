@@ -97,7 +97,7 @@ class _PairingPageState extends State<PairingPage> {
   }
 
   Future<void> _startListening() async {
-    final granted = await telephony.requestPhoneAndSmsPermissions ?? false;
+    final granted = await telephony.requestSmsPermissions ?? false;
     if (!granted) {
       setState(() => status = 'SMS permission প্রয়োজন');
       return;
