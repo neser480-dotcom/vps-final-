@@ -55,6 +55,7 @@ class _ResellerScreenState extends State<ResellerScreen> with SingleTickerProvid
 
   Future<void> _create() async {
     final options = await ApiService.resellerOptions();
+    if (!mounted) return;
     final data = options['data'] is Map ? Map<String,dynamic>.from(options['data']) : <String,dynamic>{};
     final areas = (data['areas'] as List? ?? []).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList();
     final routers = (data['routers'] as List? ?? []).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList();
