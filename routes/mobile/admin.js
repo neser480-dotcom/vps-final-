@@ -509,7 +509,7 @@ router.get("/software-billing/upgrade-options", async (req, res, next) => {
 router.post("/software-billing/upgrade-request", async (req, res, next) => {
     try {
         const result = await invokeRouter(softwareBillingRouter, req, {
-            method: "POST", url: "/upgrade-request", body: req.body || {}
+            method: "POST", url: "/upgrade-request", body: req.body || {}, csrf: true
         });
         return res.status(result.status || 500).json(result.body || { success: false });
     } catch (e) { next(e); }
