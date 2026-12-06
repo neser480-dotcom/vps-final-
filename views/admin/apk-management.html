@@ -191,6 +191,7 @@ body {
           <select class="form-select" id="appType">
             <option value="admin">Amader Bill Admin</option>
             <option value="customer">Amader Bill Customer</option>
+            <option value="responder">AmaderBill SMS Responder</option>
           </select>
         </div>
         <div class="col-md-3">
@@ -229,7 +230,7 @@ body {
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
       <h6 class="mb-0">Releases</h6>
       <select class="form-select form-select-sm" id="filter" style="width:auto">
-        <option value="">সব অ্যাপ</option><option value="admin">Admin</option><option value="customer">Customer</option>
+        <option value="">সব অ্যাপ</option><option value="admin">Admin</option><option value="customer">Customer</option><option value="responder">SMS Responder</option>
       </select>
     </div>
     <div class="table-responsive">
@@ -297,7 +298,7 @@ function draw() {
     body.append(tr);
   });
   const base = location.origin + API + "/download/";
-  $("links").textContent = "Admin: " + base + "admin   |   Customer: " + base + "customer";
+  $("links").textContent = "Admin: " + base + "admin   |   Customer: " + base + "customer   |   SMS Responder: " + base + "responder";
 }
 
 async function setPublished(r, on, btn) {
