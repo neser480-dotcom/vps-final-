@@ -1,0 +1,35 @@
+name: Build AmaderBill SMS Responder APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "flutter/sms_responder/**"
+      - ".github/workflows/flutter-sms-responder-android.yml"
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.1"
+          channel: stable
+      - name: Generate Android platform
+        working-directory: flutter/sms_responder
+        run: flutter create --platforms=android --org com.amaderbill --project-name sms_responder .
+      - name: Set application label
+        working-directory: flutter/sms_responder
+        run: sed -i 's/android:label="sms_responder"/android:label="AmaderBill SMS Responder"/' android/app/src/main/AndroidManifest.xml
+      - name: Install dependencies
+        working-directory: flutter/sms_responder
+        run: flutter pub get
+      - name: Analyze
+        working-directory: flutter/sms_responder
+        run: flutter analyze
+      - name: Build APK
+        working-directory: flutter/sms_responder
+        run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amaderbill-sms-responder-apk
+          path: flutter/sms_responder/build/app/outputs/flutter-apk/app-release.apk

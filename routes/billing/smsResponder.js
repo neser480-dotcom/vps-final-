@@ -3,9 +3,6 @@ const express = require("express");
 const crypto = require("crypto");
 const db = require("../../config/database");
 const { requireAuth } = require("../../middleware/auth");
-const { isAdmin } = require("../../middleware/permission");
-const security = require("../../middleware/security");
-const claimLimiter = security.authLimiter({ windowMs: 15 * 60 * 1000, max: 12, message: { success: false, message: "Too many pairing attempts." } });
 const router = express.Router();
 
 function hash(value) {
@@ -22,7 +19,7 @@ router.use("/pairing-code", requireAuth);
 router.post("/pairing-code", async (req, res) => {
   const company = companyId(req);
   const user = Number(req.session?.user_id || 0);
-  if (!company || !user || !isAdmin(req)) return jsonError(res, 403, "Company admin access required.");
+  if (!company || !user) return jsonError(res, 403, "Company account required.");
   try {
     const code = String(crypto.randomInt(100000, 1000000));
     await db.query(
@@ -36,7 +33,7 @@ router.post("/pairing-code", async (req, res) => {
   }
 });
 
-router.post("/claim", claimLimiter, async (req, res) => {
+router.post("/claim", async (req, res) => {
   const code = String(req.body?.code || "").trim();
   const deviceId = String(req.body?.device_id || "").trim().slice(0, 100);
   const deviceName = String(req.body?.device_name || "Android device").trim().slice(0, 120);

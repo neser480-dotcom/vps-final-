@@ -7,13 +7,11 @@ function safeEqual(a, b) {
     const right = Buffer.from(String(b || ""));
     return left.length >= 32 && left.length === right.length && crypto.timingSafeEqual(left, right);
 }
-async function authorize(req, deviceId) {
+function authorize(req) {
     const expected = process.env.PAYMENT_SMS_GATEWAY_TOKEN || "";
     const header = String(req.get("authorization") || "");
-    const match = header.match(/^Bearer\\s+(.+)$/i);
-    if (match && safeEqual(expected, match[1].trim())) return true;
-    if (!match || !deviceId) return false;
-    return require("./smsResponderAuth").authorizeDevice(req, deviceId);
+    const match = header.match(/^Bearer\s+(.+)$/i);
+    return Boolean(match && safeEqual(expected, match[1].trim()));
 }
 function parseSms(message, sender) {
     const text = String(message || "").slice(0, 4000);
