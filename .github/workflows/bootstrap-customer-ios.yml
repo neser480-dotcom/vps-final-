@@ -1,0 +1,83 @@
+name: Bootstrap AmaderBill Customer iOS project
+
+on:
+  push:
+    paths:
+      - ".github/workflows/bootstrap-customer-ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bootstrap-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.50.1"
+          cache: true
+
+      - name: Generate a separate iOS-only Flutter project
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -f flutter/customer/pubspec.yaml
+          test -f flutter/customer/lib/main.dart
+
+          if [ -f flutter/customer-ios/ios/Runner.xcodeproj/project.pbxproj ]; then
+            echo "The separate iOS project already exists; leaving it unchanged."
+            exit 0
+          fi
+
+          mkdir -p flutter
+          flutter create \
+            --platforms=ios \
+            --org com.irfanit \
+            --project-name amaderbillcustomer \
+            --empty \
+            flutter/customer-ios
+
+          rm -rf flutter/customer-ios/lib flutter/customer-ios/assets
+          cp -R flutter/customer/lib flutter/customer-ios/lib
+          if [ -d flutter/customer/assets ]; then
+            cp -R flutter/customer/assets flutter/customer-ios/assets
+          fi
+          cp flutter/customer/pubspec.yaml flutter/customer-ios/pubspec.yaml
+
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("flutter/customer-ios/pubspec.yaml")
+          s = p.read_text(encoding="utf-8")
+          s = s.replace("name: netfi_client", "name: amaderbill_customer_ios", 1)
+          s = s.replace("description: আমাদের বিল গ্রাহক", "description: AmaderBill Customer iOS app", 1)
+          p.write_text(s, encoding="utf-8")
+          PY
+
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName আমাদের বিল গ্রাহক" flutter/customer-ios/ios/Runner/Info.plist
+
+          flutter pub get
+          flutter analyze
+          flutter build ios --release --no-codesign
+
+      - name: Commit the separate iOS project
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add flutter/customer-ios
+          if git diff --cached --quiet; then
+            echo "No new iOS project files to commit."
+            exit 0
+          fi
+          git commit -m "Create separate AmaderBill Customer iOS project"
+          git push origin HEAD:main
