@@ -105,11 +105,15 @@ class _AppDrawerState extends State<AppDrawer> {
     _Entry('package_upgrade', 'Package Upgrade', Icons.upgrade),
     _Entry('other_customers', 'Other Customers', Icons.people_alt_outlined),
     _Entry('reseller_collection', 'Reseller Collection', Icons.receipt_long),
-    _Entry('bandwidth_items', 'Bandwidth', Icons.speed),
-    _Entry('bandwidth_resellers', 'Bandwidth Reseller', Icons.hub),
-    _Entry('bandwidth_collections', 'Bandwidth Collection', Icons.payments_outlined),
-    _Entry('support_numbers', 'Support Numbers', Icons.support_agent),
-    _Entry('package_changes', 'Package Change Requests', Icons.swap_horiz),
+    _MenuGroup('Bandwidth', Icons.speed, [
+      _Entry('bandwidth_items', 'Bandwidth', Icons.speed),
+      _Entry('bandwidth_resellers', 'Bandwidth Reseller', Icons.hub),
+      _Entry('bandwidth_collections', 'Bandwidth Collection', Icons.payments_outlined),
+    ], triangle: true),
+    _MenuGroup('Support', Icons.support_agent, [
+      _Entry('support_numbers', 'Support Numbers', Icons.support_agent),
+      _Entry('package_changes', 'Package Change Requests', Icons.swap_horiz),
+    ], triangle: true),
     _Entry('invoices', 'Invoices', Icons.receipt_long_outlined),
   ];
 

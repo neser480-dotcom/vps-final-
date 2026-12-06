@@ -43,7 +43,7 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
   @override
   void initState() {
     super.initState();
-    _load(reset: true);
+    if (widget.module != 'tutorial') _load(reset: true);
     if (widget.module == 'bandwidth_resellers') _loadBandwidthOptions();
     if (widget.module == 'bandwidth_collections') _loadResellerOptions();
   }
