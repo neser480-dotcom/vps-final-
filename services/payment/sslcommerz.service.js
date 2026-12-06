@@ -62,6 +62,7 @@ async function initiate({ credentials, environment, settings, transaction, custo
             success_url: callback,
             fail_url: callback,
             cancel_url: callback,
+            ipn_url: urls?.ipn || "",
             cus_name: customer?.name || "Customer",
             cus_email: customer?.email || "customer@example.com",
             cus_add1: customer?.address || "Bangladesh",
