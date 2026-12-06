@@ -1123,6 +1123,10 @@ class ApiService {
 
 
   // SMS Board: all operations are delegated to the Web SMS router.
+  static Future<List<Map<String, dynamic>>> messageAreas() => _run(() async {
+        final r = await ApiClient.dio.get('/admin/message/areas');
+        return _list(r.data['data'] ?? []);
+      });
   static Future<Map<String, dynamic>> messageBalance() => _run(() async {
         final r = await ApiClient.dio.get('/admin/message/balance');
         return Map<String, dynamic>.from(r.data['data'] ?? {});

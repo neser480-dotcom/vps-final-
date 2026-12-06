@@ -80,6 +80,8 @@ class _AppDrawerState extends State<AppDrawer> {
           'খরচ রিপোর্ট'),
     ], bn: 'খরচ', triangle: true),
     _MenuGroup('Message', Icons.sms_outlined, [
+      _Entry('message_send', 'Send Message', Icons.play_arrow, 'মেসেজ পাঠান'),
+      _Entry('message_template', 'SMS Template', Icons.play_arrow, 'এসএমএস টেমপ্লেট'),
       _Entry('message_accounts', 'Accounts', Icons.play_arrow, 'অ্যাকাউন্টস'),
       _Entry('message_log', 'Message Log', Icons.play_arrow, 'মেসেজ লগ'),
     ], bn: 'মেসেজ', triangle: true),

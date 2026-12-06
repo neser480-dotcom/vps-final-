@@ -41,6 +41,8 @@ import 'sa_notices_screen.dart';
 import 'sa_payment_gateways_screen.dart';
 import 'purpose_screen.dart';
 import 'message_accounts_screen.dart';
+import 'message_send_screen.dart';
+import 'message_template_screen.dart';
 import 'message_log_screen.dart';
 import 'deposit_report_screen.dart';
 
@@ -143,6 +145,10 @@ Widget screenFor(String key) {
       return const PurposeScreen();
     case 'message_accounts':
       return const MessageAccountsScreen();
+    case 'message_send':
+      return const MessageSendScreen();
+    case 'message_template':
+      return const MessageTemplateScreen();
     case 'message_log':
       return const MessageLogScreen();
     case 'deposit_report':
