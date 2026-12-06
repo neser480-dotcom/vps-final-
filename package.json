@@ -13,7 +13,8 @@
     "check:payment-sms": "node --check services/payment/paymentSmsGateway.service.js && node --check controllers/billing/paymentGateway.controller.js && node --check routes/billing/paymentGateway.js && node --check tests/payment-sms-parser.test.js",
     "check:payment": "node --check scripts/migrate-payment.js && node --check config/database.js && node --check services/payment/payment.service.js && node --check services/payment/payment.factory.js && node --check services/payment/paymentSettlement.service.js && node --check services/payment/paymentReconcile.service.js && node --check services/payment/bkash.service.js && node --check services/payment/nagad.service.js && node --check services/payment/sslcommerz.service.js && node --check services/payment/shurjopay.service.js && node --check controllers/billing/paymentGateway.controller.js && node --check routes/billing/paymentGateway.js && node --check services/payment/paymentRefund.service.js",
     "test:payment-refunds": "node --test --test-concurrency=1 tests/payment-refund-adapters.test.js",
-    "test:payment": "npm run check:payment && npm run test:payment-sms && npm run test:payment-refunds",
+    "test:payment-sslcommerz-ipn": "node --test --test-concurrency=1 tests/payment-sslcommerz-ipn.test.js",
+    "test:payment": "npm run check:payment && npm run test:payment-sms && npm run test:payment-refunds && npm run test:payment-sslcommerz-ipn",
     "migrate:payment": "node scripts/migrate-payment.js"
   },
   "keywords": [],
