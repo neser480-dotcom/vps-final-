@@ -1162,6 +1162,17 @@ router.put("/apk/releases/:id", async (req, res, next) => {
         return res.status(result.status || 500).json(result.body || { success: false });
     } catch (e) { next(e); }
 });
+
+router.delete("/apk/releases/:id", async (req, res, next) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ success: false, message: "Invalid release ID." });
+    try {
+        const result = await invokeRouter(appDownloadRouter, req, {
+            method: "DELETE", url: `/apk/${id}`, csrf: true
+        });
+        return res.status(result.status || 500).json(result.body || { success: false });
+    } catch (e) { next(e); }
+});
 router.post("/apk/upload", async (req, res, next) => {
     try {
         const result = await invokeRouter(appDownloadRouter, req, {
