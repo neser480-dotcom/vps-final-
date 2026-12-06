@@ -427,9 +427,46 @@ class _SaNoticesScreenState extends State<SaNoticesScreen> {
               ),
             ],
       body: widget.addOnly
-          ? const Center(
-              child: Text(
-                  'Use the New Notice form to publish a maintenance notice.'),
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.campaign_outlined,
+                        size: 56, color: Colors.blueGrey),
+                    const SizedBox(height: 14),
+                    const Text(
+                      'Publish a maintenance notice',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                          fontSize: 18, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Create a notice for all companies or target one company. '
+                      'Set its active period and status.',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 18),
+                    FilledButton.icon(
+                      onPressed: () => _editNotice(),
+                      icon: const Icon(Icons.add),
+                      label: const Text('New Notice'),
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: () => Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const SaNoticesScreen(),
+                        ),
+                      ),
+                      child: const Text('View All Notices'),
+                    ),
+                  ],
+                ),
+              ),
             )
           : _loading && _rows.isEmpty
               ? const Center(child: CircularProgressIndicator())
