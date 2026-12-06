@@ -54,49 +54,98 @@ class _ResellerScreenState extends State<ResellerScreen> with SingleTickerProvid
   String _money(dynamic v) => '৳ ${(num.tryParse('${v ?? 0}') ?? 0).toStringAsFixed(2)}';
 
   Future<void> _create() async {
+    final options = await ApiService.resellerOptions();
+    final data = options['data'] is Map ? Map<String,dynamic>.from(options['data']) : <String,dynamic>{};
+    final areas = (data['areas'] as List? ?? []).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList();
+    final routers = (data['routers'] as List? ?? []).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList();
+    final packages = (data['packages'] as List? ?? []).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList();
     final fields = List.generate(6, (_) => TextEditingController());
-    final labels = ['Name *','Mobile *','NID No *','Address *','E-mail *','Website'];
-    String status = 'active';
+    final selectedAreas = <int>{}, selectedPackages = <int>{}, selectedRouters = <int>{};
+    final selectedPermissions = <String>{};
+    const permissions = <String>[
+      'customer_add','customer_edit','add_customer_with_mobile','monthly_fee_edit',
+      'create_customer_with_balance','update_customer_balance','package_edit','status_edit',
+      'customer_active','customer_minus_balance_inactive','customer_auto_disable_edit',
+      'bulk_area_edit','bulk_status_edit','bulk_billing_cycle_edit','bulk_customer_recharge',
+      'billing_cycle_edit','single_customer_number_edit','daily_recharge_feature','customer_delete',
+      'daily_reseller_customer_auto_connection','customer_recharge','bulk_customer_package_update',
+      'promise_date','olt_user_monitoring','traffic_monitoring','webhook_message_log'
+    ];
+    const labels = ['Name *','Mobile *','NID No *','Address *','E-mail *','Website *'];
+    String status='active', commissionType='global';
     final saved = await showDialog<bool>(context: context, builder: (dc) =>
       StatefulBuilder(builder: (context, refresh) => AlertDialog(
-        title: const Text('Add Reseller'),
-        content: SizedBox(width: 440, child: SingleChildScrollView(child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var i=0;i<fields.length;i++) ...[
-              TextField(controller: fields[i], decoration: InputDecoration(labelText: labels[i], border: const OutlineInputBorder())),
-              const SizedBox(height: 9),
-            ],
-            DropdownButtonFormField<String>(
-              value: status, decoration: const InputDecoration(labelText: 'Status', border: OutlineInputBorder()),
-              items: const [DropdownMenuItem(value:'active',child:Text('Active')),DropdownMenuItem(value:'inactive',child:Text('Inactive'))],
-              onChanged: (v) { if(v!=null) refresh(()=>status=v); },
-            ),
-          ],
-        ))),
-        actions: [
+        title: const Text('Create Reseller'),
+        content: SizedBox(width: 560,height: 560,child:DefaultTabController(length:4,child:Column(children:[
+          const TabBar(isScrollable:true,tabs:[Tab(text:'Profile'),Tab(text:'Area'),Tab(text:'Package'),Tab(text:'Permissions')]),
+          Expanded(child:TabBarView(children:[
+            ListView(padding:const EdgeInsets.only(top:12),children:[
+              for(var i=0;i<fields.length;i++) ...[
+                TextField(controller:fields[i],decoration:InputDecoration(labelText:labels[i],border:const OutlineInputBorder())),
+                const SizedBox(height:10),
+              ],
+              DropdownButtonFormField<String>(value:status,decoration:const InputDecoration(labelText:'Status',border:OutlineInputBorder()),
+                items:const [DropdownMenuItem(value:'active',child:Text('Active')),DropdownMenuItem(value:'inactive',child:Text('Inactive'))],
+                onChanged:(v){if(v!=null)refresh(()=>status=v);}),
+            ]),
+            ListView(padding:const EdgeInsets.only(top:8),children:[
+              if(areas.isEmpty)const Text('No areas available for this company.'),
+              for(final a in areas)CheckboxListTile(dense:true,contentPadding:EdgeInsets.zero,
+                value:selectedAreas.contains((a['id'] as num).toInt()),
+                title:Text('${a['name']??''}'),subtitle:a['parent_id']==null?null:const Text('Sub area'),
+                onChanged:(v)=>refresh((){final id=(a['id'] as num).toInt();if(v==true)selectedAreas.add(id);else selectedAreas.remove(id);}))
+            ]),
+            ListView(padding:const EdgeInsets.only(top:8),children:[
+              DropdownButtonFormField<String>(value:commissionType,decoration:const InputDecoration(labelText:'Commission Type',border:OutlineInputBorder()),
+                items:const [DropdownMenuItem(value:'global',child:Text('Global Commission')),DropdownMenuItem(value:'package',child:Text('Package Commission'))],
+                onChanged:(v)=>refresh(()=>commissionType=v??'global')),
+              const SizedBox(height:12),
+              if(routers.isNotEmpty) ...[
+                const Text('Routers',style:TextStyle(fontWeight:FontWeight.bold)),
+                for(final r in routers)CheckboxListTile(dense:true,contentPadding:EdgeInsets.zero,
+                  value:selectedRouters.contains((r['id'] as num).toInt()),title:Text('${r['name']??r['identity']??'Router'}'),
+                  onChanged:(v)=>refresh((){final id=(r['id'] as num).toInt();if(v==true)selectedRouters.add(id);else selectedRouters.remove(id);}))
+              ],
+              const Divider(),
+              const Text('Packages',style:TextStyle(fontWeight:FontWeight.bold)),
+              if(packages.isEmpty)const Text('No packages available for this company.'),
+              for(final p in packages)CheckboxListTile(dense:true,contentPadding:EdgeInsets.zero,
+                value:selectedPackages.contains((p['id'] as num).toInt()),
+                title:Text('${p['name']??'Package'}'),subtitle:Text('৳${p['price']??0}'),
+                onChanged:(v)=>refresh((){final id=(p['id'] as num).toInt();if(v==true)selectedPackages.add(id);else selectedPackages.remove(id);}))
+            ]),
+            ListView(padding:const EdgeInsets.only(top:8),children:[
+              CheckboxListTile(dense:true,contentPadding:EdgeInsets.zero,title:const Text('All Permission'),value:selectedPermissions.contains('all_permission'),
+                onChanged:(v)=>refresh((){if(v==true){selectedPermissions.add('all_permission');selectedPermissions.addAll(permissions);}else{selectedPermissions.clear();}})),
+              const Divider(),
+              for(final permission in permissions)CheckboxListTile(dense:true,contentPadding:EdgeInsets.zero,
+                title:Text(permission.replaceAll('_',' ')),value:selectedPermissions.contains(permission),
+                onChanged:(v)=>refresh((){if(v==true)selectedPermissions.add(permission);else{selectedPermissions.remove(permission);selectedPermissions.remove('all_permission');}}))
+            ])
+          ]))
+        ]))),
+        actions:[
           TextButton(onPressed:()=>Navigator.pop(dc,false),child:const Text('Cancel')),
           FilledButton(onPressed:(){
-            if(fields.take(5).any((c)=>c.text.trim().isEmpty)) {
-              ScaffoldMessenger.of(dc).showSnackBar(const SnackBar(content:Text('সব * চিহ্নিত তথ্য পূরণ করুন।')));
-              return;
-            }
+            if(fields.any((c)=>c.text.trim().isEmpty)){ScaffoldMessenger.of(dc).showSnackBar(const SnackBar(content:Text('সব * চিহ্নিত তথ্য পূরণ করুন।')));return;}
             Navigator.pop(dc,true);
-          },child:const Text('Save')),
+          },child:const Text('Create Reseller')),
         ],
       )));
-    if (saved == true) {
-      try {
+    if(saved==true){
+      try{
         await ApiService.createReseller({
           'name':fields[0].text.trim(),'mobile':fields[1].text.trim(),'nid_no':fields[2].text.trim(),
           'address':fields[3].text.trim(),'email':fields[4].text.trim(),'website':fields[5].text.trim(),
-          'status':status,'commission_type':'global','areas':[],'packages':[],'permissions':[],
+          'status':status,'commission_type':commissionType,'areas':selectedAreas.toList(),
+          'routers':selectedRouters.toList(),'packages':selectedPackages.toList(),
+          'permissions':selectedPermissions.toList(),
         });
-        if(mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Reseller created.')));
+        if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Reseller created.')));
         _load();
-      } catch(e) { if(mounted) _message(e); }
+      }catch(e){if(mounted)_message(e);}
     }
-    for(final c in fields) { c.dispose(); }
+    for(final c in fields){c.dispose();}
   }
 
   void _message(Object e) => ScaffoldMessenger.of(context).showSnackBar(
