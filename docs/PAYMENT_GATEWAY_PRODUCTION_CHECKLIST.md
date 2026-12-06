@@ -85,15 +85,18 @@ Content-Type: application/json
 8. Confirm duplicate SMS forwarding does not create duplicate inbox rows and SMS review never changes any payment ledger.
 9. Run `npm run test:payment` (syntax + SMS parser + provider refund adapter tests), then the full `npm test` suite.
 
-## 4A. ShurjoPay asynchronous IPN
+## 4A. Asynchronous IPN endpoints
 
-Configure the ShurjoPay merchant-panel IPN URL as:
+Configure the following notification URLs in the respective merchant panels:
 
-```
-https://YOUR_PUBLIC_DOMAIN/api/payment-gateway/ipn/shurjopay
-```
+- SSLCommerz: `https://YOUR_PUBLIC_DOMAIN/api/payment-gateway/ipn/sslcommerz`
+- ShurjoPay: `https://YOUR_PUBLIC_DOMAIN/api/payment-gateway/ipn/shurjopay`
 
-The IPN handler accepts the provider order ID, looks up the stored ShurjoPay session, and always calls the provider's Verification API before settling a payment. The IPN payload itself is never treated as proof of payment. Keep the five-minute payment reconciliation job enabled as a fallback for missed notifications.
+The SSLCommerz checkout request also sends the SSLCommerz IPN URL in its `ipn_url` field. The handler accepts the merchant's `tran_id`, finds the matching local SSLCommerz transaction, and always runs the existing server-to-server transaction query and Validation API before settling it. Non-VALID notifications are acknowledged but never settle a payment. The IPN payload itself is never treated as proof of payment.
+
+The ShurjoPay handler accepts the provider order ID, looks up the stored ShurjoPay session, and always calls the provider's Verification API before settling a payment. Keep the five-minute payment reconciliation job enabled as a fallback for missed notifications.
+
+bKash and Nagad currently use their checkout return callbacks followed by their own server-to-server verification APIs; they are not configured here as separate asynchronous IPN listeners.
 
 ## 5. Required end-to-end acceptance tests
 
