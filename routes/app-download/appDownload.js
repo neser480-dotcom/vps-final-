@@ -19,7 +19,7 @@
 |   GET    /admin/promotions      all promotions
 |   POST   /apk                   upload APK (multipart)  -> unpublished by default
 |   PUT    /apk/:id               publish / unpublish / edit notes
-|   DELETE /apk/:id               delete an unpublished APK release and its file
+   DELETE /apk/:id               delete an unpublished APK release and its file
 |   POST   /promotions            add  (multipart, optional banner)
 |   PUT    /promotions/:id        edit (multipart, optional banner)
 |   DELETE /promotions/:id        delete
