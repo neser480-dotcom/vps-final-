@@ -39,11 +39,11 @@ function isAcceptableSms(parsed, message) {
         parsed.amount > 0;
 }
 async function ingest(req) {
-    if (!authorize(req)) { const e = new Error("Unauthorized SMS gateway."); e.status = 401; throw e; }
     const body = req.body || {};
     const message = String(body.message || body.text || "").trim();
     const sender = String(body.sender || body.from || "").trim();
     const deviceId = String(body.device_id || body.deviceId || "").trim().slice(0, 100);
+    if (!await authorize(req, deviceId)) { const e = new Error("Unauthorized SMS gateway."); e.status = 401; throw e; }
     const receivedAt = body.received_at ? new Date(body.received_at) : new Date();
     if (!message || message.length > 4000 || !sender || !deviceId || Number.isNaN(receivedAt.getTime())) {
         const e = new Error("message, sender, device_id and valid received_at are required."); e.status = 400; throw e;
