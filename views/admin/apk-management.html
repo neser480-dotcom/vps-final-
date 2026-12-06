@@ -234,7 +234,7 @@ body {
     </div>
     <div class="table-responsive">
       <table class="table align-middle" style="font-size:14px">
-        <thead><tr><th>App</th><th>Version</th><th>Size</th><th>Status</th><th>Uploaded</th><th></th></tr></thead>
+        <thead><tr><th>App</th><th>Version</th><th>Size</th><th>Status</th><th>Uploaded</th><th>Actions</th></tr></thead>
         <tbody id="rows"><tr><td colspan="6" class="text-center text-muted py-4">Loading...</td></tr></tbody>
       </table>
     </div>
@@ -282,6 +282,15 @@ function draw() {
     tg.textContent = r.is_published ? "Unpublish" : "Publish";
     tg.onclick = () => setPublished(r, !r.is_published, tg);
     act.append(tg);
+
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "btn btn-sm btn-outline-danger ms-1";
+    del.textContent = "Delete";
+    del.disabled = !!r.is_published;
+    del.title = r.is_published ? "Delete করতে আগে Unpublish করুন" : "এই APK এবং সার্ভারের ফাইল স্থায়ীভাবে মুছুন";
+    del.onclick = () => deleteRelease(r, del);
+    act.append(del);
     const ver = td(r.version_name + " (" + r.version_code + ")");
     ver.title = "SHA-256: " + r.sha256;
     tr.append(td(r.app_name), ver, td(r.file_size_label), st, td(String(r.created_at || "").slice(0, 16).replace("T", " ")), act);
@@ -301,6 +310,30 @@ async function setPublished(r, on, btn) {
     if (!res.ok || !j.success) throw new Error(j.message || "Update failed.");
     await load();
   } catch (e) { alert(e.message); btn.disabled = false; }
+}
+
+async function deleteRelease(r, btn) {
+  if (r.is_published) {
+    alert("Delete করার আগে APK-টি Unpublish করুন।");
+    return;
+  }
+  const label = r.app_name + " " + r.version_name + " (" + r.version_code + ")";
+  if (!confirm(label + " স্থায়ীভাবে Delete করবেন? Database record এবং সার্ভারের APK ফাইল দুটোই মুছে যাবে।")) return;
+  btn.disabled = true;
+  try {
+    const res = await fetch(API + "/apk/" + r.id, {
+      method: "DELETE",
+      credentials: "same-origin",
+      headers: { "X-CSRF-Token": await csrf() }
+    });
+    const j = await res.json();
+    if (!res.ok || !j.success) throw new Error(j.message || "Delete failed.");
+    if (j.file_deleted === false) alert(j.message || "APK record deleted; file cleanup needs attention.");
+    await load();
+  } catch (e) {
+    alert(e.message);
+    btn.disabled = false;
+  }
 }
 
 function hintCode() {
