@@ -10,7 +10,7 @@ class ApiClient {
  static const String baseUrl = String.fromEnvironment(
   'API_BASE_URL',
   defaultValue: 'https://app.amaderbill.com/api/mobile',
-);
+ );
 
   static const _accessKey = 'm_access';
   static const _refreshKey = 'm_refresh';
@@ -38,9 +38,9 @@ class ApiClient {
   static const _profileKey = 'm_admin_profile';
   static const _permissionsKey = 'm_admin_permissions';
 
+  // Keep migration enabled so v10 data remains readable after the v11 upgrade.
   static const _secure = FlutterSecureStorage(
     aOptions: AndroidOptions(
-      encryptedSharedPreferences: true,
       migrateOnAlgorithmChange: true,
       migrateWithBackup: true,
     ),

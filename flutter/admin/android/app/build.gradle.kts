@@ -16,8 +16,8 @@ android {
 
     defaultConfig {
         applicationId = "com.example.netfee_admin"
-        // Android 6.0+ is required for runtime SMS permission and Android Keystore AES keys.
-        minSdk = 23
+        // flutter_secure_storage v11 requires Android API 24 or newer.
+        minSdk = 24
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
