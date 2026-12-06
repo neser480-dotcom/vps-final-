@@ -45,11 +45,12 @@ class _SaPaymentReviewScreenState extends State<SaPaymentReviewScreen> with Sing
   }
   Future<void> _requestRefund(Map<String,dynamic> row)async{
     final reason=await _note('Request refund',hint:'Reason for refund');
+    if (!mounted) return;
     if(reason==null||reason.length<3){_msg('Refund reason কমপক্ষে ৩ অক্ষরের হতে হবে।',error:true);return;}
     final yes=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:const Text('Request refund?'),
       content:Text('Transaction #${row['id']} — ${_money(row['amount'])}. This creates a refund request; it does not immediately alter the ledger.'),
       actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('Request'))]));
-    if(yes!=true)return;
+    if (!mounted || yes != true) return;
     try{await ApiService.saRefundRequest((row['id'] as num).toInt(),reason);_msg('Refund request submitted.');_tabs.animateTo(1);await _load();}
     catch(e){_msg(e.toString(),error:true);}
   }
@@ -59,15 +60,19 @@ class _SaPaymentReviewScreenState extends State<SaPaymentReviewScreen> with Sing
       if(action=='reconcile'){
         final yes=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:const Text('Check provider refund?'),
           content:const Text('This checks the provider refund status.'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('Check'))]));
-        if(yes!=true)return;await ApiService.saRefundReconcile(id);
+        if (!mounted || yes != true) return;
+        await ApiService.saRefundReconcile(id);
       }else{
         final ref=await _note('Provider refund reference',hint:'Provider refund reference');
+        if (!mounted) return;
         final note=await _note('Ledger reconciliation note',hint:'Adjustment reference and what was changed');
+        if (!mounted) return;
         if(ref==null||ref.length<3||note==null||note.length<5){_msg('Provider reference এবং reconciliation note আবশ্যক।',error:true);return;}
         final yes=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:const Text('Confirm manual reconciliation?'),
           content:const Text('Continue only after the provider refund and customer/SaaS ledger adjustment are completed.'),
           actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('Confirm'))]));
-        if(yes!=true)return;await ApiService.saRefundResolve(id,note,ref);
+        if (!mounted || yes != true) return;
+        await ApiService.saRefundResolve(id,note,ref);
       }
       _msg('Refund updated.');await _load();
     }catch(e){_msg(e.toString(),error:true);}
