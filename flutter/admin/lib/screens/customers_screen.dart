@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:material_ui/material_ui.dart';
 import '../core/format.dart';
@@ -36,7 +35,6 @@ class _CustomersScreenState extends State<CustomersScreen> {
   final _scroll = ScrollController();
   final List<Map<String, dynamic>> _items = [];
   final List<int> _counts = [0, 0, 0, 0];
-  Timer? _debounce;
   int _tab = 1; // স্ক্রিনশটে PAID খোলা
   int _page = 1;
   int _total = 0;
@@ -64,7 +62,6 @@ class _CustomersScreenState extends State<CustomersScreen> {
 
   @override
   void dispose() {
-    _debounce?.cancel();
     _searchC.dispose();
     _scroll.dispose();
     super.dispose();
@@ -140,11 +137,6 @@ class _CustomersScreenState extends State<CustomersScreen> {
   void _refresh() {
     _load(reset: true);
     _loadCounts();
-  }
-
-  void _onSearchChanged(String _) {
-    _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 400), () => _load(reset: true));
   }
 
   void _setTab(int i) {
