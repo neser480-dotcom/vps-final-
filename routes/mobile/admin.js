@@ -500,6 +500,21 @@ router.get("/software-billing/history", async (req, res, next) => {
     } catch (e) { next(e); }
 });
 
+router.get("/software-billing/upgrade-options", async (req, res, next) => {
+    try {
+        const result = await invokeRouter(softwareBillingRouter, req, { method: "GET", url: "/upgrade-options" });
+        return res.status(result.status || 500).json(result.body || { success: false });
+    } catch (e) { next(e); }
+});
+router.post("/software-billing/upgrade-request", async (req, res, next) => {
+    try {
+        const result = await invokeRouter(softwareBillingRouter, req, {
+            method: "POST", url: "/upgrade-request", body: req.body || {}
+        });
+        return res.status(result.status || 500).json(result.body || { success: false });
+    } catch (e) { next(e); }
+});
+
 /* Phase 3 */
 router.use("/mikrotik", require("./adminMikrotik"));
 router.use("/customers", require("./adminCustomers"));

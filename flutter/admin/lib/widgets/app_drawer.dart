@@ -102,6 +102,7 @@ class _AppDrawerState extends State<AppDrawer> {
     _Entry('activity_log', 'Activity Log', Icons.history),
     _Entry('netfee_bill', 'Amader Bill', Icons.receipt_long_outlined),
     _Entry('last_bill', 'Last Bill', Icons.receipt_long_outlined),
+    _Entry('package_upgrade', 'Package Upgrade', Icons.upgrade),
   ];
 
   static const _superAdminGroups = [

@@ -1005,6 +1005,19 @@ class ApiService {
     final r=await ApiClient.dio.get('/admin/software-billing/current');
     return Map<String,dynamic>.from(r.data);
   });
+
+  static Future<Map<String, dynamic>> packageUpgradeOptions() => _run(() async {
+    final r = await ApiClient.dio.get('/admin/software-billing/upgrade-options');
+    return Map<String, dynamic>.from(r.data);
+  });
+
+  static Future<void> requestPackageUpgrade(int packageId, String note) => _run(() async {
+    await ApiClient.dio.post('/admin/software-billing/upgrade-request', data: {
+      'package_id': packageId,
+      'note': note,
+    });
+  });
+
   static Future<List<Map<String,dynamic>>> softwareBillHistory() => _run(() async {
     final r=await ApiClient.dio.get('/admin/software-billing/history');
     return _list(r.data['payments']??[]);

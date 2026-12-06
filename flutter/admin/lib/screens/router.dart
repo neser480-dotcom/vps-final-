@@ -21,6 +21,7 @@ import 'sa_payment_review_screen.dart';
 import 'sa_ai_chat_screen.dart';
 import 'sa_ai_settings_screen.dart';
 import 'software_bill_screen.dart';
+import 'package_upgrade_screen.dart';
 import 'customer_recharge_screen.dart';
 import 'bulk_recharge_screen.dart';
 import 'employee_screen.dart';
@@ -78,6 +79,8 @@ Widget screenFor(String key) {
       return const SoftwareBillScreen();
     case 'last_bill':
       return const SoftwareBillScreen(historyOnly: true);
+    case 'package_upgrade':
+      return const PackageUpgradeScreen();
     case 'dashboard':
       return const DashboardScreen();
     case 'area':
