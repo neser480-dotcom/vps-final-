@@ -1,4 +1,4 @@
-package com.example.netfee_admin
+package com.amaderbill.admin
 
 import android.content.BroadcastReceiver
 import android.content.Context

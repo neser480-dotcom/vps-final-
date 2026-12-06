@@ -1,0 +1,97 @@
+diff --git a/public/assets/css/customer-portal.css b/public/assets/css/customer-portal.css
+index 8c7113f..4adc08d 100644
+--- a/public/assets/css/customer-portal.css
++++ b/public/assets/css/customer-portal.css
+@@ -48,3 +48,17 @@
+   outline:3px solid rgba(226,59,77,.25);
+   outline-offset:3px;
+ }
++
++/* checkout: Cards / Mobile Banking / Net Banking */
++.checkout{border-radius:12px;overflow:hidden;background:#fafafa;border:1px solid #e2e8f0}
++.co-tabs{display:flex}.co-tab{flex:1;border:0;background:#1d9bd6;color:#fff;padding:14px 6px;font-size:13px;font-weight:600;cursor:pointer}
++.co-tab.on{background:#00389a}
++.co-panes{padding:6px 14px 10px}.co-pane{display:grid;grid-template-columns:repeat(3,1fr)}
++.co-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:96px;margin:0;padding:12px 6px;border:0;border-bottom:1px solid #d6dbe3;background:transparent;cursor:pointer;text-align:center}
++.co-tile img{width:100%;max-width:120px;height:auto}.co-tile b{font-size:14px;color:#0f172a}.co-tile small{font-size:11px;color:#64748b}
++.co-tile em{font-size:10px;color:#94a3b8;font-style:normal}.co-tile.off{opacity:.45;cursor:not-allowed}
++.co-tile.sel{background:#c9cdd3}.co-tick{display:none;position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:#fff;color:#16a34a;font-size:13px;font-style:normal;line-height:20px;text-align:center}
++.co-tile.sel .co-tick{display:block}
++.co-pay{display:block;width:100%;border:0;padding:16px;background:#1d9bd6;color:#fff;font-size:17px;font-weight:600;cursor:pointer}
++.co-pay:disabled{background:#c4c4c4;color:#777;cursor:not-allowed}
++@media(max-width:520px){.co-pane{grid-template-columns:repeat(2,1fr)}}
+diff --git a/public/assets/js/customer-portal.js b/public/assets/js/customer-portal.js
+index c85da7a..471ac7a 100644
+--- a/public/assets/js/customer-portal.js
++++ b/public/assets/js/customer-portal.js
+@@ -121,25 +121,48 @@ var payOptions=null;
+ async function renderPay() {
+  payOptions=await api("/customer/pay/options");
+  var gateways=payOptions.gateways||[];
+- var paymentMethods=[
+-  {key:"bkash",label:"bKash",detail:"bKash পেমেন্ট"},
+-  {key:"nagad",label:"Nagad",detail:"Nagad পেমেন্ট"},
+-  {key:"rocket",label:"Rocket",detail:"SSLCommerz-এর মাধ্যমে"},
+-  {key:"dbbl",label:"DBBL Nexus / Card",detail:"কার্ড ও DBBL পেমেন্ট"},
+-  {key:"sslcommerz",label:"SSLCommerz",detail:"Cards + Mobile Banking checkout"},
+-  {key:"shurjopay",label:"ShurjoPay",detail:"ShurjoPay checkout"}
++ var tabs=[
++  {id:"cards",label:"CARDS",items:[
++   {key:"dbbl",label:"DBBL Nexus / Card",sub:"Visa · Master · Nexus"},
++   {key:"sslcommerz",label:"Debit / Credit Card",sub:"SSLCommerz"}]},
++  {id:"mobile",label:"MOBILE BANKING",items:[
++   {key:"bkash",label:"bKash",logo:"/assets/images/payment/bkash.svg"},
++   {key:"nagad",label:"Nagad",logo:"/assets/images/payment/nagad.svg"},
++   {key:"rocket",label:"Rocket",logo:"/assets/images/payment/rocket.svg"}]},
++  {id:"net",label:"NET BANKING",items:[
++   {key:"sslcommerz",label:"Net Banking",sub:"সব ব্যাংক · SSLCommerz"},
++   {key:"shurjopay",label:"ShurjoPay",sub:"ShurjoPay checkout"}]}
+  ];
+  var activeKeys=gateways.map(function(g){return g.key;});
+- var gatewayHtml=paymentMethods.map(function(method){
+-  var active=activeKeys.indexOf(method.key)!==-1;
+-  var initials=method.label.slice(0,2).toUpperCase();
+-  return '<button class="gateway-btn'+(active?'':' gateway-btn-disabled')+'" data-gateway="'+esc(method.key)+'" '+(active?'':'disabled')+'><span class="gateway-logo">'+esc(initials)+'</span><span><b>'+esc(method.label)+'</b><small>'+(active?'চালু আছে · '+esc(method.detail):'এখনো চালু হয়নি')+'</small></span><span>'+(active?'›':'—')+'</span></button>';
++ var tabHtml=tabs.map(function(tb,i){return '<button type="button" class="co-tab'+(i===1?' on':'')+'" data-tab="'+tb.id+'">'+tb.label+'</button>';}).join("");
++ var paneHtml=tabs.map(function(tb,i){
++  return '<div class="co-pane" data-pane="'+tb.id+'"'+(i===1?'':' hidden')+'>'+tb.items.map(function(m){
++   var on=activeKeys.indexOf(m.key)!==-1;
++   var face=m.logo?'<img src="'+m.logo+'" alt="'+esc(m.label)+'">':'<b>'+esc(m.label)+'</b><small>'+esc(m.sub||"")+'</small>';
++   return '<button type="button" class="co-tile'+(on?'':' off')+'" data-gateway="'+esc(m.key)+'" '+(on?'':'disabled')+'>'+face+(on?'':'<em>এখনো চালু হয়নি</em>')+'<i class="co-tick">✓</i></button>';
++  }).join("")+'</div>';
+  }).join("");
++ var gatewayHtml='<div class="co-tabs">'+tabHtml+'</div><div class="co-panes">'+paneHtml+'</div><button type="button" id="coPay" class="co-pay" disabled>PAY</button>';
+  $("portalContent").innerHTML=heading("অনলাইন বিল পেমেন্ট","সব পেমেন্ট মাধ্যম এখানে দেখা যাবে; যেগুলো চালু আছে শুধু সেগুলো দিয়ে পেমেন্ট করা যাবে।")+
+- '<div class="pay-layout"><div><section class="panel pay-form"><h3>পেমেন্টের পরিমাণ</h3><label for="billType">পেমেন্টের ধরন</label><select id="billType"><option value="Bill">মাসিক বিল</option><option value="Advance">অগ্রিম জমা</option></select><div id="monthsWrap"><label for="payMonths">কত মাসের বিল</label><select id="payMonths"><option value="1">১ মাস</option><option value="2">২ মাস</option><option value="3">৩ মাস</option><option value="6">৬ মাস</option><option value="12">১২ মাস</option></select></div><div id="advanceWrap" hidden><label for="advanceAmount">অগ্রিম জমার পরিমাণ (৳)</label><input id="advanceAmount" type="number" min="1" max="100000" step="1" placeholder="টাকার পরিমাণ লিখুন"></div><button id="quoteButton" class="primary-btn">পেমেন্টের পরিমাণ দেখুন</button><div id="quoteNotice" class="notice" hidden></div></section></div><div><div class="amount-box"><small>বর্তমান বকেয়া</small><strong>'+money(payOptions.due)+'</strong><span>মাসিক বিল: '+money(payOptions.monthly_bill)+'</span></div><section class="panel"><div class="panel-head"><h3>পেমেন্ট মাধ্যম</h3></div><div id="gatewayList" class="gateway-list">'+gatewayHtml+'</div><div class="notice">পেমেন্ট সম্পন্ন হলে গেটওয়ে থেকে ফিরে আসুন। সার্ভার যাচাই না করা পর্যন্ত বিল পরিশোধিত দেখানো হবে না।</div></section></div></div>';
++ '<div class="pay-layout"><div><section class="panel pay-form"><h3>পেমেন্টের পরিমাণ</h3><label for="billType">পেমেন্টের ধরন</label><select id="billType"><option value="Bill">মাসিক বিল</option><option value="Advance">অগ্রিম জমা</option></select><div id="monthsWrap"><label for="payMonths">কত মাসের বিল</label><select id="payMonths"><option value="1">১ মাস</option><option value="2">২ মাস</option><option value="3">৩ মাস</option><option value="6">৬ মাস</option><option value="12">১২ মাস</option></select></div><div id="advanceWrap" hidden><label for="advanceAmount">অগ্রিম জমার পরিমাণ (৳)</label><input id="advanceAmount" type="number" min="1" max="100000" step="1" placeholder="টাকার পরিমাণ লিখুন"></div><button id="quoteButton" class="primary-btn">পেমেন্টের পরিমাণ দেখুন</button><div id="quoteNotice" class="notice" hidden></div></section></div><div><div class="amount-box"><small>বর্তমান বকেয়া</small><strong>'+money(payOptions.due)+'</strong><span>মাসিক বিল: '+money(payOptions.monthly_bill)+'</span></div><section class="panel"><div class="panel-head"><h3>পেমেন্ট মাধ্যম</h3></div><div id="gatewayList" class="checkout">'+gatewayHtml+'</div><div class="notice">পেমেন্ট সম্পন্ন হলে গেটওয়ে থেকে ফিরে আসুন। সার্ভার যাচাই না করা পর্যন্ত বিল পরিশোধিত দেখানো হবে না।</div></section></div></div>';
+  $("billType").addEventListener("change",function(){var adv=this.value==="Advance";$("monthsWrap").hidden=adv;$("advanceWrap").hidden=!adv;$("quoteNotice").hidden=true;});
+  $("quoteButton").addEventListener("click",getQuote);
+- document.querySelectorAll("[data-gateway]:not(:disabled)").forEach(function(b){b.addEventListener("click",function(){startPayment(b.dataset.gateway,b);});});
++ var picked="";
++ document.querySelectorAll(".co-tab").forEach(function(tb){tb.addEventListener("click",function(){
++  document.querySelectorAll(".co-tab").forEach(function(x){x.classList.toggle("on",x===tb);});
++  document.querySelectorAll(".co-pane").forEach(function(p){p.hidden=p.dataset.pane!==tb.dataset.tab;});
++ });});
++ document.querySelectorAll(".co-tile:not(:disabled)").forEach(function(b){b.addEventListener("click",function(){
++  picked=b.dataset.gateway;
++  document.querySelectorAll(".co-tile").forEach(function(x){x.classList.toggle("sel",x===b);});
++  syncPay();
++ });});
++ window.syncPay=function(){
++  var btn=$("coPay");if(!btn)return;
++  btn.disabled=!(picked&&currentQuote);
++  btn.textContent=currentQuote?"PAY "+Number(currentQuote.amount).toFixed(2)+" BDT":"PAY";
++ };
++ $("coPay").addEventListener("click",function(){startPayment(picked,$("coPay"));});
+ }
+ var currentQuote=null;
+ async function getQuote() {
+@@ -149,7 +172,7 @@ async function getQuote() {
+  try {
+   var q=await api("/customer/pay/quote",{method:"POST",body:JSON.stringify({bill_type:type,recharge_month:months,advance:advance})});
+   currentQuote={bill_type:type,recharge_month:months,advance:advance,amount:Number(q.amount||0)};
+-  $("quoteNotice").textContent="আপনার পরিশোধযোগ্য পরিমাণ: "+money(q.amount)+". এরপর পেমেন্ট মাধ্যম নির্বাচন করুন।";$("quoteNotice").hidden=false;
++  $("quoteNotice").textContent="আপনার পরিশোধযোগ্য পরিমাণ: "+money(q.amount)+". এরপর পেমেন্ট মাধ্যম নির্বাচন করুন।";$("quoteNotice").hidden=false;if(window.syncPay)window.syncPay();
+  } catch(e){toast(e.message);} finally{btn.disabled=false;btn.textContent="পেমেন্টের পরিমাণ দেখুন";}
+ }
+ async function startPayment(gateway,button) {

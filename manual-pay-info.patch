@@ -1,0 +1,49 @@
+diff --git a/routes/mobile/customer.js b/routes/mobile/customer.js
+index 16f9261..c5bb80b 100644
+--- a/routes/mobile/customer.js
++++ b/routes/mobile/customer.js
+@@ -399,7 +399,14 @@ router.get("/pay/options", async (req, res) => {
+             } catch (e) { if (!(e instanceof pg.CheckoutError)) throw e; }
+         }
+         const bal = money(c.balance);
+-        res.json({ success: true, gateways, amount, due: bal < 0 ? -bal : 0, monthly_bill: money(c.monthly_bill) });
++        /* No merchant account: customer sends money by hand, ID as reference (SMS auto-apply) */
++        const manual = {};
++        for (const [key, env] of [["bkash", "PAYMENT_MANUAL_BKASH"], ["nagad", "PAYMENT_MANUAL_NAGAD"], ["rocket", "PAYMENT_MANUAL_ROCKET"]]) {
++            const n = String(process.env[env] || "").replace(/[^0-9+]/g, "").slice(0, 16);
++            if (n) manual[key] = n;
++        }
++        res.json({ success: true, gateways, amount, due: bal < 0 ? -bal : 0, monthly_bill: money(c.monthly_bill),
++            customer_id: c.customer_id, manual });
+     } catch (e) { payError(res, e, "MOBILE PAY OPTIONS:"); }
+ });
+ 
+diff --git a/public/assets/css/customer-portal.css b/public/assets/css/customer-portal.css
+index 4adc08d..2548cb3 100644
+--- a/public/assets/css/customer-portal.css
++++ b/public/assets/css/customer-portal.css
+@@ -62,3 +62,8 @@
+ .co-pay{display:block;width:100%;border:0;padding:16px;background:#1d9bd6;color:#fff;font-size:17px;font-weight:600;cursor:pointer}
+ .co-pay:disabled{background:#c4c4c4;color:#777;cursor:not-allowed}
+ @media(max-width:520px){.co-pane{grid-template-columns:repeat(2,1fr)}}
++
++.co-manual{padding:14px;margin-bottom:12px;border-radius:12px;background:#fff8e6;border:1px solid #f5d98b;font-size:14px}
++.co-manual>b{display:block;margin-bottom:8px}.co-num{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;margin-bottom:6px;background:#fff;border-radius:8px}
++.co-num strong{font-size:17px;letter-spacing:.5px;user-select:all}.co-ref{background:#fde68a;padding:2px 8px;border-radius:6px;user-select:all}
++.co-manual p{margin:8px 0}.co-manual small{color:#6b7280}
+diff --git a/public/assets/js/customer-portal.js b/public/assets/js/customer-portal.js
+index 471ac7a..e4f9698 100644
+--- a/public/assets/js/customer-portal.js
++++ b/public/assets/js/customer-portal.js
+@@ -142,7 +142,10 @@ async function renderPay() {
+    return '<button type="button" class="co-tile'+(on?'':' off')+'" data-gateway="'+esc(m.key)+'" '+(on?'':'disabled')+'>'+face+(on?'':'<em>এখনো চালু হয়নি</em>')+'<i class="co-tick">✓</i></button>';
+   }).join("")+'</div>';
+  }).join("");
+- var gatewayHtml='<div class="co-tabs">'+tabHtml+'</div><div class="co-panes">'+paneHtml+'</div><button type="button" id="coPay" class="co-pay" disabled>PAY</button>';
++ var manualNames={bkash:"bKash",nagad:"Nagad",rocket:"Rocket"};
++ var manualKeys=Object.keys(payOptions.manual||{});
++ var manualHtml=manualKeys.length?'<div class="co-manual"><b>সরাসরি Send Money করুন</b>'+manualKeys.map(function(k){return '<div class="co-num"><span>'+manualNames[k]+' (Personal)</span><strong>'+esc(payOptions.manual[k])+'</strong></div>';}).join("")+'<p>পরিমাণ: <b>'+esc(money(payOptions.monthly_bill))+'</b> (মাসিক বিলের সমান বা ২/৩ মাসের)।<br>রেফারেন্সে লিখুন: <b class="co-ref">'+esc(payOptions.customer_id||"")+'</b></p><small>টাকা পাঠানোর কিছুক্ষণের মধ্যে লাইন নিজে থেকে চালু হবে। না হলে ISP-র সাথে যোগাযোগ করুন।</small></div>':"";
++ var gatewayHtml=manualHtml+'<div class="co-tabs">'+tabHtml+'</div><div class="co-panes">'+paneHtml+'</div><button type="button" id="coPay" class="co-pay" disabled>PAY</button>';
+  $("portalContent").innerHTML=heading("অনলাইন বিল পেমেন্ট","সব পেমেন্ট মাধ্যম এখানে দেখা যাবে; যেগুলো চালু আছে শুধু সেগুলো দিয়ে পেমেন্ট করা যাবে।")+
+  '<div class="pay-layout"><div><section class="panel pay-form"><h3>পেমেন্টের পরিমাণ</h3><label for="billType">পেমেন্টের ধরন</label><select id="billType"><option value="Bill">মাসিক বিল</option><option value="Advance">অগ্রিম জমা</option></select><div id="monthsWrap"><label for="payMonths">কত মাসের বিল</label><select id="payMonths"><option value="1">১ মাস</option><option value="2">২ মাস</option><option value="3">৩ মাস</option><option value="6">৬ মাস</option><option value="12">১২ মাস</option></select></div><div id="advanceWrap" hidden><label for="advanceAmount">অগ্রিম জমার পরিমাণ (৳)</label><input id="advanceAmount" type="number" min="1" max="100000" step="1" placeholder="টাকার পরিমাণ লিখুন"></div><button id="quoteButton" class="primary-btn">পেমেন্টের পরিমাণ দেখুন</button><div id="quoteNotice" class="notice" hidden></div></section></div><div><div class="amount-box"><small>বর্তমান বকেয়া</small><strong>'+money(payOptions.due)+'</strong><span>মাসিক বিল: '+money(payOptions.monthly_bill)+'</span></div><section class="panel"><div class="panel-head"><h3>পেমেন্ট মাধ্যম</h3></div><div id="gatewayList" class="checkout">'+gatewayHtml+'</div><div class="notice">পেমেন্ট সম্পন্ন হলে গেটওয়ে থেকে ফিরে আসুন। সার্ভার যাচাই না করা পর্যন্ত বিল পরিশোধিত দেখানো হবে না।</div></section></div></div>';
+  $("billType").addEventListener("change",function(){var adv=this.value==="Advance";$("monthsWrap").hidden=adv;$("advanceWrap").hidden=!adv;$("quoteNotice").hidden=true;});
