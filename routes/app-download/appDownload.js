@@ -8,9 +8,9 @@
 | File: routes/app-download/appDownload.js      mount: /api/app-download
 |
 | PUBLIC (no login)
-|   GET  /                        latest published Admin + Customer app
+|   GET  /                        latest published Admin + Customer + SMS Responder app
 |   GET  /promotions              active promotions (date window checked)
-|   GET  /download/:type          latest published APK  (type = admin|customer)
+|   GET  /download/:type          latest published APK  (type = admin|customer|responder)
 |   GET  /download/release/:id    one published release
 |   GET  /banner/:file            promotion banner image
 |
@@ -48,7 +48,8 @@ const BANNER_MAX_BYTES = 3 * 1024 * 1024;
 
 const APP_TYPES = {
     admin: { label: "Amader Bill Admin", file: "AmaderBill-Admin" },
-    customer: { label: "Amader Bill Customer", file: "AmaderBill-Customer" }
+    customer: { label: "Amader Bill Customer", file: "AmaderBill-Customer" },
+    responder: { label: "AmaderBill SMS Responder", file: "AmaderBill-SMS-Responder" }
 };
 
 /* ------------------------------------------------------------------ */
@@ -398,7 +399,7 @@ router.post("/apk", ...adminChain, apkUpload, async (req, res) => {
         const publishNow = String((req.body && req.body.publish) || "") === "1";
 
         if (!Object.prototype.hasOwnProperty.call(APP_TYPES, type)) {
-            cleanup(); return fail(res, 400, "App type must be 'admin' or 'customer'.");
+            cleanup(); return fail(res, 400, "App type must be 'admin', 'customer' or 'responder'.");
         }
         if (!VERSION_NAME_RE.test(versionName)) {
             cleanup(); return fail(res, 400, "Version number is invalid (example: 1.0.3).");
