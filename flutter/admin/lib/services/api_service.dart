@@ -1110,6 +1110,11 @@ class ApiService {
         await ApiClient.dio.put('/admin/super/apk/releases/$id', data: body);
       });
 
+  static Future<void> deleteSaApkRelease(int id) =>
+      _run(() async {
+        await ApiClient.dio.delete('/admin/super/apk/releases/$id');
+      });
+
   static Future<Map<String, dynamic>> uploadSaApk({
     required String path,
     required String appType,
