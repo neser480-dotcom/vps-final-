@@ -30,6 +30,7 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
     'bandwidth_resellers': 'Bandwidth Reseller',
     'bandwidth_collections': 'Bandwidth Collection',
     'support_numbers': 'Support Numbers',
+    'amaderbill_numbers': 'AmaderBill Support Numbers',
     'package_changes': 'Package Change Requests',
     'invoices': 'Invoices',
     'reseller_collection': 'Reseller Collection',
@@ -37,7 +38,7 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
   }[widget.module] ?? 'Admin';
 
   bool get _canAdd => const {
-    'bandwidth_items', 'bandwidth_resellers', 'bandwidth_collections', 'support_numbers'
+    'bandwidth_items', 'bandwidth_resellers', 'support_numbers'
   }.contains(widget.module);
 
   @override
@@ -131,6 +132,15 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
   String _money(dynamic value) => '৳${numOf(value).toStringAsFixed(2)}';
 
   List<Map<String, dynamic>> get _visibleRows {
+    if (widget.module == 'invoices') {
+      final q = _search.text.trim().toLowerCase();
+      if (q.isEmpty) return _rows;
+      return _rows.where((r) => [
+        r['id'], r['type'], r['message_type'], r['amount'], r['status'],
+        r['user_id'], r['customer_id'], r['user_name'], r['name'], r['username'],
+        r['company_name']
+      ].join(' ').toLowerCase().contains(q)).toList();
+    }
     if (widget.module != 'other_customers') return _rows;
     final now = DateTime.now();
     return _rows.where((r) {

@@ -11,6 +11,7 @@ const supportRouter = require("../support/support.routes");
 const billingRouter = require("../billing/billing");
 const reportsRouter = require("../reports/reports");
 const customersRouter = require("../customers/customers");
+const websiteSupportRouter = require("../public/website-support.routes");
 
 async function bridge(req, res, next, target, method, url, query = {}, body = {}, csrf = false) {
   try {
@@ -47,6 +48,7 @@ router.get("/web/invoices/:id", (req,res,next) => bridge(req,res,next,billingRou
 // Reseller collection report
 router.get("/web/reseller-collection", (req,res,next) => bridge(req,res,next,reportsRouter,"GET","/api/reseller-collection",req.query));
 router.get("/web/report-resellers", (req,res,next) => bridge(req,res,next,reportsRouter,"GET","/api/resellers"));
+router.get("/web/amaderbill-support/numbers", (req,res,next) => bridge(req,res,next,websiteSupportRouter,"GET","/numbers"));
 
 // Other Customers uses the same permission-checked customer list as Web.
 router.get("/web/other-customers", (req,res,next) => bridge(req,res,next,customersRouter,"GET","/",req.query));

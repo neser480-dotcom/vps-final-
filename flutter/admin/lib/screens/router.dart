@@ -56,6 +56,7 @@ Widget screenFor(String key) {
     case 'bandwidth_items':
     case 'bandwidth_resellers':
     case 'bandwidth_collections':
+    case 'amaderbill_numbers':
     case 'support_numbers':
     case 'package_changes':
     case 'invoices':

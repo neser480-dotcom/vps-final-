@@ -113,6 +113,7 @@ class _AppDrawerState extends State<AppDrawer> {
     _MenuGroup('Support', Icons.support_agent, [
       _Entry('support_numbers', 'Support Numbers', Icons.support_agent),
       _Entry('package_changes', 'Package Change Requests', Icons.swap_horiz),
+      _Entry('amaderbill_numbers', 'AmaderBill Support Numbers', Icons.phone_in_talk),
     ], triangle: true),
     _Entry('invoices', 'Invoices', Icons.receipt_long_outlined),
   ];

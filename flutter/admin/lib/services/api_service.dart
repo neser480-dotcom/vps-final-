@@ -944,6 +944,7 @@ class ApiService {
       'bandwidth_resellers': '/admin/web/bandwidth/resellers',
       'bandwidth_collections': '/admin/web/bandwidth/collections',
       'support_numbers': '/admin/web/support/numbers',
+      'amaderbill_numbers': '/admin/web/amaderbill-support/numbers',
       'package_changes': '/admin/web/support/package-changes',
       'invoices': '/admin/web/invoices',
       'reseller_collection': '/admin/web/reseller-collection',
