@@ -1121,4 +1121,40 @@ class ApiService {
         return _list(r.data['messages'] ?? []);
       });
 
+
+  // SMS Board: all operations are delegated to the Web SMS router.
+  static Future<Map<String, dynamic>> messageBalance() => _run(() async {
+        final r = await ApiClient.dio.get('/admin/message/balance');
+        return Map<String, dynamic>.from(r.data['data'] ?? {});
+      });
+  static Future<List<Map<String, dynamic>>> messageLog({required String channel, int page=1, String status='', String q=''}) => _run(() async {
+        final r = await ApiClient.dio.get('/admin/message/log', queryParameters: _q({
+          'channel': channel, 'page': page, 'size': 50, 'status': status, 'q': q
+        }));
+        return _list(r.data['rows'] ?? []);
+      });
+  static Future<Map<String, dynamic>> messagePurchasePrice(String type,int count) => _run(() async {
+        final r = await ApiClient.dio.get('/admin/message/purchase/price',queryParameters:{'type':type,'count':count});
+        return Map<String,dynamic>.from(r.data);
+      });
+  static Future<Map<String, dynamic>> createMessagePurchase(String type,int count) => _run(() async {
+        final r = await ApiClient.dio.post('/admin/message/purchase',data:{'type':type,'count':count});
+        return Map<String,dynamic>.from(r.data['data'] ?? {});
+      });
+  static Future<List<Map<String, dynamic>>> messageTemplates() => _run(() async {
+        final r = await ApiClient.dio.get('/admin/message/templates');
+        return _list(r.data['data'] ?? []);
+      });
+  static Future<void> saveMessageTemplate(String event,Map<String,dynamic> body) => _run(() async {
+        await ApiClient.dio.put('/admin/message/templates/$event',data:body);
+      });
+  static Future<Map<String, dynamic>> previewBulkMessage(Map<String,dynamic> body) => _run(() async {
+        final r=await ApiClient.dio.post('/admin/message/bulk/preview',data:body);
+        return Map<String,dynamic>.from(r.data['data'] ?? {});
+      });
+  static Future<Map<String, dynamic>> sendBulkMessage(Map<String,dynamic> body) => _run(() async {
+        final r=await ApiClient.dio.post('/admin/message/bulk/send',data:body);
+        return Map<String,dynamic>.from(r.data['data'] ?? {});
+      });
+
 }

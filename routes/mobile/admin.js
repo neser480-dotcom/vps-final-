@@ -505,5 +505,24 @@ router.use("/mikrotik", require("./adminMikrotik"));
 router.use("/customers", require("./adminCustomers"));
 router.use("/super", require("./adminSuper"));
 
+
+/* SMS Board — existing Web router preserves sms_board permission and company scope. */
+const messageRouter = require("../message/message");
+async function messageBridge(req,res,next,method,url,query={},body={}) {
+    try {
+        const out = await invokeRouter(messageRouter,req,{method,url,query,body});
+        return res.status(out.status || 500).json(out.body || {success:false});
+    } catch (e) { return next(e); }
+}
+router.get("/message/balance",(req,res,next)=>messageBridge(req,res,next,"GET","/balance"));
+router.get("/message/areas",(req,res,next)=>messageBridge(req,res,next,"GET","/areas"));
+router.get("/message/log",(req,res,next)=>messageBridge(req,res,next,"GET","/log",req.query));
+router.get("/message/templates",(req,res,next)=>messageBridge(req,res,next,"GET","/templates"));
+router.put("/message/templates/:event",(req,res,next)=>messageBridge(req,res,next,"PUT",`/templates/${req.params.event}`,{},req.body));
+router.post("/message/bulk/preview",(req,res,next)=>messageBridge(req,res,next,"POST","/bulk/preview",{},req.body));
+router.post("/message/bulk/send",(req,res,next)=>messageBridge(req,res,next,"POST","/bulk/send",{},req.body));
+router.get("/message/purchase/price",(req,res,next)=>messageBridge(req,res,next,"GET","/purchase/price",req.query));
+router.post("/message/purchase",(req,res,next)=>messageBridge(req,res,next,"POST","/purchase",{},req.body));
+
 module.exports = router;
 

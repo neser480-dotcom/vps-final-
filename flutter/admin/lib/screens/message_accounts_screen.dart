@@ -1,207 +1,58 @@
 import 'package:material_ui/material_ui.dart';
-import '../core/theme.dart';
+import '../services/api_service.dart';
 import '../core/tr.dart';
 import '../widgets/admin_scaffold.dart';
-import '../widgets/lang_builder.dart';
-import '../widgets/netfee_ui.dart';
 
-/// Message > Accounts (SMS ব্যালেন্স + রিচার্জ হিস্ট্রি) — শুধু ডিজাইন। API পরে যুক্ত হবে।
-/// TODO(API): _load (ব্যালেন্স + হিস্ট্রি, টাইপ অনুযায়ী) ও _recharge এ Backend কল বসান।
 class MessageAccountsScreen extends StatefulWidget {
   const MessageAccountsScreen({super.key});
-
-  @override
-  State<MessageAccountsScreen> createState() => _MessageAccountsScreenState();
+  @override State<MessageAccountsScreen> createState()=>_MessageAccountsScreenState();
 }
-
-class _MessageAccountsScreenState extends State<MessageAccountsScreen> {
-  /// true = নমুনা ডাটা দেখায়। API বসালে false করুন।
-  static const bool _demo = true;
-
-  static const _types = ['Non Masking', 'Masking', 'Fixed'];
-
-  String _type = _types.first;
-  num _balance = 0;
-  List<Map<String, dynamic>> _items = [];
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
+class _MessageAccountsScreenState extends State<MessageAccountsScreen>{
+  static const _channels=[('non_masking','Non Masking'),('masking','Masking'),('fixed','Fixed')];
+  String _type='non_masking';Map<String,dynamic> _balances={};bool _loading=true,_working=false;String? _error;
+  @override void initState(){super.initState();_load();}
+  Future<void> _load()async{
+    setState(()=>_loading=true);_error=null;
+    try{_balances=await ApiService.messageBalance();}
+    catch(e){_error=e.toString().replaceFirst('Exception: ','');}
+    finally{if(mounted)setState(()=>_loading=false);}
   }
-
-  Future<void> _load() async {
-    // TODO(API): GET sms account balance + recharge history for _type
-    setState(() {
-      _balance = 0;
-      _items = _demo && _type == _types.first
-          ? [
-              {
-                'amount': 200,
-                'sms': 400,
-                'date': '08-05-2026 03:33 PM',
-              },
-            ]
-          : [];
-    });
+  Future<void> _recharge()async{
+    final count=TextEditingController();
+    final value=await showDialog<String>(context:context,builder:(c)=>AlertDialog(
+      title:const Text('SMS Purchase Request'),
+      content:TextField(controller:count,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Number of SMS')),
+      actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(c,count.text.trim()),child:const Text('Continue'))]));
+    count.dispose();final n=int.tryParse(value??'');if(n==null||n<=0||!mounted)return;
+    setState(()=>_working=true);
+    try{
+      final price=await ApiService.messagePurchasePrice(_type,n);
+      if(!mounted)return;
+      final amount=price['amount']??price['price']??'';
+      final ok=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(
+        title:const Text('Confirm SMS Purchase'),
+        content:Text('Channel: ${_channels.firstWhere((x)=>x.$1==_type).$2}\nSMS: $n\nAmount: ৳$amount\n\nThis creates a pending purchase request.'),
+        actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('Create Request'))]));
+      if(ok==true){final order=await ApiService.createMessagePurchase(_type,n);if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Purchase request #${order['id']??''} created. Await payment verification.')));}
+    }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString().replaceFirst('Exception: ','')),backgroundColor:Colors.red));}
+    finally{if(mounted)setState(()=>_working=false);}
   }
-
-  Future<void> _recharge() async {
-    final c = TextEditingController();
-    final v = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('${tr('রিচার্জ', 'Recharge')} ($_type)'),
-        content: TextField(
-          controller: c,
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          decoration: InputDecoration(
-            labelText: tr('টাকার পরিমাণ', 'Amount (Tk.)'),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(tr('বাতিল', 'Cancel')),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, c.text.trim()),
-            child: Text(tr('রিচার্জ', 'Recharge')),
-          ),
-        ],
-      ),
-    );
-    c.dispose();
-    if (v == null || v.isEmpty || !mounted) return;
-    // TODO(API): POST recharge (amount = v, type = _type), তারপর _load()
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(tr('রিচার্জ API এখনো যুক্ত হয়নি', 'Recharge API not connected yet'))),
-    );
-  }
-
-  Widget _row(Map<String, dynamic> e) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(2, 8, 12, 8),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: AppColors.line)),
-      ),
-      child: Row(
-        children: [
-          const CircleAvatar(
-            radius: 25,
-            backgroundColor: Color(0xFF4FC3F7),
-            child: Text('M', style: TextStyle(color: Colors.white, fontSize: 26)),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  tk(e['amount'] as num),
-                  style: const TextStyle(
-                      fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.text),
-                ),
-                Text(
-                  '${tr('মেসেজ', 'Message')} (${e['sms']})',
-                  style: const TextStyle(
-                      fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.text),
-                ),
-                Text(
-                  '${e['date']}',
-                  style: const TextStyle(fontSize: 17, color: AppColors.muted),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return LangBuilder(builder: (_) {
-      return AdminScaffold(
-        current: 'message_accounts',
-        title: tr('অ্যাকাউন্টস', 'Accounts'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.sync, size: 30),
-            onPressed: _load,
-          ),
-          const SizedBox(width: 4),
-        ],
-        body: Column(
-          children: [
-            Container(
-              width: double.infinity,
-              color: AppColors.sky,
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(left: 4, bottom: 2),
-                        child: Text(
-                          tr('ব্যালেন্স', 'Balance'),
-                          style: const TextStyle(fontSize: 18, color: AppColors.navy),
-                        ),
-                      ),
-                      PillDropdown<String>(
-                        value: _type,
-                        values: _types,
-                        label: (v) => v,
-                        onBlue: true,
-                        width: 160,
-                        onChanged: (v) {
-                          setState(() => _type = v);
-                          _load();
-                        },
-                      ),
-                    ],
-                  ),
-                  const SizedBox(width: 18),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(
-                      '$_balance',
-                      style: const TextStyle(
-                          fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
-                    ),
-                  ),
-                  const Spacer(),
-                  ElevatedButton(
-                    onPressed: _recharge,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: AppColors.sky,
-                      elevation: 3,
-                      shape: const StadiumBorder(),
-                      minimumSize: const Size(110, 44),
-                      padding: const EdgeInsets.symmetric(horizontal: 22),
-                    ),
-                    child: Text(tr('রিচার্জ', 'Recharge'),
-                        style: const TextStyle(fontSize: 20)),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: _items.isEmpty
-                  ? Center(
-                      child: Text(tr('কোনো ডাটা নেই', 'No data'),
-                          style: const TextStyle(color: AppColors.muted, fontSize: 16)),
-                    )
-                  : ListView(children: [for (final e in _items) _row(e)]),
-            ),
-          ],
-        ),
-      );
-    });
-  }
+  @override Widget build(BuildContext context)=>AdminScaffold(current:'message_accounts',title:'SMS Accounts',
+    actions:[IconButton(onPressed:_load,icon:const Icon(Icons.refresh))],
+    body:_loading?const Center(child:CircularProgressIndicator()):
+      _error!=null?Center(child:Column(mainAxisSize:MainAxisSize.min,children:[Text(_error!,textAlign:TextAlign.center),TextButton(onPressed:_load,child:const Text('Retry'))])):
+      ListView(padding:const EdgeInsets.all(16),children:[
+        DropdownButtonFormField<String>(value:_type,decoration:const InputDecoration(labelText:'SMS Channel'),
+          items:[for(final x in _channels)DropdownMenuItem(value:x.$1,child:Text(x.$2))],
+          onChanged:(v){if(v!=null)setState(()=>_type=v);}),
+        const SizedBox(height:20),
+        Card(child:Padding(padding:const EdgeInsets.all(20),child:Column(children:[
+          const Text('Available SMS Balance'),const SizedBox(height:8),
+          Text('${_balances[_type]??0}',style:const TextStyle(fontSize:32,fontWeight:FontWeight.bold)),
+        ]))),
+        const SizedBox(height:16),
+        FilledButton.icon(onPressed:_working?null:_recharge,icon:const Icon(Icons.add_card),label:Text(_working?'Please wait…':'Request SMS Recharge')),
+        const SizedBox(height:12),
+        const Text('Recharge requests remain pending until payment is verified by the provider. The SMS balance changes only after confirmation.',style:TextStyle(color:Colors.grey)),
+      ]));
 }
