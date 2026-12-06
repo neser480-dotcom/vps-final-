@@ -39,7 +39,11 @@ class ApiClient {
   static const _permissionsKey = 'm_admin_permissions';
 
   static const _secure = FlutterSecureStorage(
-    aOptions: AndroidOptions(encryptedSharedPreferences: true),
+    aOptions: AndroidOptions(
+      encryptedSharedPreferences: true,
+      migrateOnAlgorithmChange: true,
+      migrateWithBackup: true,
+    ),
   );
 
   /// Session শেষ হলে UI যেন Login-এ ফেরে।

@@ -40,10 +40,10 @@ class _SaApkManagementScreenState extends State<SaApkManagementScreen> {
   }
 
   Future<void> _pickApk() async {
-    final result = await FilePicker.platform.pickFiles(type: FileType.custom,
+    final files = await FilePicker.pickFiles(type: FileType.custom,
         allowedExtensions: ['apk'], withData: false);
-    if (result == null || result.files.isEmpty) return;
-    final file = result.files.single;
+    if (files.isEmpty) return;
+    final file = files.single;
     if (file.path == null) { _message('এই ফাইলটি পড়া যাচ্ছে না। আবার নির্বাচন করুন।', error: true); return; }
     setState(() => _file = file);
   }
