@@ -1174,9 +1174,26 @@ router.post("/apk/upload", async (req, res, next) => {
 
 // Super Admin support tickets use the same Web support router and permission checks.
 const supportRouter = require("../support/support.routes");
+router.get("/support/companies", async (req, res, next) => {
+    try {
+        const [rows] = await db.execute(
+            `SELECT company_id, MAX(NULLIF(company_name,'')) AS company_name,
+                    MAX(NULLIF(owner_name,'')) AS owner_name
+             FROM users WHERE company_id > 0
+             GROUP BY company_id ORDER BY company_name, company_id`
+        );
+        return res.json({ success: true, data: rows });
+    } catch (e) { return next(e); }
+});
 const saSupportBridge = async (req, res, next, method, url, body) => {
     try {
-        const result = await invokeRouter(supportRouter, req, {
+        const companyId = Number(req.query.company_id || (body && body.company_id) || 0);
+        if (!Number.isInteger(companyId) || companyId <= 0) {
+            return res.status(400).json({ success: false, message: "Select an ISP company first." });
+        }
+        const scopedReq = Object.create(req);
+        scopedReq.auth = { ...req.auth, companyId };
+        const result = await invokeRouter(supportRouter, scopedReq, {
             method, url, query: req.query || {}, body: body || {}
         });
         return res.status(result.status || 500).json(result.body || { success: false });

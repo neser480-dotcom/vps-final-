@@ -881,50 +881,54 @@ class ApiService {
 
 
   // ISP Support Tickets (Web support/tickets parity: list and status update).
-  static Future<Map<String, dynamic>> supportTickets({String status = '', String search = '', bool superAdmin = false}) =>
+  static Future<List<Map<String,dynamic>>> saSupportCompanies() => _run(() async {
+        final r=await ApiClient.dio.get('/admin/super/support/companies');
+        return _list(r.data['data'] ?? []);
+      });
+  static Future<Map<String, dynamic>> supportTickets({String status = '', String search = '', bool superAdmin = false, int companyId = 0}) =>
       _run(() async {
         final r = await ApiClient.dio.get(superAdmin ? '/admin/super/support-tickets' : '/admin/support-tickets',
-            queryParameters: _q({'status': status, 'search': search}));
+            queryParameters: _q({'status': status, 'search': search, if(superAdmin) 'company_id': companyId}));
         return Map<String, dynamic>.from(r.data);
       });
 
-  static Future<Map<String, dynamic>> updateSupportTicketStatus(int id, String status, {bool superAdmin = false}) =>
+  static Future<Map<String, dynamic>> updateSupportTicketStatus(int id, String status, {bool superAdmin = false, int companyId = 0}) =>
       _run(() async {
         final r = await ApiClient.dio.patch(superAdmin ? '/admin/super/support-tickets/$id/status' : '/admin/support-tickets/$id/status',
-            data: {'status': status});
+            data: {'status': status, if(superAdmin) 'company_id': companyId});
         return Map<String, dynamic>.from(r.data);
       });
-  static Future<List<Map<String, dynamic>>> supportStaff({bool superAdmin = false}) => _run(() async {
-        final r = await ApiClient.dio.get(superAdmin ? '/admin/super/support/staff' : '/admin/support/staff');
+  static Future<List<Map<String, dynamic>>> supportStaff({bool superAdmin = false, int companyId = 0}) => _run(() async {
+        final r = await ApiClient.dio.get(superAdmin ? '/admin/super/support/staff' : '/admin/support/staff', queryParameters: superAdmin ? {'company_id':companyId} : null);
         return _list(r.data['data'] ?? []);
       });
 
-  static Future<List<Map<String, dynamic>>> supportCategories({bool superAdmin = false}) => _run(() async {
-        final r = await ApiClient.dio.get(superAdmin ? '/admin/super/support/categories' : '/admin/support/categories');
+  static Future<List<Map<String, dynamic>>> supportCategories({bool superAdmin = false, int companyId = 0}) => _run(() async {
+        final r = await ApiClient.dio.get(superAdmin ? '/admin/super/support/categories' : '/admin/support/categories', queryParameters: superAdmin ? {'company_id':companyId} : null);
         return _list(r.data['data'] ?? []);
       });
 
-  static Future<void> createSupportCategory(String name, {bool superAdmin = false}) =>
+  static Future<void> createSupportCategory(String name, {bool superAdmin = false, int companyId = 0}) =>
       _run(() async {
-        await ApiClient.dio.post(superAdmin ? '/admin/super/support/categories' : '/admin/support/categories', data: {'name': name});
+        await ApiClient.dio.post(superAdmin ? '/admin/super/support/categories' : '/admin/support/categories', data: {'name': name, if(superAdmin) 'company_id':companyId});
       });
 
-  static Future<void> deleteSupportCategory(int id, {bool superAdmin = false}) => _run(() async {
-        await ApiClient.dio.delete(superAdmin ? '/admin/super/support/categories/$id' : '/admin/support/categories/$id');
+  static Future<void> deleteSupportCategory(int id, {bool superAdmin = false, int companyId = 0}) => _run(() async {
+        await ApiClient.dio.delete(superAdmin ? '/admin/super/support/categories/$id?company_id=$companyId' : '/admin/support/categories/$id');
       });
 
-  static Future<void> createSupportTicket(Map<String, dynamic> body, {bool superAdmin = false}) =>
+  static Future<void> createSupportTicket(Map<String, dynamic> body, {bool superAdmin = false, int companyId = 0}) =>
       _run(() async {
-        await ApiClient.dio.post(superAdmin ? '/admin/super/support-tickets' : '/admin/support-tickets', data: body);
+        await ApiClient.dio.post(superAdmin ? '/admin/super/support-tickets' : '/admin/support-tickets', data: {...body, if(superAdmin) 'company_id':companyId});
       });
 
-  static Future<void> assignSupportTicket(int id, Map<String, dynamic> body, {bool superAdmin = false}) =>
+  static Future<void> assignSupportTicket(int id, Map<String, dynamic> body, {bool superAdmin = false, int companyId = 0}) =>
       _run(() async {
-        await ApiClient.dio.patch(superAdmin ? '/admin/super/support-tickets/$id/assign' : '/admin/support-tickets/$id/assign', data: body);
+        await ApiClient.dio.patch(superAdmin ? '/admin/super/support-tickets/$id/assign' : '/admin/support-tickets/$id/assign', data: {...body, if(superAdmin) 'company_id':companyId});
       });
 
-  static Future<void> deleteSupportTicket(int id, {bool superAdmin = false}) => _run(() async {
-        await ApiClient.dio.delete(superAdmin ? '/admin/super/support-tickets/$id' : '/admin/support-tickets/$id');
+  static Future<void> deleteSupportTicket(int id, {bool superAdmin = false, int companyId = 0}) => _run(() async {
+        await ApiClient.dio.delete(superAdmin ? '/admin/super/support-tickets/$id?company_id=$companyId' : '/admin/support-tickets/$id');
       });
 
 

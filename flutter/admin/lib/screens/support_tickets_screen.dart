@@ -23,6 +23,8 @@ class SupportTicketsScreen extends StatefulWidget {
 class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
   final _search = TextEditingController();
   List<Map<String, dynamic>> _items = [];
+  List<Map<String,dynamic>> _companies = [];
+  int _companyId = 0;
   List<Map<String, dynamic>> _staff = [];
   List<Map<String, dynamic>> _categories = [];
   String _status = '';
@@ -44,9 +46,14 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
   Future<void> _load() async {
     setState(() { _loading = true; _error = null; });
     try {
-      final ticketData = await ApiService.supportTickets(status: _status, search: _search.text.trim(), superAdmin: widget.superAdmin);
-      final staff = await ApiService.supportStaff(superAdmin: widget.superAdmin);
-      final categories = await ApiService.supportCategories(superAdmin: widget.superAdmin);
+      if (widget.superAdmin) {
+        _companies = await ApiService.saSupportCompanies();
+        if (_companyId == 0 && _companies.isNotEmpty) _companyId = (_companies.first['company_id'] as num).toInt();
+        if (_companyId == 0) throw Exception('No ISP company is available.');
+      }
+      final ticketData = await ApiService.supportTickets(status: _status, search: _search.text.trim(), superAdmin: widget.superAdmin, companyId: _companyId);
+      final staff = await ApiService.supportStaff(superAdmin: widget.superAdmin, companyId: _companyId);
+      final categories = await ApiService.supportCategories(superAdmin: widget.superAdmin, companyId: _companyId);
       if (!mounted) return;
       final raw = ticketData['items'] ?? ticketData['data'];
       setState(() {
@@ -105,7 +112,7 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
         'ticket_type': type,
         if (staffId != null) 'staff_id': staffId,
         if (categoryId != null) 'category_id': categoryId,
-      }, superAdmin: widget.superAdmin);
+      }, superAdmin: widget.superAdmin, companyId: _companyId);
       await _load();
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
@@ -124,7 +131,7 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
           ..._categories.map((c) => ListTile(dense: true, title: Text(_ticketText(c['name'])), trailing: IconButton(
             icon: const Icon(Icons.delete_outline, color: Colors.red),
             onPressed: () async {
-              try { await ApiService.deleteSupportCategory((c['id'] as num).toInt(), superAdmin: widget.superAdmin); if (mounted) { Navigator.pop(ctx); await _load(); _manageCategories(); } }
+              try { await ApiService.deleteSupportCategory((c['id'] as num).toInt(), superAdmin: widget.superAdmin, companyId: _companyId); if (mounted) { Navigator.pop(ctx); await _load(); _manageCategories(); } }
               catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e'))); }
             },
           ))),
@@ -275,6 +282,15 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
       IconButton(onPressed: _load, icon: const Icon(Icons.sync)),
     ],
     body: Column(children: [
+      if (widget.superAdmin) Padding(
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+        child: DropdownButtonFormField<int>(
+          value: _companies.any((c) => (c['company_id'] as num).toInt() == _companyId) ? _companyId : null,
+          decoration: const InputDecoration(labelText: 'ISP Company', border: OutlineInputBorder(), isDense: true),
+          items: [for (final c in _companies) DropdownMenuItem(value: (c['company_id'] as num).toInt(), child: Text('${c['company_name'] ?? c['owner_name'] ?? 'Company'} (#${c['company_id']})'))],
+          onChanged: (v) { if (v != null) { setState(() => _companyId = v); _load(); } },
+        ),
+      ),
       Padding(
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
         child: TextField(
