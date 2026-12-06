@@ -5,6 +5,7 @@ const db = require("../../config/database");
 const { requireAuth } = require("../../middleware/auth");
 const { isAdmin } = require("../../middleware/permission");
 const security = require("../../middleware/security");
+const { authorizeDevice } = require("../../services/payment/smsResponderAuth");
 const router = express.Router();
 
 const pairingCodeLimiter = security.authLimiter({
@@ -121,15 +122,25 @@ router.get("/devices", requireAuth, requireCompanyAdmin, async (req, res) => {
   }
 });
 
-router.post("/devices/:deviceId/revoke", requireAuth, requireCompanyAdmin, async (req, res) => {
+router.post("/devices/:deviceId/revoke", async (req, res) => {
   const deviceId = String(req.params.deviceId || "").trim().slice(0, 100);
   if (!deviceId) return jsonError(res, 400, "Device ID is required.");
   try {
-    const [result] = await db.query(
-      "UPDATE payment_sms_devices SET enabled = 0 WHERE device_id = ? AND company_id = ?",
-      [deviceId, companyId(req)]
-    );
-    if (!result.affectedRows) return jsonError(res, 404, "ডিভাইসটি পাওয়া যায়নি।");
+    if (req.session?.user_id) {
+      if (!isAdmin(req) || !companyId(req)) return jsonError(res, 403, "শুধু ISP Admin এই কাজ করতে পারবেন।");
+      const [result] = await db.query(
+        "UPDATE payment_sms_devices SET enabled = 0 WHERE device_id = ? AND company_id = ?",
+        [deviceId, companyId(req)]
+      );
+      if (!result.affectedRows) return jsonError(res, 404, "ডিভাইসটি পাওয়া যায়নি।");
+    } else {
+      if (!await authorizeDevice(req, deviceId)) return jsonError(res, 401, "Unauthorized device.");
+      const [result] = await db.query(
+        "UPDATE payment_sms_devices SET enabled = 0 WHERE device_id = ?",
+        [deviceId]
+      );
+      if (!result.affectedRows) return jsonError(res, 404, "ডিভাইসটি পাওয়া যায়নি।");
+    }
     return res.json({ success: true, message: "ডিভাইস বিচ্ছিন্ন করা হয়েছে।" });
   } catch (error) {
     console.error("[SMS Responder] Revoke error:", error);
