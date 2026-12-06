@@ -15,7 +15,7 @@ dependencies:
 
   material_ui: any
   url_launcher: ^6.3.3
-  file_picker: ^8.1.7
+  file_picker: ^10.3.10
 flutter:
   uses-material-design: true
 
