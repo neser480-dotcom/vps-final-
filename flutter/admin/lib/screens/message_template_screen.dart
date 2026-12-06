@@ -18,7 +18,7 @@ class _MessageTemplateScreenState extends State<MessageTemplateScreen>{
     catch(e){_error=e.toString().replaceFirst('Exception: ','');}
     finally{if(mounted)setState(()=>_loading=false);}
   }
-  void _select(){final t=_templates.where((x)=>x['event_key']==_selected).firstOrNull;if(t==null)return;_body.text='${t['body']??''}';_enabled=t['enabled']==true||t['enabled']==1;_messageType='${t['message_type']??'text'}';_sendType='${t['send_type']??'non_masking'}';}
+  void _select(){Map<String,dynamic>? t;for(final item in _templates){if(item['event_key']==_selected){t=item;break;}}if(t==null)return;_body.text='${t['body']??''}';_enabled=t['enabled']==true||t['enabled']==1;_messageType='${t['message_type']??'text'}';_sendType='${t['send_type']??'non_masking'}';}
   Future<void> _save()async{
     if(_selected==null)return;setState(()=>_saving=true);
     try{await ApiService.saveMessageTemplate(_selected!,{'enabled':_enabled,'message_type':_messageType,'send_type':_sendType,'title':'','body':_body.text});if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Template saved')));}
