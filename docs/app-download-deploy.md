@@ -68,7 +68,7 @@ pm2 restart <app-name> --update-env     # বা systemctl restart <service>
 ```
 
 ## 8. APK আপলোড ও পাবলিশ
-Super Admin লগইন → সাইডবার **App & Promotion Management** → App Management → App (Admin/Customer), Version number, Version code, Release notes, APK ফাইল → Upload (Publish immediately টিক দিলে সাথে সাথে সাইটে আসবে)। পরে ইতিহাস টেবিল থেকে Publish/Unpublish করা যায়। Unpublished APK ডাউনলোড হয় না (404)।
+Super Admin লগইন → সাইডবার **App & Promotion Management** → App Management → App (Admin/Customer/SMS Responder), Version number, Version code, Release notes, APK ফাইল → Upload (Publish immediately টিক দিলে সাথে সাথে সাইটে আসবে)। পরে ইতিহাস টেবিল থেকে Publish/Unpublish করা যায়। Unpublished APK ডাউনলোড হয় না (404)।
 
 ডাউনলোড লিংক: `https://app.amaderbill.com/api/app-download/download/admin` ও `/download/customer` (সর্বশেষ পাবলিশড)।
 
