@@ -19,6 +19,7 @@
 |   GET    /admin/promotions      all promotions
 |   POST   /apk                   upload APK (multipart)  -> unpublished by default
 |   PUT    /apk/:id               publish / unpublish / edit notes
+|   DELETE /apk/:id               delete an unpublished APK release and its file
 |   POST   /promotions            add  (multipart, optional banner)
 |   PUT    /promotions/:id        edit (multipart, optional banner)
 |   DELETE /promotions/:id        delete
@@ -506,6 +507,58 @@ router.put("/apk/:id", ...adminChain, async (req, res) => {
         return res.json({ success: true, message: "Release updated.", release: adminRelease(rows[0]) });
     } catch (err) {
         return serverError(res, err, "update release");
+    }
+});
+
+/* Permanently delete an unpublished APK release and its stored file. */
+router.delete("/apk/:id", ...adminChain, async (req, res) => {
+    try {
+        const id = Number(req.params.id);
+        if (!Number.isInteger(id) || id <= 0) return fail(res, 400, "Invalid release id.");
+
+        const [found] = await db.execute(
+            "SELECT id, stored_name, is_published FROM app_releases WHERE id = ? LIMIT 1",
+            [id]
+        );
+        if (!found[0]) return fail(res, 404, "Release not found.");
+        if (Number(found[0].is_published) === 1) {
+            return fail(res, 409, "Unpublish this APK before deleting it.");
+        }
+
+        // Conditional delete prevents a concurrently published release from being removed.
+        const [deleted] = await db.execute(
+            "DELETE FROM app_releases WHERE id = ? AND is_published = 0",
+            [id]
+        );
+        if (!deleted.affectedRows) {
+            return fail(res, 409, "This release changed. Refresh the list and try again.");
+        }
+
+        const storedName = String(found[0].stored_name || "");
+        const fullPath = path.resolve(APK_DIR, storedName);
+        let fileDeleted = false;
+        if (storedName && path.dirname(fullPath) === APK_DIR && path.basename(fullPath) === storedName) {
+            try {
+                await fsp.unlink(fullPath);
+                fileDeleted = true;
+            } catch (err) {
+                if (err && err.code === "ENOENT") {
+                    fileDeleted = true;
+                } else {
+                    console.error("[app-download] deleted APK record but could not remove file:", err);
+                }
+            }
+        }
+
+        return res.json({
+            success: true,
+            file_deleted: fileDeleted,
+            message: fileDeleted
+                ? "APK release and file deleted."
+                : "APK release deleted, but the stored file could not be removed. Please contact support."
+        });
+    } catch (err) {
+        return serverError(res, err, "delete APK release");
     }
 });
 
