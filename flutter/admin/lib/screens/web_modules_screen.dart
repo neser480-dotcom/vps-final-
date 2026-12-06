@@ -209,9 +209,6 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
         final info = r['name_info'] is Map
             ? Map<String, dynamic>.from(r['name_info'])
             : <String, dynamic>{};
-        final pkg = r['package_bill'] is Map
-            ? Map<String, dynamic>.from(r['package_bill'])
-            : <String, dynamic>{};
         return '${_s(info, 'pppoe', '')} · ${_s(info, 'area', '')} · ${_money(r['collected'])} · ${_s(r, 'date')}';
       default:
         return '';
