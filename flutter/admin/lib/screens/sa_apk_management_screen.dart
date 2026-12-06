@@ -84,6 +84,36 @@ class _SaApkManagementScreenState extends State<SaApkManagementScreen> {
     } catch (e) { _message(e.toString(), error: true); }
   }
 
+  Future<void> _delete(Map<String, dynamic> row) async {
+    if (row['is_published'] == true) {
+      _message('Delete করার আগে APK-টি Unpublish করুন।', error: true);
+      return;
+    }
+    final yes = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('APK স্থায়ীভাবে Delete করবেন?'),
+      content: Text(
+        '${row['app_name'] ?? row['app_type']} — ${row['version_name']} (${row['version_code']})\\n\\n'
+        'Database record এবং সার্ভারের APK ফাইল দুটোই মুছে যাবে। এই কাজটি ফেরানো যাবে না।',
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: Colors.red.shade700),
+          onPressed: () => Navigator.pop(ctx, true),
+          child: const Text('Delete permanently'),
+        ),
+      ],
+    ));
+    if (yes != true) return;
+    try {
+      await ApiService.deleteSaApkRelease((row['id'] as num).toInt());
+      _message('APK release Delete হয়েছে।');
+      await _load();
+    } catch (e) {
+      _message(e.toString().replaceFirst('Exception: ', ''), error: true);
+    }
+  }
+
   void _message(String value, {bool error = false}) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value),
@@ -141,8 +171,18 @@ class _SaApkManagementScreenState extends State<SaApkManagementScreen> {
           Text('Version ${row['version_name']} (${row['version_code']})'),
           Text('Size: ${row['file_size_label'] ?? '-'}  •  ${row['created_at'] ?? ''}'),
           if ('${row['release_notes'] ?? ''}'.isNotEmpty) Text('${row['release_notes']}'),
-          Align(alignment: Alignment.centerRight, child: OutlinedButton(onPressed: () => _toggle(row),
-              child: Text(row['is_published'] == true ? 'Unpublish' : 'Publish'))),
+          Wrap(alignment: WrapAlignment.end, spacing: 8, children: [
+            OutlinedButton(
+              onPressed: () => _toggle(row),
+              child: Text(row['is_published'] == true ? 'Unpublish' : 'Publish'),
+            ),
+            OutlinedButton.icon(
+              onPressed: row['is_published'] == true ? null : () => _delete(row),
+              icon: const Icon(Icons.delete_outline),
+              label: const Text('Delete'),
+              style: OutlinedButton.styleFrom(foregroundColor: Colors.red.shade700),
+            ),
+          ]),
         ],
       ))),
     ])),
