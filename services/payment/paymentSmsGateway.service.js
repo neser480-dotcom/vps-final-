@@ -1,18 +1,8 @@
 "use strict";
 const crypto = require("crypto");
 const db = require("../../config/database");
+const { authorizeDevice } = require("./smsResponderAuth");
 
-function safeEqual(a, b) {
-    const left = Buffer.from(String(a || ""));
-    const right = Buffer.from(String(b || ""));
-    return left.length >= 32 && left.length === right.length && crypto.timingSafeEqual(left, right);
-}
-function authorize(req) {
-    const expected = process.env.PAYMENT_SMS_GATEWAY_TOKEN || "";
-    const header = String(req.get("authorization") || "");
-    const match = header.match(/^Bearer\s+(.+)$/i);
-    return Boolean(match && safeEqual(expected, match[1].trim()));
-}
 function parseSms(message, sender) {
     const text = String(message || "").slice(0, 4000);
     const upper = text.toUpperCase();
@@ -43,7 +33,7 @@ async function ingest(req) {
     const message = String(body.message || body.text || "").trim();
     const sender = String(body.sender || body.from || "").trim();
     const deviceId = String(body.device_id || body.deviceId || "").trim().slice(0, 100);
-    if (!await authorize(req, deviceId)) { const e = new Error("Unauthorized SMS gateway."); e.status = 401; throw e; }
+    if (!await authorizeDevice(req, deviceId)) { const e = new Error("Unauthorized SMS gateway."); e.status = 401; throw e; }
     const receivedAt = body.received_at ? new Date(body.received_at) : new Date();
     if (!message || message.length > 4000 || !sender || !deviceId || Number.isNaN(receivedAt.getTime())) {
         const e = new Error("message, sender, device_id and valid received_at are required."); e.status = 400; throw e;
