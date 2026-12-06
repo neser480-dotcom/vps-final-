@@ -99,7 +99,7 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
         ],
       )),
     );
-    if (ok != true) return;
+    if (!mounted || ok != true) return;
     if (name.text.trim().isEmpty || message.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('নাম ও বিবরণ আবশ্যক', 'Name and message are required'))));
       return;
@@ -131,7 +131,14 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
           ..._categories.map((c) => ListTile(dense: true, title: Text(_ticketText(c['name'])), trailing: IconButton(
             icon: const Icon(Icons.delete_outline, color: Colors.red),
             onPressed: () async {
-              try { await ApiService.deleteSupportCategory((c['id'] as num).toInt(), superAdmin: widget.superAdmin, companyId: _companyId); if (mounted) { Navigator.pop(ctx); await _load(); _manageCategories(); } }
+              try {
+                await ApiService.deleteSupportCategory((c['id'] as num).toInt(), superAdmin: widget.superAdmin, companyId: _companyId);
+                if (!mounted || !ctx.mounted) return;
+                Navigator.pop(ctx);
+                await _load();
+                if (!mounted) return;
+                await _manageCategories();
+              }
               catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e'))); }
             },
           ))),
@@ -140,7 +147,12 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('বন্ধ', 'Close'))),
           ElevatedButton(onPressed: () async {
             if (name.text.trim().isEmpty) return;
-            try { await ApiService.createSupportCategory(name.text.trim(), superAdmin: widget.superAdmin, companyId: _companyId); if (mounted) Navigator.pop(ctx); await _load(); }
+            try {
+              await ApiService.createSupportCategory(name.text.trim(), superAdmin: widget.superAdmin, companyId: _companyId);
+              if (!mounted || !ctx.mounted) return;
+              Navigator.pop(ctx);
+              await _load();
+            }
             catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e'))); }
           }, child: Text(tr('যোগ করুন', 'Add'))),
         ],
