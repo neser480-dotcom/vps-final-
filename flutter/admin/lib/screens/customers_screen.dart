@@ -689,7 +689,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
     return ListView.separated(
       controller: _scroll,
       itemCount: shown.length + extra,
-      separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.line),
+      separatorBuilder: (_, _) => const Divider(height: 1, color: AppColors.line),
       itemBuilder: (_, i) {
         if (i >= shown.length) {
           if (_error != null) {

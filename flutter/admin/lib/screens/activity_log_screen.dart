@@ -218,7 +218,7 @@ class _ActivityLogScreenState extends State<ActivityLogScreen> {
         controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),
         itemCount: _items.length + (_more ? 1 : 0),
-        separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.line),
+        separatorBuilder: (_, _) => const Divider(height: 1, color: AppColors.line),
         itemBuilder: (_, i) {
           if (i >= _items.length) {
             return const Padding(

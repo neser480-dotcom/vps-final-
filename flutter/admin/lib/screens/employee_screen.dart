@@ -160,7 +160,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
     return ListView.separated(
       padding: const EdgeInsets.only(bottom: 80),
       itemCount: _items.length,
-      separatorBuilder: (_, __) =>
+      separatorBuilder: (_, _) =>
           const Divider(height: 1, color: AppColors.line),
       itemBuilder: (_, i) {
         final s = _items[i];

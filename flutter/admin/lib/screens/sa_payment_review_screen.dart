@@ -85,7 +85,7 @@ class _SaPaymentReviewScreenState extends State<SaPaymentReviewScreen> with Sing
   }
   Widget _empty(String text)=>Center(child:Text(text));
   Widget _paymentList()=>ListView(children:[
-    Padding(padding:const EdgeInsets.all(10),child:DropdownButtonFormField<String>(value:_filter,decoration:const InputDecoration(labelText:'Transaction filter'),
+    Padding(padding:const EdgeInsets.all(10),child:DropdownButtonFormField<String>(initialValue:_filter,decoration:const InputDecoration(labelText:'Transaction filter'),
       items:const [DropdownMenuItem(value:'attention',child:Text('Attention')),DropdownMenuItem(value:'needs_review',child:Text('Needs review')),DropdownMenuItem(value:'all',child:Text('All'))],
       onChanged:(v){setState(()=>_filter=v??'attention');_load();})),
     if(_payments.isEmpty)_empty('Nothing to review.'),
@@ -116,13 +116,13 @@ class _SaPaymentReviewScreenState extends State<SaPaymentReviewScreen> with Sing
     ]))),
   ]);
   Widget _smsList()=>ListView(children:[
-    Padding(padding:const EdgeInsets.all(10),child:DropdownButtonFormField<String>(value:_smsFilter,decoration:const InputDecoration(labelText:'SMS filter'),
+    Padding(padding:const EdgeInsets.all(10),child:DropdownButtonFormField<String>(initialValue:_smsFilter,decoration:const InputDecoration(labelText:'SMS filter'),
       items:const [DropdownMenuItem(value:'pending',child:Text('Pending review')),DropdownMenuItem(value:'reviewed',child:Text('Reviewed')),DropdownMenuItem(value:'rejected',child:Text('Rejected')),DropdownMenuItem(value:'all',child:Text('All'))],
       onChanged:(v){setState(()=>_smsFilter=v??'pending');_load();})),
     if(_sms.isEmpty)_empty('No SMS messages.'),
     for(final r in _sms)Card(margin:const EdgeInsets.symmetric(horizontal:10,vertical:5),child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       Text('${_v(r,'sender')} • ${_v(r,'provider')}',style:const TextStyle(fontWeight:FontWeight.bold)),
-      Text('${_v(r,'message_body')}'),
+      Text(_v(r,'message_body')),
       Text('Amount: ${_money(r['amount'])} • Payer: ${_v(r,'payer_phone')}'),
       Text('Transaction ref: ${_v(r,'provider_trx_id')} • Status: ${_v(r,'review_status')}'),
       if(r['candidate_transactions'] is List)Text('Candidates: ${(r['candidate_transactions'] as List).length}'),

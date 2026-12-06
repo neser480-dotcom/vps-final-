@@ -159,7 +159,7 @@ class _LiveFaultScreenState extends State<LiveFaultScreen> {
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
         itemCount: _rows.length + 1,
-        separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.line),
+        separatorBuilder: (_, _) => const Divider(height: 1, color: AppColors.line),
         itemBuilder: (_, i) {
           if (i == _rows.length) {
             if (_page >= _totalPages) return const SizedBox(height: 20);

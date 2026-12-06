@@ -48,3 +48,22 @@
   outline:3px solid rgba(226,59,77,.25);
   outline-offset:3px;
 }
+
+/* checkout: Cards / Mobile Banking / Net Banking */
+.checkout{border-radius:12px;overflow:hidden;background:#fafafa;border:1px solid #e2e8f0}
+.co-tabs{display:flex}.co-tab{flex:1;border:0;background:#1d9bd6;color:#fff;padding:14px 6px;font-size:13px;font-weight:600;cursor:pointer}
+.co-tab.on{background:#00389a}
+.co-panes{padding:6px 14px 10px}.co-pane{display:grid;grid-template-columns:repeat(3,1fr)}
+.co-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:96px;margin:0;padding:12px 6px;border:0;border-bottom:1px solid #d6dbe3;background:transparent;cursor:pointer;text-align:center}
+.co-tile img{width:100%;max-width:120px;height:auto}.co-tile b{font-size:14px;color:#0f172a}.co-tile small{font-size:11px;color:#64748b}
+.co-tile em{font-size:10px;color:#94a3b8;font-style:normal}.co-tile.off{opacity:.45;cursor:not-allowed}
+.co-tile.sel{background:#c9cdd3}.co-tick{display:none;position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:#fff;color:#16a34a;font-size:13px;font-style:normal;line-height:20px;text-align:center}
+.co-tile.sel .co-tick{display:block}
+.co-pay{display:block;width:100%;border:0;padding:16px;background:#1d9bd6;color:#fff;font-size:17px;font-weight:600;cursor:pointer}
+.co-pay:disabled{background:#c4c4c4;color:#777;cursor:not-allowed}
+@media(max-width:520px){.co-pane{grid-template-columns:repeat(2,1fr)}}
+
+.co-manual{padding:14px;margin-bottom:12px;border-radius:12px;background:#fff8e6;border:1px solid #f5d98b;font-size:14px}
+.co-manual>b{display:block;margin-bottom:8px}.co-num{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;margin-bottom:6px;background:#fff;border-radius:8px}
+.co-num strong{font-size:17px;letter-spacing:.5px;user-select:all}.co-ref{background:#fde68a;padding:2px 8px;border-radius:6px;user-select:all}
+.co-manual p{margin:8px 0}.co-manual small{color:#6b7280}

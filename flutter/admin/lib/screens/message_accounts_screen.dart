@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import '../services/api_service.dart';
-import '../core/tr.dart';
 import '../widgets/admin_scaffold.dart';
 
 class MessageAccountsScreen extends StatefulWidget {
@@ -42,7 +41,7 @@ class _MessageAccountsScreenState extends State<MessageAccountsScreen>{
     body:_loading?const Center(child:CircularProgressIndicator()):
       _error!=null?Center(child:Column(mainAxisSize:MainAxisSize.min,children:[Text(_error!,textAlign:TextAlign.center),TextButton(onPressed:_load,child:const Text('Retry'))])):
       ListView(padding:const EdgeInsets.all(16),children:[
-        DropdownButtonFormField<String>(value:_type,decoration:const InputDecoration(labelText:'SMS Channel'),
+        DropdownButtonFormField<String>(initialValue:_type,decoration:const InputDecoration(labelText:'SMS Channel'),
           items:[for(final x in _channels)DropdownMenuItem(value:x.$1,child:Text(x.$2))],
           onChanged:(v){if(v!=null)setState(()=>_type=v);}),
         const SizedBox(height:20),

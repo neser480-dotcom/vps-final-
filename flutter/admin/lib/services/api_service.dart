@@ -64,7 +64,7 @@ class ApiService {
   static Options _registrationOptions({bool form = false}) {
     return Options(
       headers: {
-        if (_registrationCookie != null) 'Cookie': _registrationCookie!,
+        'Cookie': ?_registrationCookie,
         if (form)
           'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
       },
@@ -264,7 +264,7 @@ class ApiService {
 
   static Future<PackagesData> packages(int? areaId) => _run(() async {
         final r = await ApiClient.dio.get('/admin/packages',
-            queryParameters: {if (areaId != null) 'area_id': areaId});
+            queryParameters: {'area_id': ?areaId});
         return PackagesData.fromJson(Map<String, dynamic>.from(r.data));
       });
   // Customer list with search and filters
@@ -848,7 +848,7 @@ class ApiService {
           '/admin/super/payment-gateways/list',
           queryParameters: {
             'scope': scope,
-            if (companyId != null) 'company_id': companyId,
+            'company_id': ?companyId,
           },
         );
         return Map<String, dynamic>.from(r.data);
@@ -869,7 +869,7 @@ class ApiService {
           data: {
             'scope': scope,
             'gateway': gateway,
-            if (companyId != null) 'company_id': companyId,
+            'company_id': ?companyId,
             'enabled': enabled,
             'environment': environment,
             'credentials': credentials,

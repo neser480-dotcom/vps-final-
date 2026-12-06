@@ -29,12 +29,12 @@ class _MessageTemplateScreenState extends State<MessageTemplateScreen>{
     actions:[IconButton(onPressed:_load,icon:const Icon(Icons.refresh))],
     body:_loading?const Center(child:CircularProgressIndicator()):_error!=null?Center(child:Text(_error!)):
     ListView(padding:const EdgeInsets.all(14),children:[
-      DropdownButtonFormField<String>(value:_selected,decoration:const InputDecoration(labelText:'Event Template'),
+      DropdownButtonFormField<String>(initialValue:_selected,decoration:const InputDecoration(labelText:'Event Template'),
         items:[for(final t in _templates)DropdownMenuItem(value:'${t['event_key']}',child:Text('${t['event_key']}'))],
         onChanged:(v){setState(()=>_selected=v);_select();}),
       SwitchListTile(title:const Text('Template Enabled'),value:_enabled,onChanged:(v)=>setState(()=>_enabled=v)),
-      DropdownButtonFormField<String>(value:_messageType,decoration:const InputDecoration(labelText:'Message Type'),items:const [DropdownMenuItem(value:'text',child:Text('Text')),DropdownMenuItem(value:'voice',child:Text('Voice'))],onChanged:(v)=>setState(()=>_messageType=v??'text')),
-      DropdownButtonFormField<String>(value:_sendType,decoration:const InputDecoration(labelText:'Sending Channel'),items:const [DropdownMenuItem(value:'non_masking',child:Text('Non Masking')),DropdownMenuItem(value:'masking',child:Text('Masking')),DropdownMenuItem(value:'fixed',child:Text('Fixed'))],onChanged:(v)=>setState(()=>_sendType=v??'non_masking')),
+      DropdownButtonFormField<String>(initialValue:_messageType,decoration:const InputDecoration(labelText:'Message Type'),items:const [DropdownMenuItem(value:'text',child:Text('Text')),DropdownMenuItem(value:'voice',child:Text('Voice'))],onChanged:(v)=>setState(()=>_messageType=v??'text')),
+      DropdownButtonFormField<String>(initialValue:_sendType,decoration:const InputDecoration(labelText:'Sending Channel'),items:const [DropdownMenuItem(value:'non_masking',child:Text('Non Masking')),DropdownMenuItem(value:'masking',child:Text('Masking')),DropdownMenuItem(value:'fixed',child:Text('Fixed'))],onChanged:(v)=>setState(()=>_sendType=v??'non_masking')),
       const SizedBox(height:12),const Text('Variables: USERNAME, CUSTOMER_ID, CUSTOMER_NAME, AMOUNT, BILL_DUE, BILL_NOTE, BILL_MONTH, BILL_NOTE_DATE, PAID_AT',style:TextStyle(color:Colors.grey)),
       TextField(controller:_body,minLines:6,maxLines:12,decoration:const InputDecoration(labelText:'Template Body',alignLabelWithHint:true,border:OutlineInputBorder())),
       const SizedBox(height:16),FilledButton.icon(onPressed:_saving?null:_save,icon:const Icon(Icons.save),label:Text(_saving?'Saving…':'Save Template')),

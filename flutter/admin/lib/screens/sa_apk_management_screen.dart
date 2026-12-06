@@ -98,7 +98,7 @@ class _SaApkManagementScreenState extends State<SaApkManagementScreen> {
         crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('Upload New Release', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),
-          DropdownButtonFormField<String>(value: _appType, decoration: const InputDecoration(labelText: 'App'),
+          DropdownButtonFormField<String>(initialValue: _appType, decoration: const InputDecoration(labelText: 'App'),
             items: const [DropdownMenuItem(value: 'admin', child: Text('Amader Bill Admin')),
               DropdownMenuItem(value: 'customer', child: Text('Amader Bill Customer'))],
             onChanged: _uploading ? null : (v) => setState(() { _appType = v ?? 'admin'; _versionCode.clear(); })),
@@ -120,7 +120,7 @@ class _SaApkManagementScreenState extends State<SaApkManagementScreen> {
       const SizedBox(height: 12),
       Row(children: [
         const Expanded(child: Text('Releases', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
-        SizedBox(width: 145, child: DropdownButtonFormField<String>(value: _filter,
+        SizedBox(width: 145, child: DropdownButtonFormField<String>(initialValue: _filter,
           decoration: const InputDecoration(isDense: true, labelText: 'App filter'),
           items: const [DropdownMenuItem(value: '', child: Text('All apps')),
             DropdownMenuItem(value: 'admin', child: Text('Admin')),

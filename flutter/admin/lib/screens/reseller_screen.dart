@@ -85,7 +85,7 @@ class _ResellerScreenState extends State<ResellerScreen> with SingleTickerProvid
                 TextField(controller:fields[i],decoration:InputDecoration(labelText:labels[i],border:const OutlineInputBorder())),
                 const SizedBox(height:10),
               ],
-              DropdownButtonFormField<String>(value:status,decoration:const InputDecoration(labelText:'Status',border:OutlineInputBorder()),
+              DropdownButtonFormField<String>(initialValue:status,decoration:const InputDecoration(labelText:'Status',border:OutlineInputBorder()),
                 items:const [DropdownMenuItem(value:'active',child:Text('Active')),DropdownMenuItem(value:'inactive',child:Text('Inactive'))],
                 onChanged:(v){if(v!=null)refresh(()=>status=v);}),
             ]),
@@ -94,10 +94,14 @@ class _ResellerScreenState extends State<ResellerScreen> with SingleTickerProvid
               for(final a in areas)CheckboxListTile(dense:true,contentPadding:EdgeInsets.zero,
                 value:selectedAreas.contains((a['id'] as num).toInt()),
                 title:Text('${a['name']??''}'),subtitle:a['parent_id']==null?null:const Text('Sub area'),
-                onChanged:(v)=>refresh((){final id=(a['id'] as num).toInt();if(v==true)selectedAreas.add(id);else selectedAreas.remove(id);}))
+                onChanged:(v)=>refresh((){final id=(a['id'] as num).toInt();if(v==true) {
+                  selectedAreas.add(id);
+                } else {
+                  selectedAreas.remove(id);
+                }}))
             ]),
             ListView(padding:const EdgeInsets.only(top:8),children:[
-              DropdownButtonFormField<String>(value:commissionType,decoration:const InputDecoration(labelText:'Commission Type',border:OutlineInputBorder()),
+              DropdownButtonFormField<String>(initialValue:commissionType,decoration:const InputDecoration(labelText:'Commission Type',border:OutlineInputBorder()),
                 items:const [DropdownMenuItem(value:'global',child:Text('Global Commission')),DropdownMenuItem(value:'package',child:Text('Package Commission'))],
                 onChanged:(v)=>refresh(()=>commissionType=v??'global')),
               const SizedBox(height:12),
@@ -105,7 +109,11 @@ class _ResellerScreenState extends State<ResellerScreen> with SingleTickerProvid
                 const Text('Routers',style:TextStyle(fontWeight:FontWeight.bold)),
                 for(final r in routers)CheckboxListTile(dense:true,contentPadding:EdgeInsets.zero,
                   value:selectedRouters.contains((r['id'] as num).toInt()),title:Text('${r['name']??r['identity']??'Router'}'),
-                  onChanged:(v)=>refresh((){final id=(r['id'] as num).toInt();if(v==true)selectedRouters.add(id);else selectedRouters.remove(id);}))
+                  onChanged:(v)=>refresh((){final id=(r['id'] as num).toInt();if(v==true) {
+                    selectedRouters.add(id);
+                  } else {
+                    selectedRouters.remove(id);
+                  }}))
               ],
               const Divider(),
               const Text('Packages',style:TextStyle(fontWeight:FontWeight.bold)),
@@ -113,7 +121,11 @@ class _ResellerScreenState extends State<ResellerScreen> with SingleTickerProvid
               for(final p in packages)CheckboxListTile(dense:true,contentPadding:EdgeInsets.zero,
                 value:selectedPackages.contains((p['id'] as num).toInt()),
                 title:Text('${p['name']??'Package'}'),subtitle:Text('৳${p['price']??0}'),
-                onChanged:(v)=>refresh((){final id=(p['id'] as num).toInt();if(v==true)selectedPackages.add(id);else selectedPackages.remove(id);}))
+                onChanged:(v)=>refresh((){final id=(p['id'] as num).toInt();if(v==true) {
+                  selectedPackages.add(id);
+                } else {
+                  selectedPackages.remove(id);
+                }}))
             ]),
             ListView(padding:const EdgeInsets.only(top:8),children:[
               CheckboxListTile(dense:true,contentPadding:EdgeInsets.zero,title:const Text('All Permission'),value:selectedPermissions.contains('all_permission'),
@@ -121,7 +133,9 @@ class _ResellerScreenState extends State<ResellerScreen> with SingleTickerProvid
               const Divider(),
               for(final permission in permissions)CheckboxListTile(dense:true,contentPadding:EdgeInsets.zero,
                 title:Text(permission.replaceAll('_',' ')),value:selectedPermissions.contains(permission),
-                onChanged:(v)=>refresh((){if(v==true)selectedPermissions.add(permission);else{selectedPermissions.remove(permission);selectedPermissions.remove('all_permission');}}))
+                onChanged:(v)=>refresh((){if(v==true) {
+                  selectedPermissions.add(permission);
+                } else{selectedPermissions.remove(permission);selectedPermissions.remove('all_permission');}}))
             ])
           ]))
         ]))),
@@ -186,7 +200,7 @@ class _ResellerScreenState extends State<ResellerScreen> with SingleTickerProvid
         Expanded(child:_summary('Balance',_money(s['total_balance']))),
       ])),
       Expanded(child:rows.isEmpty?const Center(child:Text('কোনো Reseller পাওয়া যায়নি।')):
-        ListView.separated(itemCount:rows.length,separatorBuilder:(_,__)=>const Divider(height:1),
+        ListView.separated(itemCount:rows.length,separatorBuilder:(_,_)=>const Divider(height:1),
           itemBuilder:(c,i){final r=rows[i];return ListTile(
             leading:const CircleAvatar(child:Icon(Icons.person_outline)),
             title:Text(_v(r,'name'),style:const TextStyle(fontWeight:FontWeight.w600)),
@@ -201,7 +215,7 @@ class _ResellerScreenState extends State<ResellerScreen> with SingleTickerProvid
     if(rows.isEmpty) return const Center(child:Text('কোনো রেকর্ড পাওয়া যায়নি।'));
     final statuses=type=='recharge'?['paid','unpaid','pending','rejected']:
       type=='sms'?['pending','approved','rejected']:['pending','approved','paid','rejected'];
-    return ListView.separated(itemCount:rows.length,separatorBuilder:(_,__)=>const Divider(height:1),
+    return ListView.separated(itemCount:rows.length,separatorBuilder:(_,_)=>const Divider(height:1),
       itemBuilder:(c,i){final r=rows[i];final amount=type=='sms'?'SMS: ${_v(r,'sms_amount')} · ${_money(r['money_amount'])}':_money(r['amount']);
         final subtitle=type=='withdrawal'?' ${_v(r,'method')} · ${_v(r,'account_info')}':type=='recharge'?' ${_v(r,'medium')} · ${_v(r,'comment')}': '';
         return ListTile(

@@ -289,7 +289,7 @@ class _CustomerBillReportPageState extends State<CustomerBillReportPage> {
             }
             return ListView.separated(
               itemCount: pays.length,
-              separatorBuilder: (_, __) =>
+              separatorBuilder: (_, _) =>
                   const Divider(height: 1, color: AppColors.line),
               itemBuilder: (_, i) {
                 final p = pays[i];

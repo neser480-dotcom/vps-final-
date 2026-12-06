@@ -51,11 +51,11 @@ class _CustomerNotificationsScreenState extends State<CustomerNotificationsScree
         if(_tab==0)...[
           for(final item in _switches)SwitchListTile(title:Text(item.$2),value:_settings[item.$1]==true||_settings[item.$1]==1||_settings[item.$1]=='1',onChanged:(v)=>setState(()=>_settings[item.$1]=v)),
           TextFormField(initialValue:'${_settings['due_days_before']??3}',keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Days before due date'),onChanged:(v)=>_settings['due_days_before']=int.tryParse(v)??0),
-          TextFormField(initialValue:'${(_settings['due_reminder_time']??'09:00').toString().padRight(5,'0').substring(0,5)}',decoration:const InputDecoration(labelText:'Daily reminder time (HH:MM)'),onChanged:(v)=>_settings['due_reminder_time']=v),
+          TextFormField(initialValue:(_settings['due_reminder_time']??'09:00').toString().padRight(5,'0').substring(0,5),decoration:const InputDecoration(labelText:'Daily reminder time (HH:MM)'),onChanged:(v)=>_settings['due_reminder_time']=v),
           TextFormField(initialValue:'${_settings['overdue_repeat_days']??1}',keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Repeat overdue reminder every (days)'),onChanged:(v)=>_settings['overdue_repeat_days']=int.tryParse(v)??1),
           const SizedBox(height:14),FilledButton(onPressed:_saving?null:_save,child:Text(_saving?'Saving…':'Save Settings')),
         ] else if(_tab==1)...[
-          DropdownButtonFormField<String>(value:_audience,decoration:const InputDecoration(labelText:'Audience'),items:const [DropdownMenuItem(value:'all',child:Text('All customers')),DropdownMenuItem(value:'due',child:Text('Customers with due balance')),DropdownMenuItem(value:'single',child:Text('One customer'))],onChanged:(v)=>setState(()=>_audience=v??'all')),
+          DropdownButtonFormField<String>(initialValue:_audience,decoration:const InputDecoration(labelText:'Audience'),items:const [DropdownMenuItem(value:'all',child:Text('All customers')),DropdownMenuItem(value:'due',child:Text('Customers with due balance')),DropdownMenuItem(value:'single',child:Text('One customer'))],onChanged:(v)=>setState(()=>_audience=v??'all')),
           if(_audience=='single')TextField(controller:_customer,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Customer database ID')),
           TextField(controller:_title,decoration:const InputDecoration(labelText:'Notification title')),
           TextField(controller:_body,minLines:4,maxLines:8,decoration:const InputDecoration(labelText:'Notification message',alignLabelWithHint:true)),

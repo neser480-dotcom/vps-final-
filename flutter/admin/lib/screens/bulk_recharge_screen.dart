@@ -327,7 +327,7 @@ class _BulkRechargeScreenState extends State<BulkRechargeScreen> {
       final hasMore = _items.length < _total;
       list = ListView.separated(
         itemCount: _items.length + (hasMore ? 1 : 0),
-        separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.line),
+        separatorBuilder: (_, _) => const Divider(height: 1, color: AppColors.line),
         itemBuilder: (_, i) {
           if (i >= _items.length) {
             return Padding(
@@ -493,7 +493,7 @@ class _BulkRechargeScreenState extends State<BulkRechargeScreen> {
               ? Center(child: Text(l.t('no_data')))
               : ListView.separated(
                   itemCount: _rows.length,
-                  separatorBuilder: (_, __) =>
+                  separatorBuilder: (_, _) =>
                       const Divider(height: 1, color: AppColors.line),
                   itemBuilder: (_, i) {
                     final r = _rows[i];

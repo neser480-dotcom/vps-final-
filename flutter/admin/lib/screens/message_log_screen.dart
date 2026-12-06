@@ -22,7 +22,7 @@ class _MessageLogScreenState extends State<MessageLogScreen>{
     actions:[IconButton(onPressed:_load,icon:const Icon(Icons.refresh))],
     body:Column(children:[
       Padding(padding:const EdgeInsets.all(12),child:Column(children:[
-        DropdownButtonFormField<String>(value:_channel,decoration:const InputDecoration(labelText:'Channel'),
+        DropdownButtonFormField<String>(initialValue:_channel,decoration:const InputDecoration(labelText:'Channel'),
           items:[for(final x in _channels)DropdownMenuItem(value:x.$1,child:Text(x.$2))],
           onChanged:(v){if(v!=null){_channel=v;_load();}}),
         const SizedBox(height:8),

@@ -189,7 +189,7 @@ class _PackageUpgradeScreenState extends State<PackageUpgradeScreen> {
                         )
                       else
                         DropdownButtonFormField<int>(
-                          value: _selectedPackage,
+                          initialValue: _selectedPackage,
                           isExpanded: true,
                           decoration: const InputDecoration(
                             border: OutlineInputBorder(),

@@ -51,7 +51,7 @@ class _IspSupportScreenState extends State<IspSupportScreen>{
       _error!=null?Center(child:Column(mainAxisSize:MainAxisSize.min,children:[Text(_error!,textAlign:TextAlign.center),TextButton(onPressed:_load,child:const Text('Retry'))])):
       _rows.isEmpty?const Center(child:Text('কোনো Support Contact নেই।')):
       RefreshIndicator(onRefresh:_load,child:ListView.separated(itemCount:_rows.length,
-        separatorBuilder:(_,__)=>const Divider(height:1),
+        separatorBuilder:(_,_)=>const Divider(height:1),
         itemBuilder:(c,i){final r=_rows[i];return ListTile(
           leading:const CircleAvatar(child:Icon(Icons.support_agent)),
           title:Text(_v(r,'name'),style:const TextStyle(fontWeight:FontWeight.w600)),

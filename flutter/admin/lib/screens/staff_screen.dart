@@ -98,7 +98,7 @@ class _StaffScreenState extends State<StaffScreen> {
     if (_items.isEmpty) return Center(child: Text(l.t('no_data')));
     return ListView.separated(
       itemCount: _items.length,
-      separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.line),
+      separatorBuilder: (_, _) => const Divider(height: 1, color: AppColors.line),
       itemBuilder: (_, i) {
         final s = _items[i];
         final name = '${s['name'] ?? ''}';

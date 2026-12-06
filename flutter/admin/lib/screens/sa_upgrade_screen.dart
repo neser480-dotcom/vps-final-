@@ -50,7 +50,7 @@ class _SaUpgradeScreenState extends State<SaUpgradeScreen> {
         Text(_error!,textAlign:TextAlign.center),TextButton(onPressed:_load,child:const Text('Retry'))])):
       _items.isEmpty?const Center(child:Text('কোনো Upgrade Request নেই।')):
       RefreshIndicator(onRefresh:_load,child:ListView.separated(
-        itemCount:_items.length,separatorBuilder:(_,__)=>const Divider(height:1),
+        itemCount:_items.length,separatorBuilder:(_,_)=>const Divider(height:1),
         itemBuilder:(c,i){
           final r=_items[i];final pending=_v(r,'status')=='pending';
           return Card(margin:const EdgeInsets.symmetric(horizontal:10,vertical:5),child:Padding(

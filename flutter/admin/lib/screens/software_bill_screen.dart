@@ -28,10 +28,12 @@ class _SoftwareBillScreenState extends State<SoftwareBillScreen>{
       Flexible(child:Text(value?.toString().isNotEmpty==true?value.toString():'—',textAlign:TextAlign.end,style:const TextStyle(fontWeight:FontWeight.w600)))]));
   Widget _currentCard(){
     final b=_current['billing'] is Map?Map<String,dynamic>.from(_current['billing']):<String,dynamic>{};
-    if(b.isEmpty)return Card(child:Padding(padding:const EdgeInsets.all(16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+    if(b.isEmpty) {
+      return Card(child:Padding(padding:const EdgeInsets.all(16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       const Text('বর্তমানে কোনো বকেয়া বিল নেই।',style:TextStyle(fontSize:16,fontWeight:FontWeight.bold)),
       const SizedBox(height:5),Text(_current['monthly_notice']==true?'পরবর্তী বিলের সময় ঘনিয়ে এসেছে।':'আপনার Software Billing আপডেট আছে।'),
     ])));
+    }
     return Card(child:Padding(padding:const EdgeInsets.all(16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       Row(children:[const Expanded(child:Text('Current Bill',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold))),
         Chip(label:Text(_v(b,'status').toUpperCase()))]),

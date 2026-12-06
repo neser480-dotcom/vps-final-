@@ -67,7 +67,15 @@ async function ingest(req) {
         "INSERT INTO payment_sms_inbox (fingerprint, device_id, sender, message_body, provider, provider_trx_id, amount, payer_phone, received_at, candidate_transactions, review_status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending_review') ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)",
         [fingerprint, deviceId, sender, message, parsed.provider, parsed.trx_id, parsed.amount, parsed.payer_phone, receivedAt, JSON.stringify(candidates)]
     );
-    return { id: result.insertId, duplicate: result.affectedRows === 0 || result.affectedRows === 2,
-        parsed, candidate_count: candidates.length, review_required: true, payment_applied: false };
+    const duplicate = result.affectedRows === 0 || result.affectedRows === 2;
+    let auto = { auto_status: "none" };
+    if (!duplicate) {
+        auto = await require("./paymentSmsAutoApply.service").apply({
+            inboxId: result.insertId, deviceId, message, parsed, receivedAt
+        });
+    }
+    const applied = auto.auto_status === "applied";
+    return { id: result.insertId, duplicate,
+        parsed, candidate_count: candidates.length, review_required: !applied, payment_applied: applied, auto };
 }
 module.exports = { ingest, parseSms, isAcceptableSms };

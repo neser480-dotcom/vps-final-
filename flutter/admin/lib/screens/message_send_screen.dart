@@ -39,14 +39,18 @@ class _MessageSendScreenState extends State<MessageSendScreen>{
     actions:[IconButton(onPressed:_loadAreas,icon:const Icon(Icons.refresh))],
     body:_loading?const Center(child:CircularProgressIndicator()):_error!=null?Center(child:Text(_error!)):
     ListView(padding:const EdgeInsets.all(14),children:[
-      DropdownButtonFormField<String>(value:_messageType,decoration:const InputDecoration(labelText:'Message Type'),items:const [DropdownMenuItem(value:'text',child:Text('Text')),DropdownMenuItem(value:'voice',child:Text('Voice'))],onChanged:(v)=>setState(()=>_messageType=v??'text')),
+      DropdownButtonFormField<String>(initialValue:_messageType,decoration:const InputDecoration(labelText:'Message Type'),items:const [DropdownMenuItem(value:'text',child:Text('Text')),DropdownMenuItem(value:'voice',child:Text('Voice'))],onChanged:(v)=>setState(()=>_messageType=v??'text')),
       const SizedBox(height:8),
-      DropdownButtonFormField<String>(value:_sendType,decoration:const InputDecoration(labelText:'Sending Channel'),items:const [DropdownMenuItem(value:'non_masking',child:Text('Non Masking')),DropdownMenuItem(value:'masking',child:Text('Masking')),DropdownMenuItem(value:'fixed',child:Text('Fixed Number'))],onChanged:(v)=>setState(()=>_sendType=v??'non_masking')),
+      DropdownButtonFormField<String>(initialValue:_sendType,decoration:const InputDecoration(labelText:'Sending Channel'),items:const [DropdownMenuItem(value:'non_masking',child:Text('Non Masking')),DropdownMenuItem(value:'masking',child:Text('Masking')),DropdownMenuItem(value:'fixed',child:Text('Fixed Number'))],onChanged:(v)=>setState(()=>_sendType=v??'non_masking')),
       const Divider(height:24),
       SwitchListTile(title:const Text('All Areas'),value:_allAreas,onChanged:(v)=>setState(()=>_allAreas=v)),
       if(!_allAreas)for(final a in _areas)Card(child:ExpansionTile(title:CheckboxListTile(value:_areaIds.contains((a['id'] as num).toInt()),title:Text('${a['name']??''}'),controlAffinity:ListTileControlAffinity.leading,onChanged:(v)=>setState((){final id=(a['id'] as num).toInt();if(v==true){_areaIds.add(id);for(final sub in (a['subs'] as List? ?? [])){_subIds.add((sub['id'] as num).toInt());}}else{_areaIds.remove(id);for(final sub in (a['subs'] as List? ?? [])){_subIds.remove((sub['id'] as num).toInt());}}})),
-        children:[for(final sub in (a['subs'] as List? ?? []))CheckboxListTile(dense:true,title:Text('${sub['name']??''}'),value:_subIds.contains((sub['id'] as num).toInt()),onChanged:(v)=>setState((){final id=(sub['id'] as num).toInt();if(v==true)_subIds.add(id);else _subIds.remove(id);} ))])),
-      DropdownButtonFormField<String>(value:_status,decoration:const InputDecoration(labelText:'Customer Filter'),items:[for(final x in _statuses)DropdownMenuItem(value:x.$1,child:Text(x.$2))],onChanged:(v)=>setState(()=>_status=v??'all')),
+        children:[for(final sub in (a['subs'] as List? ?? []))CheckboxListTile(dense:true,title:Text('${sub['name']??''}'),value:_subIds.contains((sub['id'] as num).toInt()),onChanged:(v)=>setState((){final id=(sub['id'] as num).toInt();if(v==true) {
+          _subIds.add(id);
+        } else {
+          _subIds.remove(id);
+        }} ))])),
+      DropdownButtonFormField<String>(initialValue:_status,decoration:const InputDecoration(labelText:'Customer Filter'),items:[for(final x in _statuses)DropdownMenuItem(value:x.$1,child:Text(x.$2))],onChanged:(v)=>setState(()=>_status=v??'all')),
       if(_status=='expiring')TextField(controller:_days,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Days until expiry')),
       if(_status=='bill_date')ListTile(title:Text(_billDate==null?'Choose bill date':'Bill date: ${_billDate!.toIso8601String().substring(0,10)}'),trailing:const Icon(Icons.calendar_month),onTap:()async{final d=await showDatePicker(context:context,firstDate:DateTime(2020),lastDate:DateTime(2100),initialDate:_billDate??DateTime.now());if(d!=null)setState(()=>_billDate=d);}),
       const SizedBox(height:12),Text('Available variables: ${_vars.join(', ')}',style:const TextStyle(color:Colors.grey)),

@@ -399,7 +399,14 @@ router.get("/pay/options", async (req, res) => {
             } catch (e) { if (!(e instanceof pg.CheckoutError)) throw e; }
         }
         const bal = money(c.balance);
-        res.json({ success: true, gateways, amount, due: bal < 0 ? -bal : 0, monthly_bill: money(c.monthly_bill) });
+        /* No merchant account: customer sends money by hand, ID as reference (SMS auto-apply) */
+        const manual = {};
+        for (const [key, env] of [["bkash", "PAYMENT_MANUAL_BKASH"], ["nagad", "PAYMENT_MANUAL_NAGAD"], ["rocket", "PAYMENT_MANUAL_ROCKET"]]) {
+            const n = String(process.env[env] || "").replace(/[^0-9+]/g, "").slice(0, 16);
+            if (n) manual[key] = n;
+        }
+        res.json({ success: true, gateways, amount, due: bal < 0 ? -bal : 0, monthly_bill: money(c.monthly_bill),
+            customer_id: c.customer_id, manual });
     } catch (e) { payError(res, e, "MOBILE PAY OPTIONS:"); }
 });
 

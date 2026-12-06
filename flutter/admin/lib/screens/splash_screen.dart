@@ -78,8 +78,8 @@ class _SplashScreenState extends State<SplashScreen> {
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
-        pageBuilder: (_, __, ___) => const DashboardScreen(),
-        transitionsBuilder: (_, a, __, child) =>
+        pageBuilder: (_, _, _) => const DashboardScreen(),
+        transitionsBuilder: (_, a, _, child) =>
             FadeTransition(opacity: a, child: child),
         transitionDuration: const Duration(milliseconds: 250),
       ),

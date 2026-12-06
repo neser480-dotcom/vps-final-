@@ -83,13 +83,13 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
           TextField(controller: name, decoration: InputDecoration(labelText: tr('গ্রাহকের নাম *', 'Customer Name *'))),
           TextField(controller: subject, decoration: InputDecoration(labelText: tr('বিষয়', 'Subject'))),
           TextField(controller: message, minLines: 2, maxLines: 4, decoration: InputDecoration(labelText: tr('সমস্যার বিবরণ *', 'Message *'))),
-          DropdownButtonFormField<int?>(value: staffId, decoration: InputDecoration(labelText: tr('দায়িত্বপ্রাপ্ত স্টাফ', 'Assign Staff')),
+          DropdownButtonFormField<int?>(initialValue: staffId, decoration: InputDecoration(labelText: tr('দায়িত্বপ্রাপ্ত স্টাফ', 'Assign Staff')),
             items: [const DropdownMenuItem<int?>(value: null, child: Text('Unassigned')), ..._staff.map((e) => DropdownMenuItem<int?>(value: (e['id'] as num).toInt(), child: Text(_ticketText(e['name']))))],
             onChanged: (v) => setDialog(() => staffId = v)),
-          DropdownButtonFormField<int?>(value: categoryId, decoration: InputDecoration(labelText: tr('ক্যাটাগরি', 'Category')),
+          DropdownButtonFormField<int?>(initialValue: categoryId, decoration: InputDecoration(labelText: tr('ক্যাটাগরি', 'Category')),
             items: [const DropdownMenuItem<int?>(value: null, child: Text('No Category')), ..._categories.map((e) => DropdownMenuItem<int?>(value: (e['id'] as num).toInt(), child: Text(_ticketText(e['name']))))],
             onChanged: (v) => setDialog(() => categoryId = v)),
-          DropdownButtonFormField<String>(value: type, decoration: InputDecoration(labelText: tr('অগ্রাধিকার', 'Priority')),
+          DropdownButtonFormField<String>(initialValue: type, decoration: InputDecoration(labelText: tr('অগ্রাধিকার', 'Priority')),
             items: const [DropdownMenuItem(value: 'High', child: Text('High')), DropdownMenuItem(value: 'Medium', child: Text('Medium')), DropdownMenuItem(value: 'Low', child: Text('Low'))],
             onChanged: (v) => setDialog(() => type = v ?? 'Medium')),
         ])),
@@ -110,8 +110,8 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
         'subject': subject.text.trim(),
         'message': message.text.trim(),
         'ticket_type': type,
-        if (staffId != null) 'staff_id': staffId,
-        if (categoryId != null) 'category_id': categoryId,
+        'staff_id': ?staffId,
+        'category_id': ?categoryId,
       }, superAdmin: widget.superAdmin, companyId: _companyId);
       await _load();
     } catch (e) {
@@ -168,7 +168,7 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
       builder: (context) => StatefulBuilder(builder: (context, setDialog) => AlertDialog(
         title: Text(tr('টিকিটের অবস্থা পরিবর্তন', 'Update Ticket Status')),
         content: DropdownButtonFormField<String>(
-          value: statuses.containsKey(selected) ? selected : 'open',
+          initialValue: statuses.containsKey(selected) ? selected : 'open',
           items: statuses.entries.map((e) => DropdownMenuItem(value: e.key, child: Text(e.value))).toList(),
           onChanged: (v) { if (v != null) setDialog(() => selected = v); },
         ),
@@ -194,13 +194,13 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
     final ok = await showDialog<bool>(context: context, builder: (ctx) => StatefulBuilder(builder: (ctx, setDialog) => AlertDialog(
       title: Text(tr('টিকিট Assign / Update', 'Assign / Update Ticket')),
       content: Column(mainAxisSize: MainAxisSize.min, children: [
-        DropdownButtonFormField<int?>(value: staffId, decoration: InputDecoration(labelText: 'Staff'),
+        DropdownButtonFormField<int?>(initialValue: staffId, decoration: InputDecoration(labelText: 'Staff'),
           items: [const DropdownMenuItem<int?>(value: null, child: Text('Unassigned')), ..._staff.map((e) => DropdownMenuItem<int?>(value: (e['id'] as num).toInt(), child: Text(_ticketText(e['name']))))],
           onChanged: (v) => setDialog(() => staffId = v)),
-        DropdownButtonFormField<int?>(value: categoryId, decoration: InputDecoration(labelText: 'Category'),
+        DropdownButtonFormField<int?>(initialValue: categoryId, decoration: InputDecoration(labelText: 'Category'),
           items: [const DropdownMenuItem<int?>(value: null, child: Text('No Category')), ..._categories.map((e) => DropdownMenuItem<int?>(value: (e['id'] as num).toInt(), child: Text(_ticketText(e['name']))))],
           onChanged: (v) => setDialog(() => categoryId = v)),
-        DropdownButtonFormField<String>(value: ['High','Medium','Low'].contains(type) ? type : 'Medium', decoration: InputDecoration(labelText: 'Priority'),
+        DropdownButtonFormField<String>(initialValue: ['High','Medium','Low'].contains(type) ? type : 'Medium', decoration: InputDecoration(labelText: 'Priority'),
           items: const [DropdownMenuItem(value: 'High', child: Text('High')), DropdownMenuItem(value: 'Medium', child: Text('Medium')), DropdownMenuItem(value: 'Low', child: Text('Low'))],
           onChanged: (v) => setDialog(() => type = v ?? 'Medium')),
       ]),
@@ -209,8 +209,8 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
     if (ok != true) return;
     try {
       await ApiService.assignSupportTicket((ticket['id'] as num).toInt(), {
-        if (staffId != null) 'staff_id': staffId,
-        if (categoryId != null) 'category_id': categoryId,
+        'staff_id': ?staffId,
+        'category_id': ?categoryId,
         'ticket_type': type,
       }, superAdmin: widget.superAdmin, companyId: _companyId);
       await _load();
@@ -249,7 +249,7 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
         const SizedBox(height: 5),
         Text(_ticketText(t['message']), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13)),
         const SizedBox(height: 5),
-        Text(_ticketText(t['staff_name'], 'Unassigned') + ' · ' + _ticketText(t['ticket_type'], 'Medium'), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+        Text('${_ticketText(t['staff_name'], 'Unassigned')} · ${_ticketText(t['ticket_type'], 'Medium')}', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
         Text(_ticketText(t['created_at']).replaceFirst('T', ' ').split('.').first, style: const TextStyle(fontSize: 11, color: AppColors.muted)),
         Wrap(spacing: 8, children: [
           TextButton.icon(onPressed: () => _changeStatus(t), icon: const Icon(Icons.sync_alt), label: Text(tr('স্ট্যাটাস', 'Status'))),
@@ -278,7 +278,7 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
       onRefresh: _load,
       child: ListView.separated(
         itemCount: _items.length,
-        separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.line),
+        separatorBuilder: (_, _) => const Divider(height: 1, color: AppColors.line),
         itemBuilder: (_, i) => _ticket(_items[i]),
       ),
     );
@@ -297,7 +297,7 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
       if (widget.superAdmin) Padding(
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
         child: DropdownButtonFormField<int>(
-          value: _companies.any((c) => (c['company_id'] as num).toInt() == _companyId) ? _companyId : null,
+          initialValue: _companies.any((c) => (c['company_id'] as num).toInt() == _companyId) ? _companyId : null,
           decoration: const InputDecoration(labelText: 'ISP Company', border: OutlineInputBorder(), isDense: true),
           items: [for (final c in _companies) DropdownMenuItem(value: (c['company_id'] as num).toInt(), child: Text('${c['company_name'] ?? c['owner_name'] ?? 'Company'} (#${c['company_id']})'))],
           onChanged: (v) { if (v != null) { setState(() => _companyId = v); _load(); } },
@@ -319,7 +319,7 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: DropdownButtonFormField<String>(
-          value: _status,
+          initialValue: _status,
           decoration: InputDecoration(labelText: tr('স্ট্যাটাস', 'Status'), border: const OutlineInputBorder(), isDense: true),
           items: const [
             DropdownMenuItem(value: '', child: Text('All')),

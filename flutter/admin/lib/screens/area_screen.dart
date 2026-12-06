@@ -118,7 +118,7 @@ class _AreaScreenState extends State<AreaScreen> {
             }
             return ListView.separated(
               itemCount: list.length,
-              separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.line),
+              separatorBuilder: (_, _) => const Divider(height: 1, color: AppColors.line),
               itemBuilder: (_, i) {
                 final a = list[i];
                 return ListTile(

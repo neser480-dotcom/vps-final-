@@ -288,7 +288,7 @@ class _ActiveCustomersScreenState extends State<ActiveCustomersScreen> {
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
         itemCount: _rows.length + 1,
-        separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.line),
+        separatorBuilder: (_, _) => const Divider(height: 1, color: AppColors.line),
         itemBuilder: (_, i) {
           if (i == _rows.length) {
             if (_page >= _totalPages) {

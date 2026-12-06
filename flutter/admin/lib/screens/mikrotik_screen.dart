@@ -516,7 +516,7 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
                 : ListView.separated(
                     shrinkWrap: true,
                     itemCount: items.length,
-                    separatorBuilder: (_, __) => const Divider(),
+                    separatorBuilder: (_, _) => const Divider(),
                     itemBuilder: (context, index) {
                       final p = items[index];
                       return ListTile(
@@ -656,7 +656,7 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
                 : ListView.separated(
                     shrinkWrap: true,
                     itemCount: customers.length,
-                    separatorBuilder: (_, __) => const Divider(height: 1),
+                    separatorBuilder: (_, _) => const Divider(height: 1),
                     itemBuilder: (context, index) {
                       final c = customers[index];
                       return ListTile(

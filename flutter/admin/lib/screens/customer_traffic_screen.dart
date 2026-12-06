@@ -471,7 +471,7 @@ class _MonthlyTabState extends State<_MonthlyTab>
                         child: ListView.separated(
                           physics: const AlwaysScrollableScrollPhysics(),
                           itemCount: shown.length,
-                          separatorBuilder: (_, __) =>
+                          separatorBuilder: (_, _) =>
                               const Divider(height: 1, color: AppColors.line),
                           itemBuilder: (_, i) {
                             final c = shown[i];

@@ -174,7 +174,7 @@ class _OltListScreenState extends State<OltListScreen> {
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
         itemCount: _items.length,
-        separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.line),
+        separatorBuilder: (_, _) => const Divider(height: 1, color: AppColors.line),
         itemBuilder: (_, i) {
           final o = _items[i];
           final total = numOf(o['onu_total']).toInt();
@@ -723,7 +723,7 @@ class _OnuListPageState extends State<OnuListPage> {
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
         itemCount: _items.length,
-        separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.line),
+        separatorBuilder: (_, _) => const Divider(height: 1, color: AppColors.line),
         itemBuilder: (_, i) {
           final o = _items[i];
           final customer = _s(o['customer_name'], _s(o['name']));

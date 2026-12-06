@@ -109,7 +109,11 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
           : <String, dynamic>{};
       if (!mounted) return;
       setState(() {
-        if (reset) _rows = list; else _rows.addAll(list);
+        if (reset) {
+          _rows = list;
+        } else {
+          _rows.addAll(list);
+        }
         final pages = int.tryParse('${pagination['totalPages'] ?? ''}') ?? 1;
         _hasMore = (widget.module == 'other_customers' ||
             widget.module == 'reseller_collection') && _page < pages;
@@ -275,7 +279,7 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
                 children: [
                   if (widget.module == 'bandwidth_resellers')
                     DropdownButtonFormField<int>(
-                      value: selectedBandwidthId,
+                      initialValue: selectedBandwidthId,
                       isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Bandwidth Item (optional)',
@@ -293,7 +297,7 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
                   if (widget.module == 'bandwidth_resellers') const SizedBox(height: 10),
                   if (widget.module == 'bandwidth_collections')
                     DropdownButtonFormField<int>(
-                      value: selectedResellerId,
+                      initialValue: selectedResellerId,
                       isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Bandwidth Reseller',
@@ -535,7 +539,7 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
               child: ListView.separated(
                 physics: const AlwaysScrollableScrollPhysics(),
                 itemCount: rows.length + (_hasMore ? 1 : 0),
-                separatorBuilder: (_, __) => const Divider(height: 1),
+                separatorBuilder: (_, _) => const Divider(height: 1),
                 itemBuilder: (context, i) {
                   if (i >= rows.length) {
                     return Center(child: TextButton(
