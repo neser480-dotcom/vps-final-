@@ -103,6 +103,14 @@ class _AppDrawerState extends State<AppDrawer> {
     _Entry('netfee_bill', 'Amader Bill', Icons.receipt_long_outlined),
     _Entry('last_bill', 'Last Bill', Icons.receipt_long_outlined),
     _Entry('package_upgrade', 'Package Upgrade', Icons.upgrade),
+    _Entry('other_customers', 'Other Customers', Icons.people_alt_outlined),
+    _Entry('reseller_collection', 'Reseller Collection', Icons.receipt_long),
+    _Entry('bandwidth_items', 'Bandwidth', Icons.speed),
+    _Entry('bandwidth_resellers', 'Bandwidth Reseller', Icons.hub),
+    _Entry('bandwidth_collections', 'Bandwidth Collection', Icons.payments_outlined),
+    _Entry('support_numbers', 'Support Numbers', Icons.support_agent),
+    _Entry('package_changes', 'Package Change Requests', Icons.swap_horiz),
+    _Entry('invoices', 'Invoices', Icons.receipt_long_outlined),
   ];
 
   static const _superAdminGroups = [

@@ -47,10 +47,21 @@ import 'message_template_screen.dart';
 import 'message_log_screen.dart';
 import 'customer_notifications_screen.dart';
 import 'deposit_report_screen.dart';
+import 'web_modules_screen.dart';
 
 /// ড্রয়ারের key অনুযায়ী পেজ। নতুন পেজ বানালে এখানে যোগ করুন।
 Widget screenFor(String key) {
   switch (key) {
+    case 'other_customers':
+    case 'bandwidth_items':
+    case 'bandwidth_resellers':
+    case 'bandwidth_collections':
+    case 'support_numbers':
+    case 'package_changes':
+    case 'invoices':
+    case 'reseller_collection':
+    case 'tutorial':
+      return WebModuleScreen(module: key);
     case 'support_tickets':
       return const SupportTicketsScreen();
     case 'sa_support_tickets':

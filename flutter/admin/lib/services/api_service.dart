@@ -932,6 +932,76 @@ class ApiService {
       });
 
 
+
+  // Native Flutter counterparts for Web Admin modules.
+  static Future<Map<String, dynamic>> webModuleList(
+    String module, {String search = '', int page = 1, int limit = 100,
+    String resellerId = '', String fromDate = '', String toDate = ''}
+  ) => _run(() async {
+    final paths = <String, String>{
+      'other_customers': '/admin/web/other-customers',
+      'bandwidth_items': '/admin/web/bandwidth/items',
+      'bandwidth_resellers': '/admin/web/bandwidth/resellers',
+      'bandwidth_collections': '/admin/web/bandwidth/collections',
+      'support_numbers': '/admin/web/support/numbers',
+      'package_changes': '/admin/web/support/package-changes',
+      'invoices': '/admin/web/invoices',
+      'reseller_collection': '/admin/web/reseller-collection',
+      'bandwidth_reseller_options': '/admin/web/bandwidth/resellers',
+    };
+    final path = paths[module];
+    if (path == null) throw Exception('Unknown module: $module');
+    final r = await ApiClient.dio.get(path, queryParameters: {
+      if (search.isNotEmpty) 'search': search,
+      if (module == 'other_customers' || module == 'reseller_collection') ...{
+        'page': page, 'limit': limit,
+      },
+      if (resellerId.isNotEmpty) 'reseller_id': resellerId,
+      if (fromDate.isNotEmpty) 'from_date': fromDate,
+      if (toDate.isNotEmpty) 'to_date': toDate,
+    });
+    return Map<String, dynamic>.from(r.data);
+  });
+
+  static Future<Map<String, dynamic>> webModuleInvoice(int id) => _run(() async {
+    final r = await ApiClient.dio.get('/admin/web/invoices/$id');
+    return Map<String, dynamic>.from(r.data);
+  });
+
+  static Future<void> webModuleSave(String module, Map<String, dynamic> body,
+      {int? id}) => _run(() async {
+    final paths = <String, String>{
+      'bandwidth_items': '/admin/web/bandwidth/items',
+      'bandwidth_resellers': '/admin/web/bandwidth/resellers',
+      'bandwidth_collections': '/admin/web/bandwidth/collections',
+      'support_numbers': '/admin/web/support/numbers',
+    };
+    final path = paths[module];
+    if (path == null) throw Exception('This module cannot be edited.');
+    if (id != null && module == 'bandwidth_items') {
+      await ApiClient.dio.put('$path/$id', data: body);
+    } else {
+      await ApiClient.dio.post(path, data: body);
+    }
+  });
+
+  static Future<void> webModuleDelete(String module, int id) => _run(() async {
+    final paths = <String, String>{
+      'bandwidth_items': '/admin/web/bandwidth/items',
+      'bandwidth_resellers': '/admin/web/bandwidth/resellers',
+      'support_numbers': '/admin/web/support/numbers',
+    };
+    final path = paths[module];
+    if (path == null) throw Exception('This module cannot be deleted.');
+    await ApiClient.dio.delete('$path/$id');
+  });
+
+  static Future<void> decidePackageChange(int id, String action, String source) =>
+      _run(() async {
+        await ApiClient.dio.patch('/admin/web/support/package-changes/$id/action',
+            data: {'action': action, 'source': source});
+      });
+
   // Reseller management (Web reseller portal reused by mobile backend).
   static Future<Map<String, dynamic>> resellers({String search = ''}) =>
       _run(() async {

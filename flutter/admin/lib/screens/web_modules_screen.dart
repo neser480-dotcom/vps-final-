@@ -1,0 +1,540 @@
+import 'dart:async';
+import 'package:material_ui/material_ui.dart';
+import '../core/format.dart';
+import '../services/api_service.dart';
+import '../widgets/admin_scaffold.dart';
+
+class WebModuleScreen extends StatefulWidget {
+  final String module;
+  const WebModuleScreen({super.key, required this.module});
+
+  @override
+  State<WebModuleScreen> createState() => _WebModuleScreenState();
+}
+
+class _WebModuleScreenState extends State<WebModuleScreen> {
+  final _search = TextEditingController();
+  Timer? _debounce;
+  List<Map<String, dynamic>> _rows = [];
+  List<Map<String, dynamic>> _bandwidthOptions = [];
+  bool _loading = false;
+  bool _hasMore = false;
+  int _page = 1;
+  int _tab = 0;
+  String? _error;
+
+  String get _title => const {
+    'other_customers': 'Other Customers',
+    'bandwidth_items': 'Bandwidth',
+    'bandwidth_resellers': 'Bandwidth Reseller',
+    'bandwidth_collections': 'Bandwidth Collection',
+    'support_numbers': 'Support Numbers',
+    'package_changes': 'Package Change Requests',
+    'invoices': 'Invoices',
+    'reseller_collection': 'Reseller Collection',
+    'tutorial': 'Tutorial',
+  }[widget.module] ?? 'Admin';
+
+  bool get _canAdd => const {
+    'bandwidth_items', 'bandwidth_resellers', 'bandwidth_collections', 'support_numbers'
+  }.contains(widget.module);
+
+  @override
+  void initState() {
+    super.initState();
+    _load(reset: true);
+    if (widget.module == 'bandwidth_resellers' ||
+        widget.module == 'bandwidth_collections') {
+      _loadBandwidthOptions();
+    }
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadBandwidthOptions() async {
+    try {
+      final d = await ApiService.webModuleList('bandwidth_items');
+      final raw = d['data'] is List ? d['data'] as List : const [];
+      if (!mounted) return;
+      setState(() => _bandwidthOptions =
+          raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList());
+    } catch (_) {}
+  }
+
+  Future<void> _load({bool reset = false}) async {
+    if (_loading) return;
+    if (reset) {
+      _page = 1;
+      _rows = [];
+      _hasMore = false;
+      _error = null;
+    } else if (!_hasMore) {
+      return;
+    }
+    setState(() => _loading = true);
+    try {
+      final d = await ApiService.webModuleList(
+        widget.module,
+        search: _search.text.trim(),
+        page: _page,
+        limit: widget.module == 'other_customers' ? 500 : 100,
+      );
+      final List raw;
+      if (widget.module == 'invoices') {
+        raw = d['rows'] is List ? d['rows'] as List : const [];
+      } else if (widget.module == 'reseller_collection') {
+        raw = d['collections'] is List ? d['collections'] as List : const [];
+      } else {
+        raw = d['data'] is List ? d['data'] as List : const [];
+      }
+      final list = raw.whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e)).toList();
+      final pagination = d['pagination'] is Map
+          ? Map<String, dynamic>.from(d['pagination'])
+          : <String, dynamic>{};
+      if (!mounted) return;
+      setState(() {
+        if (reset) _rows = list; else _rows.addAll(list);
+        final pages = int.tryParse('${pagination['totalPages'] ?? ''}') ?? 1;
+        _hasMore = (widget.module == 'other_customers' ||
+            widget.module == 'reseller_collection') && _page < pages;
+        _page++;
+        _error = null;
+      });
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  String _s(Map<String, dynamic> r, String key, [String fallback = '—']) {
+    final v = r[key];
+    if (v == null || v.toString().trim().isEmpty) return fallback;
+    return v.toString();
+  }
+
+  String _money(dynamic value) => '৳${numOf(value).toStringAsFixed(2)}';
+
+  List<Map<String, dynamic>> get _visibleRows {
+    if (widget.module != 'other_customers') return _rows;
+    final now = DateTime.now();
+    return _rows.where((r) {
+      final status = _s(r, 'status', '').toLowerCase();
+      final payment = _s(r, 'payment_status', 'unpaid').toLowerCase();
+      if (_tab == 0) {
+        final created = DateTime.tryParse(_s(r, 'created_at', ''));
+        return created != null && created.year == now.year && created.month == now.month;
+      }
+      if (_tab == 1) return status == 'inactive';
+      return payment == 'unpaid' && status != 'inactive';
+    }).toList();
+  }
+
+  String _rowTitle(Map<String, dynamic> r) {
+    switch (widget.module) {
+      case 'other_customers':
+        return _s(r, 'name', _s(r, 'customer_name'));
+      case 'bandwidth_items':
+        return _s(r, 'name');
+      case 'bandwidth_resellers':
+        return _s(r, 'reseller_name');
+      case 'bandwidth_collections':
+        return _s(r, 'reseller_name');
+      case 'support_numbers':
+        return _s(r, 'name');
+      case 'package_changes':
+        return '${_s(r, 'customer_name')} (#${_s(r, 'customer_id')})';
+      case 'invoices':
+        return '${_s(r, 'user_name', _s(r, 'name'))} · #${_s(r, 'id')}';
+      case 'reseller_collection':
+        final info = r['name_info'] is Map
+            ? Map<String, dynamic>.from(r['name_info'])
+            : <String, dynamic>{};
+        return _s(info, 'name', 'Customer #${_s(r, 'customer_id')}');
+      case 'tutorial':
+        return 'Tutorial';
+      default:
+        return _s(r, 'name');
+    }
+  }
+
+  String _rowSubtitle(Map<String, dynamic> r) {
+    switch (widget.module) {
+      case 'other_customers':
+        return [
+          _s(r, 'customer_id', ''),
+          _s(r, 'phone', ''),
+          _s(r, 'package_name', ''),
+          _s(r, 'status', ''),
+          _s(r, 'payment_status', ''),
+        ].where((v) => v.isNotEmpty).join(' · ');
+      case 'bandwidth_items':
+        return '${_s(r, 'category')} · ${_s(r, 'unit_rate', '0')} / ${_s(r, 'unit', 'Mbps')} · ${_s(r, 'status')}';
+      case 'bandwidth_resellers':
+        return '${_s(r, 'phone')} · ${_s(r, 'bandwidth_name')} · ${_s(r, 'allocated_mbps', '0')} Mbps · Due ${_money(r['due_amount'])}';
+      case 'bandwidth_collections':
+        return '${_s(r, 'bandwidth_name')} · ${_s(r, 'payment_method')} · ${_money(r['amount'])} · ${_s(r, 'collected_at')}';
+      case 'support_numbers':
+        return '${_s(r, 'mobile')} · ${_s(r, 'start_time')} - ${_s(r, 'end_time')}';
+      case 'package_changes':
+        return '${_s(r, 'mobile')} · ${_s(r, 'previous_package')} → ${_s(r, 'requested_package')} · ${_s(r, 'status')}';
+      case 'invoices':
+        return '${_s(r, 'type')} · ${_s(r, 'message_type')} · ${_money(r['amount'])} · ${_s(r, 'status')}';
+      case 'reseller_collection':
+        final info = r['name_info'] is Map
+            ? Map<String, dynamic>.from(r['name_info'])
+            : <String, dynamic>{};
+        final pkg = r['package_bill'] is Map
+            ? Map<String, dynamic>.from(r['package_bill'])
+            : <String, dynamic>{};
+        return '${_s(info, 'pppoe', '')} · ${_s(info, 'area', '')} · ${_money(r['collected'])} · ${_s(r, 'date')}';
+      default:
+        return '';
+    }
+  }
+
+  Future<void> _message(String message) async {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _openForm([Map<String, dynamic>? row]) async {
+    final fields = <String, TextEditingController>{};
+    final specs = switch (widget.module) {
+      'bandwidth_items' => const [
+        ('name', 'Bandwidth Name'), ('category', 'Category'),
+        ('unit_rate', 'Rate per Unit'), ('unit', 'Unit (Mbps/Gbps)'),
+        ('status', 'Status (active/inactive)'),
+      ],
+      'bandwidth_resellers' => const [
+        ('reseller_name', 'Reseller Name'), ('phone', 'Phone'),
+        ('nid_no', 'NID'), ('address', 'Address'), ('email', 'Email'),
+        ('allocated_mbps', 'Allocated Mbps'), ('rate_per_mbps', 'Rate per Mbps'),
+        ('due_amount', 'Opening Due'), ('nttn_info', 'NTTN Info'),
+        ('scr_or_link_id', 'SCR / Link ID'), ('activation_date', 'Activation Date (YYYY-MM-DD)'),
+      ],
+      'support_numbers' => const [
+        ('name', 'Contact Name'), ('mobile', 'Mobile'),
+        ('start_time', 'Start Time (HH:MM)'), ('end_time', 'End Time (HH:MM)'),
+      ],
+      'bandwidth_collections' => const [
+        ('reseller_id', 'Reseller ID'), ('amount', 'Collection Amount'),
+        ('payment_method', 'Payment Method'), ('reference_no', 'Reference No'),
+        ('note', 'Note'),
+      ],
+      _ => const <(String, String)>[],
+    };
+    for (final spec in specs) {
+      fields[spec.$1] = TextEditingController(text: row == null ? '' : _s(row, spec.$1, ''));
+    }
+    if (widget.module == 'bandwidth_items') {
+      fields['category']!.text = fields['category']!.text.isEmpty ? 'General' : fields['category']!.text;
+      fields['unit']!.text = fields['unit']!.text.isEmpty ? 'Mbps' : fields['unit']!.text;
+      fields['status']!.text = fields['status']!.text.isEmpty ? 'active' : fields['status']!.text;
+    }
+    if (widget.module == 'support_numbers') {
+      fields['start_time']!.text = fields['start_time']!.text.isEmpty ? '09:00' : fields['start_time']!.text;
+      fields['end_time']!.text = fields['end_time']!.text.isEmpty ? '18:00' : fields['end_time']!.text;
+    }
+    bool saving = false;
+    final ok = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, refresh) => AlertDialog(
+          title: Text(row == null ? 'Add $_title' : 'Edit $_title'),
+          content: SizedBox(
+            width: 460,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final spec in specs) ...[
+                    TextField(
+                      controller: fields[spec.$1],
+                      maxLines: spec.$1 == 'address' || spec.$1 == 'note' ? 2 : 1,
+                      keyboardType: const ['unit_rate','allocated_mbps','rate_per_mbps','due_amount','amount','reseller_id'].contains(spec.$1)
+                          ? TextInputType.number
+                          : TextInputType.text,
+                      decoration: InputDecoration(
+                        labelText: spec.$2,
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  if (widget.module == 'bandwidth_collections')
+                    const Text('Reseller ID তালিকা থেকে দেখে দিন; এটি Bandwidth Reseller-এর ID।',
+                        style: TextStyle(fontSize: 12, color: Colors.grey)),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: saving ? null : () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: saving ? null : () async {
+                final body = <String, dynamic>{};
+                for (final entry in fields.entries) {
+                  body[entry.key] = entry.value.text.trim();
+                }
+                for (final k in ['unit_rate','allocated_mbps','rate_per_mbps','due_amount','amount','reseller_id']) {
+                  if (body.containsKey(k)) body[k] = num.tryParse('${body[k]}') ?? 0;
+                }
+                refresh(() => saving = true);
+                try {
+                  await ApiService.webModuleSave(widget.module, body,
+                      id: row == null ? null : int.tryParse('${row['id']}'));
+                  if (dialogContext.mounted) Navigator.pop(dialogContext, true);
+                } catch (e) {
+                  refresh(() => saving = false);
+                  _message(e.toString().replaceFirst('Exception: ', ''));
+                }
+              },
+              child: Text(saving ? 'Saving…' : 'Save'),
+            ),
+          ],
+        ),
+      ),
+    );
+    for (final c in fields.values) {
+      c.dispose();
+    }
+    if (ok == true) _load(reset: true);
+  }
+
+  Future<void> _delete(Map<String, dynamic> row) async {
+    final id = int.tryParse('${row['id']}') ?? 0;
+    if (id <= 0) return;
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Delete record?'),
+        content: Text(_rowTitle(row)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (yes != true) return;
+    try {
+      await ApiService.webModuleDelete(widget.module, id);
+      _load(reset: true);
+    } catch (e) {
+      _message(e.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
+  Future<void> _packageAction(Map<String, dynamic> row, String action) async {
+    final id = int.tryParse('${row['id']}') ?? 0;
+    if (id <= 0) return;
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(action == 'accepted' ? 'Accept package change?' : 'Reject package change?'),
+        content: Text('${_rowTitle(row)}\n${_s(row, 'requested_package')}'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(action == 'accepted' ? 'Accept' : 'Reject')),
+        ],
+      ),
+    );
+    if (yes != true) return;
+    try {
+      await ApiService.decidePackageChange(id, action, _s(row, 'source', 'legacy'));
+      _load(reset: true);
+    } catch (e) {
+      _message(e.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
+  Future<void> _invoiceDetail(Map<String, dynamic> row) async {
+    final id = int.tryParse('${row['id']}') ?? 0;
+    if (id <= 0) return;
+    try {
+      final d = await ApiService.webModuleInvoice(id);
+      final inv = d['invoice'] is Map ? Map<String, dynamic>.from(d['invoice']) : row;
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: Text('Invoice #${_s(inv, 'id')}'),
+          content: SizedBox(
+            width: 420,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final pair in <(String,String)>[
+                  ('Customer', 'user_name'), ('Username', 'username'),
+                  ('Type', 'type'), ('Message Type', 'message_type'),
+                  ('Amount', 'amount'), ('Status', 'status'),
+                  ('Invoice Date', 'invoice_date'), ('Due Date', 'due_date'),
+                  ('Paid Date', 'paid_date'),
+                ])
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Text('${pair.$1}: ${_s(inv, pair.$2)}'),
+                  ),
+              ],
+            ),
+          ),
+          actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Close'))],
+        ),
+      );
+    } catch (e) {
+      _message(e.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
+  void _onSearch(String _) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 350), () => _load(reset: true));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = _visibleRows;
+    return AdminScaffold(
+      current: widget.module,
+      title: _title,
+      actions: [
+        IconButton(onPressed: _loading ? null : () => _load(reset: true),
+            icon: const Icon(Icons.refresh)),
+        if (_canAdd)
+          IconButton(onPressed: () => _openForm(), icon: const Icon(Icons.add)),
+      ],
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+            child: TextField(
+              controller: _search,
+              onChanged: _onSearch,
+              decoration: InputDecoration(
+                hintText: 'Search $_title',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _search.text.isEmpty ? null : IconButton(
+                  onPressed: () { _search.clear(); _load(reset: true); },
+                  icon: const Icon(Icons.close)),
+                border: const OutlineInputBorder(),
+                isDense: true,
+              ),
+            ),
+          ),
+          if (widget.module == 'other_customers')
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              child: SegmentedButton<int>(
+                segments: const [
+                  ButtonSegment(value: 0, label: Text('New This Month')),
+                  ButtonSegment(value: 1, label: Text('Inactive')),
+                  ButtonSegment(value: 2, label: Text('Due')),
+                ],
+                selected: {_tab},
+                onSelectionChanged: (v) => setState(() => _tab = v.first),
+              ),
+            ),
+          if (_loading && _rows.isEmpty)
+            const Expanded(child: Center(child: CircularProgressIndicator()))
+          else if (_error != null && _rows.isEmpty)
+            Expanded(child: Center(child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text(_error!, textAlign: TextAlign.center),
+                TextButton(onPressed: () => _load(reset: true), child: const Text('Retry')),
+              ]),
+            )))
+          else if (widget.module == 'tutorial')
+            Expanded(child: ListView(
+              children: const [
+                _TutorialTile(title: 'Version how to use on mobile'),
+                _TutorialTile(title: 'Admin Panel Dashboard'),
+                _TutorialTile(title: 'Support Tutorial'),
+                _TutorialTile(title: 'Admin Panel Tutorial'),
+                _TutorialTile(title: 'Admin Panel Area'),
+                _TutorialTile(title: 'MikroTik Configuration'),
+                Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text('এই ভিডিওগুলোর জন্য Web Tutorial-এ একই placeholder YouTube ID দেওয়া আছে। আসল ভিডিও লিংক যোগ না হওয়া পর্যন্ত এখানে ভুল ভিডিও চালানো হবে না.',
+                    style: TextStyle(color: Colors.orange, fontSize: 13)),
+                ),
+              ],
+            ))
+          else
+            Expanded(child: RefreshIndicator(
+              onRefresh: () => _load(reset: true),
+              child: ListView.separated(
+                physics: const AlwaysScrollableScrollPhysics(),
+                itemCount: rows.length + (_hasMore ? 1 : 0),
+                separatorBuilder: (_, __) => const Divider(height: 1),
+                itemBuilder: (context, i) {
+                  if (i >= rows.length) {
+                    return Center(child: TextButton(
+                      onPressed: _loading ? null : () => _load(),
+                      child: const Text('Load More'),
+                    ));
+                  }
+                  final row = rows[i];
+                  final canDelete = const {'bandwidth_items','bandwidth_resellers','support_numbers'}.contains(widget.module);
+                  final actions = <PopupMenuEntry<String>>[];
+                  if (widget.module == 'bandwidth_items') {
+                    actions.add(const PopupMenuItem(value: 'edit', child: Text('Edit')));
+                  }
+                  if (canDelete) actions.add(const PopupMenuItem(value: 'delete', child: Text('Delete')));
+                  if (widget.module == 'package_changes' && _s(row, 'status').toLowerCase() == 'pending') {
+                    actions.add(const PopupMenuItem(value: 'accept', child: Text('Accept')));
+                    actions.add(const PopupMenuItem(value: 'reject', child: Text('Reject')));
+                  }
+                  return ListTile(
+                    leading: CircleAvatar(child: Icon(
+                      widget.module == 'invoices' ? Icons.receipt_long :
+                      widget.module == 'support_numbers' ? Icons.support_agent :
+                      widget.module == 'package_changes' ? Icons.swap_horiz :
+                      widget.module == 'other_customers' ? Icons.person :
+                      widget.module == 'reseller_collection' || widget.module == 'bandwidth_collections' ? Icons.payments :
+                      Icons.storage)),
+                    title: Text(_rowTitle(row), style: const TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Text(_rowSubtitle(row), maxLines: 3, overflow: TextOverflow.ellipsis),
+                    onTap: widget.module == 'invoices' ? () => _invoiceDetail(row) : null,
+                    trailing: actions.isEmpty ? null : PopupMenuButton<String>(
+                      onSelected: (v) {
+                        if (v == 'edit') _openForm(row);
+                        if (v == 'delete') _delete(row);
+                        if (v == 'accept') _packageAction(row, 'accepted');
+                        if (v == 'reject') _packageAction(row, 'rejected');
+                      },
+                      itemBuilder: (_) => actions,
+                    ),
+                  );
+                },
+              ),
+            )),
+          if (_loading && _rows.isNotEmpty)
+            const Padding(padding: EdgeInsets.all(10), child: LinearProgressIndicator()),
+        ],
+      ),
+    );
+  }
+}
+
+class _TutorialTile extends StatelessWidget {
+  final String title;
+  const _TutorialTile({required this.title});
+  @override
+  Widget build(BuildContext context) => const ListTile(
+    leading: Icon(Icons.play_circle_outline, color: Colors.blueGrey),
+    title: Text('Tutorial'),
+    subtitle: Text('Video link not configured'),
+  );
+}
