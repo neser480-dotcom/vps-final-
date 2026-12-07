@@ -229,10 +229,74 @@ class _SaPermissionsScreenState extends State<SaPermissionsScreen> {
     final role = _value(user, 'role');
 
     return [
-      name.isEmpty ? 'User #${user['id']}' : name,
+      name.isEmpty ? '${tr('ইউজার','User')} #${user['id']}' : name,
       if (username.isNotEmpty) username,
       if (role.isNotEmpty) role,
     ].join(' • ');
+  }
+
+  String _groupLabel(String value) {
+    const labels = <String, String>{
+      'Customer': 'গ্রাহক',
+      'MikroTik': 'MikroTik',
+      'Billing': 'বিলিং',
+      'Network': 'নেটওয়ার্ক',
+      'OLT': 'OLT',
+      'Reseller': 'রিসেলার',
+    };
+    return tr(labels[value] ?? value, value);
+  }
+
+  String _permissionLabel(String key) {
+    const labels = <String, String>{
+      'customer_id_auto_generate': 'গ্রাহক ID স্বয়ংক্রিয় তৈরি',
+      'area_management': 'এরিয়া পরিচালনা',
+      'bulk_area_edit': 'একসাথে এরিয়া পরিবর্তন',
+      'bulk_status_edit': 'একসাথে স্ট্যাটাস পরিবর্তন',
+      'bulk_auto_disable_edit': 'একসাথে অটো-ডিসেবল পরিবর্তন',
+      'bulk_package_edit': 'একসাথে প্যাকেজ পরিবর্তন',
+      'bulk_customer_delete': 'একসাথে গ্রাহক ডিলিট',
+      'bulk_customer_mikrotik_update': 'একসাথে MikroTik তথ্য আপডেট',
+      'customer_auto_connection': 'গ্রাহক অটো কানেকশন',
+      'bulk_customer_recharge': 'একসাথে গ্রাহক রিচার্জ',
+      'add_customer_with_mobile': 'মোবাইল নম্বর দিয়ে গ্রাহক যোগ',
+      'inactive_offline_customer_delete': 'নিষ্ক্রিয় অফলাইন গ্রাহক ডিলিট',
+      'unpaid_customer_bulk_sms': 'বকেয়া গ্রাহকদের SMS',
+      'show_customer_panel_package': 'কাস্টমার প্যানেলে প্যাকেজ দেখানো',
+      'customer_invoice': 'গ্রাহক ইনভয়েস',
+      'without_mikrotik_customer_minus_balance': 'MikroTik ছাড়া গ্রাহকের ব্যালেন্স কমানো',
+      'customer_portal': 'গ্রাহক পোর্টাল',
+      'mikrotik_add': 'MikroTik যোগ',
+      'mikrotik_delete': 'MikroTik ডিলিট',
+      'promise_date': 'প্রতিশ্রুতির তারিখ',
+      'report_delete': 'রিপোর্ট ডিলিট',
+      'expenditure_delete': 'খরচ ডিলিট',
+      'bulk_billing_cycle_edit': 'একসাথে বিলিং সাইকেল পরিবর্তন',
+      'bulk_promise_date_edit': 'একসাথে প্রতিশ্রুতির তারিখ পরিবর্তন',
+      'bulk_payment_status_edit': 'একসাথে পেমেন্ট স্ট্যাটাস পরিবর্তন',
+      'fixed_billing_cycle_date': 'নির্দিষ্ট বিলিং সাইকেল তারিখ',
+      'instant_recharge_bill_print': 'তাৎক্ষণিক রিচার্জ বিল প্রিন্ট',
+      'daily_recharge_feature': 'দৈনিক রিচার্জ সুবিধা',
+      'deposit_update': 'ডিপোজিট আপডেট',
+      'dashboard_probability_amount_with_new_customer': 'নতুন গ্রাহকসহ ড্যাশবোর্ডের সম্ভাব্য আয়',
+      'network_diagram': 'নেটওয়ার্ক ডায়াগ্রাম',
+      'network_monitoring': 'নেটওয়ার্ক মনিটরিং',
+      'traffic_monitoring': 'ট্রাফিক মনিটরিং',
+      'interface_monitor': 'ইন্টারফেস মনিটর',
+      'pole_box': 'পোল বক্স',
+      'olt_add': 'OLT যোগ',
+      'olt_user_monitoring': 'OLT ইউজার মনিটরিং',
+      'reseller_add': 'রিসেলার যোগ',
+      'multiple_manager': 'একাধিক ম্যানেজার',
+      'reseller_customer_bulk_status_edit': 'রিসেলারের গ্রাহকদের স্ট্যাটাস একসাথে পরিবর্তন',
+      'reseller_customer_bulk_promise_date_edit': 'রিসেলারের গ্রাহকদের প্রতিশ্রুতির তারিখ একসাথে পরিবর্তন',
+      'reseller_customer_bulk_billing_cycle_edit': 'রিসেলারের গ্রাহকদের বিলিং সাইকেল একসাথে পরিবর্তন',
+      'reseller_minus_balance': 'রিসেলারের ব্যালেন্স কমানো',
+      'reseller_customer_bulk_auto_connection_edit': 'রিসেলারের গ্রাহকদের অটো কানেকশন একসাথে পরিবর্তন',
+      'reseller_customer_bulk_area_edit': 'রিসেলারের গ্রাহকদের এরিয়া একসাথে পরিবর্তন',
+      'reseller_customer_bulk_payment_status_edit': 'রিসেলারের গ্রাহকদের পেমেন্ট স্ট্যাটাস একসাথে পরিবর্তন',
+    };
+    return tr(labels[key] ?? key.replaceAll('_', ' '), key.replaceAll('_', ' '));
   }
 
   Widget _permissionGroup(String title, List<String> keys) {
@@ -249,7 +313,7 @@ class _SaPermissionsScreenState extends State<SaPermissionsScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Text(
-                title,
+                _groupLabel(title),
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -259,7 +323,7 @@ class _SaPermissionsScreenState extends State<SaPermissionsScreen> {
             ...visible.map(
               (key) => SwitchListTile(
                 dense: true,
-                title: Text(key.replaceAll('_', ' ')),
+                title: Text(_permissionLabel(key)),
                 value: _enabled.contains(key),
                 onChanged: _canEdit && !_saving
                     ? (value) {
