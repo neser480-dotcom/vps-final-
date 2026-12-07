@@ -321,7 +321,7 @@ class _SaPaymentGatewaysScreenState extends State<SaPaymentGatewaysScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            const Text(
+            Text(
               tr('মার্চেন্ট অ্যাকাউন্ট','Merchant Account'),
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
             ),
