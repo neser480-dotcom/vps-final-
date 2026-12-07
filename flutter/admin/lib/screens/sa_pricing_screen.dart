@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/format.dart';
 import '../core/lang.dart';
 import '../core/theme.dart';
+import '../core/tr.dart';
 import '../services/api_service.dart';
 import '../widgets/admin_scaffold.dart';
 import '../widgets/lang_builder.dart';
@@ -299,7 +300,7 @@ class _SaPricingScreenState extends State<SaPricingScreen> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Pricing history — $companyName'),
+        title: Text('${tr('মূল্য পরিবর্তনের ইতিহাস','Pricing history')} — $companyName'),
         content: SizedBox(
           width: double.maxFinite,
           height: 440,
@@ -324,20 +325,20 @@ class _SaPricingScreenState extends State<SaPricingScreen> {
                       .toList()
                   : <Map<String, dynamic>>[];
               if (rows.isEmpty) {
-                return const Center(child: Text('No pricing changes yet.'));
+                return Center(child: Text(tr('এখনও কোনো মূল্য পরিবর্তন হয়নি।','No pricing changes yet.')));
               }
               return SingleChildScrollView(
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: DataTable(
                     columns: const [
-                      DataColumn(label: Text('Time')),
-                      DataColumn(label: Text('Fee')),
-                      DataColumn(label: Text('Action')),
-                      DataColumn(label: Text('Change')),
-                      DataColumn(label: Text('Valid period')),
-                      DataColumn(label: Text('By')),
-                      DataColumn(label: Text('Note')),
+                      DataColumn(label: Text(tr('সময়','Time'))),
+                      DataColumn(label: Text(tr('ফি','Fee'))),
+                      DataColumn(label: Text(tr('কাজ','Action'))),
+                      DataColumn(label: Text(tr('পরিবর্তন','Change'))),
+                      DataColumn(label: Text(tr('কার্যকর সময়','Valid period'))),
+                      DataColumn(label: Text(tr('যিনি করেছেন','By'))),
+                      DataColumn(label: Text(tr('নোট','Note'))),
                     ],
                     rows: rows.map((h) {
                       final start = dateOnly(h['starts_at']);
@@ -368,7 +369,7 @@ class _SaPricingScreenState extends State<SaPricingScreen> {
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx), child: const Text('Close')),
+              onPressed: () => Navigator.pop(ctx), child: Text(tr('বন্ধ করুন','Close'))),
         ],
       ),
     );
@@ -498,7 +499,7 @@ class _SaPricingScreenState extends State<SaPricingScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(name.isEmpty ? 'Company #${c['company_id']}' : name,
+          Text(name.isEmpty ? '${tr('কোম্পানি','Company')} #${c['company_id']}' : name,
               style: const TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
@@ -510,7 +511,7 @@ class _SaPricingScreenState extends State<SaPricingScreen> {
             child: TextButton.icon(
               onPressed: () => _openHistory(c),
               icon: const Icon(Icons.history, size: 18),
-              label: const Text('History'),
+              label: Text(tr('ইতিহাস','History')),
             ),
           ),
           const Divider(height: 16),
