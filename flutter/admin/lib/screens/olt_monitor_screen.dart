@@ -168,7 +168,7 @@ class _OltMonitorScreenState extends State<OltMonitorScreen> {
       key: ValueKey('olt-select-$value'),
       initialValue: value,
       isDense: true,
-      decoration: const InputDecoration(border: OutlineInputBorder(), labelText: 'OLT'),
+      decoration: InputDecoration(border: const OutlineInputBorder(), labelText: tr('OLT নির্বাচন','OLT')),
       items: [
         for (final o in olts)
           DropdownMenuItem(
@@ -351,7 +351,7 @@ class _OltMonitorScreenState extends State<OltMonitorScreen> {
                 child: FilledButton.icon(
                   onPressed: _liveLoading ? null : () => _loadLive(),
                   icon: const Icon(Icons.speed, size: 18),
-                  label: const Text('Live DDM'),
+                  label: Text(tr('লাইভ DDM','Live DDM')),
                 ),
               ),
               const SizedBox(width: 8),
