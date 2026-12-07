@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../services/api_service.dart';
 import '../widgets/admin_scaffold.dart';
-import '../widgets/sms_forwarder_card.dart';
 
 class SaPaymentGatewaysScreen extends StatefulWidget {
   const SaPaymentGatewaysScreen({super.key});
@@ -407,7 +406,6 @@ class _SaPaymentGatewaysScreenState extends State<SaPaymentGatewaysScreen> {
                   ),
                 ),
               ),
-            const SmsForwarderCard(),
             for (final entry in _gateways.entries)
               _gatewayCard(entry.key, entry.value),
           ],
