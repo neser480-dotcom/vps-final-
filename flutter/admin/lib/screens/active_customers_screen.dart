@@ -547,7 +547,7 @@ class _ActiveSheetState extends State<_ActiveSheet> {
                   OutlinedButton.icon(
                       onPressed: _ping,
                       icon: const Icon(Icons.network_ping),
-                      label: Text(tr('Ping','Ping'))),
+                      label: Text(tr('পিং','Ping'))),
                 if (_mac.isNotEmpty && _vendor == null)
                   OutlinedButton.icon(
                       onPressed: _lookupVendor,
