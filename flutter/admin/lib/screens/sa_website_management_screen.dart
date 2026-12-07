@@ -75,7 +75,7 @@ class _SaWebsiteManagementScreenState extends State<SaWebsiteManagementScreen> {
       title: Text(tr('আগের ব্যাকআপ ফিরিয়ে আনবেন?','Restore previous backup?')),
       content: Text(tr('আগে প্রকাশিত ওয়েবসাইটটি Draft-এ লোড হবে। আপনি প্রকাশ না করা পর্যন্ত এটি Live হবে না।','The previous published website will be loaded into the draft. It will not go live until you publish.')),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('বাতিল','Cancel'))),
         FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('ব্যাকআপ ফিরিয়ে আনুন','Restore backup'))),
       ],
     ));
