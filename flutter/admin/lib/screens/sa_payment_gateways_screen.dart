@@ -282,17 +282,17 @@ class _SaPaymentGatewaysScreenState extends State<SaPaymentGatewaysScreen> {
                 ),
               ),
             if (gateway == 'sslcommerz')
-              const Align(
+              Align(
                 alignment: Alignment.centerLeft,
                 child: Text('${tr('মুদ্রা','Currency')}: BDT'),
               ),
             if (gateway == 'nagad')
-              const Align(
+              Align(
                 alignment: Alignment.centerLeft,
-                child: Text('${tr('Callback URL','Callback URL')}: ${tr('সার্ভার দ্বারা পরিচালিত','Server managed')}'),
+                child: Text('${tr('কলব্যাক URL','Callback URL')}: ${tr('সার্ভার দ্বারা পরিচালিত','Server managed')}'),
               ),
             if (gateway == 'bkash' || gateway == 'shurjopay')
-              const Align(
+              Align(
                 alignment: Alignment.centerLeft,
                 child: Text('${tr('কলব্যাক URL','Callback URL')}: ${tr('সার্ভার নিয়ন্ত্রিত','Server managed')}'),
               ),
