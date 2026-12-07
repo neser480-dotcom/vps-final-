@@ -1018,7 +1018,7 @@ class _CustomerFormState extends State<_CustomerForm> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Dropdown load failed: $e')),
+          SnackBar(content: Text('${tr('ড্রপডাউন তথ্য লোড হয়নি','Dropdown load failed')}: $e')), 
         );
       }
     } finally {
