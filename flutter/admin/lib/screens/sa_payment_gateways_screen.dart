@@ -252,7 +252,7 @@ class _SaPaymentGatewaysScreenState extends State<SaPaymentGatewaysScreen> {
             DropdownButtonFormField<String>(
               initialValue: _environment[gateway],
               decoration: InputDecoration(labelText: tr('পরিবেশ','Environment')),
-              items: const [
+              items: [
                 DropdownMenuItem(value: 'sandbox', child: Text(tr('পরীক্ষামূলক','Sandbox'))),
                 DropdownMenuItem(value: 'live', child: Text(tr('লাইভ','Live'))),
               ],
@@ -328,11 +328,11 @@ class _SaPaymentGatewaysScreenState extends State<SaPaymentGatewaysScreen> {
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
               initialValue: _scope,
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                border: const OutlineInputBorder(),
                 labelText: tr('অ্যাকাউন্টের ধরন','Account scope'),
               ),
-              items: const [
+              items: [
                 DropdownMenuItem(
                   value: 'central',
                   child:
@@ -360,7 +360,7 @@ class _SaPaymentGatewaysScreenState extends State<SaPaymentGatewaysScreen> {
               TextField(
                 controller: _companyController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: tr('কোম্পানি ID','Company ID'),
                   border: OutlineInputBorder(),
                 ),
@@ -368,7 +368,7 @@ class _SaPaymentGatewaysScreenState extends State<SaPaymentGatewaysScreen> {
               const SizedBox(height: 10),
               TextField(
                 controller: _slugController,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: tr('গ্রাহক পেমেন্ট লিংকের নাম (ঐচ্ছিক)','Customer Payment Link Name (optional)'),
                   hintText: tr('৩-৪০টি ছোট হাতের অক্ষর, সংখ্যা বা হাইফেন','3-40 lowercase letters, digits or hyphens'),
                   border: OutlineInputBorder(),
