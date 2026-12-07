@@ -27,13 +27,16 @@ class NetfeeApp extends StatelessWidget {
   Widget build(BuildContext context) {
     ApiClient.onSessionExpired = () => navKey.currentState?.pushAndRemoveUntil(
           MaterialPageRoute(builder: (_) => const LoginScreen()), (_) => false);
-    return MaterialApp(
+    return ListenableBuilder(
+      listenable: Lang.i,
+      builder: (context, _) => MaterialApp(
       navigatorKey: navKey,
       title: 'আমাদের বিল',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       // লগইন থাকলে আগে কোম্পানির নামের স্প্ল্যাশ, তারপর ড্যাশবোর্ড
       home: loggedIn ? const SplashScreen() : const LoginScreen(),
+      ),
     );
   }
 }
