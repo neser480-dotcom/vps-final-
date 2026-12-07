@@ -41,7 +41,7 @@ class _IspSupportScreenState extends State<IspSupportScreen>{
     final id=int.tryParse(_v(row,'id'))??0;if(id<=0)return;
     final ok=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(
       title:Text(tr('সাপোর্ট যোগাযোগটি ডিলিট করবেন?','Delete support contact?')),content:Text(_v(row,'name')),
-      actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancel')),
+      actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:Text(tr('বাতিল','Cancel'))),
         TextButton(onPressed:()=>Navigator.pop(c,true),child:Text(tr('ডিলিট','Delete')))]));
     if(ok==true){try{await ApiService.deleteSaSupportNumber(id);_load();}catch(e){if(mounted)_msg(e);}}
   }
