@@ -355,7 +355,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                           DropdownButtonFormField<int>(
                             initialValue: _packageId,
                             isExpanded: true,
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                               labelText: tr('প্যাকেজ নির্বাচন করুন','Select Package'),
                               border: OutlineInputBorder(),
                             ),
