@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../core/tr.dart';
 import '../services/api_service.dart';
 import '../widgets/admin_scaffold.dart';
 
@@ -110,7 +111,7 @@ class _SaNoticesScreenState extends State<SaNoticesScreen> {
         barrierDismissible: false,
         builder: (dialogContext) => StatefulBuilder(
           builder: (context, refresh) => AlertDialog(
-            title: Text(row == null ? 'New Maintenance Notice' : 'Edit Notice'),
+            title: Text(row == null ? tr('নতুন রক্ষণাবেক্ষণ নোটিশ','New Maintenance Notice') : tr('নোটিশ সম্পাদনা','Edit Notice')),
             content: SizedBox(
               width: 480,
               child: SingleChildScrollView(
@@ -118,27 +119,25 @@ class _SaNoticesScreenState extends State<SaNoticesScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text('Notice type'),
+                    Text(tr('নোটিশের ধরন','Notice type')),
                     const SizedBox(height: 6),
-                    const InputDecorator(
-                      decoration: InputDecoration(
+                    InputDecorator(
+                      decoration: const InputDecoration(
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),
-                      child: Text('Maintenance notice'),
+                      child: Text(tr('রক্ষণাবেক্ষণ নোটিশ','Maintenance notice')),
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       initialValue: status,
-                      decoration: const InputDecoration(
-                        labelText: 'Status',
+                      decoration: InputDecoration(
+                        labelText: tr('স্ট্যাটাস','Status'),
                         border: OutlineInputBorder(),
                       ),
-                      items: const [
-                        DropdownMenuItem(
-                            value: 'active', child: Text('Active')),
-                        DropdownMenuItem(
-                            value: 'inactive', child: Text('Inactive')),
+                      items: [
+                        DropdownMenuItem(value: 'active', child: Text(tr('সক্রিয়','Active'))),
+                        DropdownMenuItem(value: 'inactive', child: Text(tr('নিষ্ক্রিয়','Inactive'))),
                       ],
                       onChanged: (v) {
                         if (v != null) refresh(() => status = v);
@@ -148,8 +147,8 @@ class _SaNoticesScreenState extends State<SaNoticesScreen> {
                     TextField(
                       controller: title,
                       maxLength: 190,
-                      decoration: const InputDecoration(
-                        labelText: 'Title',
+                      decoration: InputDecoration(
+                        labelText: tr('শিরোনাম','Title'),
                         border: OutlineInputBorder(),
                       ),
                     ),
@@ -158,8 +157,8 @@ class _SaNoticesScreenState extends State<SaNoticesScreen> {
                       controller: message,
                       maxLength: 3000,
                       maxLines: 4,
-                      decoration: const InputDecoration(
-                        labelText: 'Message',
+                      decoration: InputDecoration(
+                        labelText: tr('মেসেজ','Message'),
                         alignLabelWithHint: true,
                         border: OutlineInputBorder(),
                       ),
@@ -168,8 +167,8 @@ class _SaNoticesScreenState extends State<SaNoticesScreen> {
                     TextField(
                       controller: company,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Company ID (blank = all companies)',
+                      decoration: InputDecoration(
+                        labelText: tr('Company ID (ফাঁকা রাখলে সব কোম্পানি)','Company ID (blank = all companies)'),
                         border: OutlineInputBorder(),
                       ),
                     ),
@@ -177,7 +176,7 @@ class _SaNoticesScreenState extends State<SaNoticesScreen> {
                     OutlinedButton.icon(
                       icon: const Icon(Icons.calendar_month),
                       label: Text(
-                          'Start: ${formatDate(start!).replaceFirst('T', ' ')}'),
+                          '${tr('শুরু','Start')}: ${formatDate(start!).replaceFirst('T', ' ')}'),
                       onPressed: () async {
                         final picked = await chooseDateTime(context, start!);
                         if (picked != null) refresh(() => start = picked);
@@ -186,15 +185,15 @@ class _SaNoticesScreenState extends State<SaNoticesScreen> {
                     OutlinedButton.icon(
                       icon: const Icon(Icons.event_available),
                       label: Text(
-                          'End: ${formatDate(end!).replaceFirst('T', ' ')}'),
+                          '${tr('শেষ','End')}: ${formatDate(end!).replaceFirst('T', ' ')}'),
                       onPressed: () async {
                         final picked = await chooseDateTime(context, end!);
                         if (picked != null) refresh(() => end = picked);
                       },
                     ),
                     const SizedBox(height: 6),
-                    const Text(
-                      'The notice appears only between its start and end time.',
+                    Text(
+                      tr('নোটিশটি শুধু শুরুর সময় থেকে শেষ সময় পর্যন্ত দেখা যাবে।','The notice appears only between its start and end time.'),
                       style: TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                   ],
@@ -205,7 +204,7 @@ class _SaNoticesScreenState extends State<SaNoticesScreen> {
               TextButton(
                 onPressed:
                     saving ? null : () => Navigator.pop(dialogContext, false),
-                child: const Text('Cancel'),
+                child: Text(tr('বাতিল','Cancel')),
               ),
               FilledButton(
                 onPressed: saving
@@ -216,34 +215,26 @@ class _SaNoticesScreenState extends State<SaNoticesScreen> {
                         final c = company.text.trim();
                         if (t.isEmpty || t.length > 190) {
                           ScaffoldMessenger.of(dialogContext).showSnackBar(
-                            const SnackBar(
-                                content: Text(
-                                    'Title is required (max 190 characters).')),
+                            SnackBar(content: Text(tr('শিরোনাম আবশ্যক (সর্বোচ্চ ১৯০ অক্ষর)।','Title is required (max 190 characters).'))),
                           );
                           return;
                         }
                         if (m.isEmpty || m.length > 3000) {
                           ScaffoldMessenger.of(dialogContext).showSnackBar(
-                            const SnackBar(
-                                content: Text(
-                                    'Message is required (max 3000 characters).')),
+                            SnackBar(content: Text(tr('মেসেজ আবশ্যক (সর্বোচ্চ ৩০০০ অক্ষর)।','Message is required (max 3000 characters).'))),
                           );
                           return;
                         }
                         if (c.isNotEmpty &&
                             (int.tryParse(c) == null || int.parse(c) <= 0)) {
                           ScaffoldMessenger.of(dialogContext).showSnackBar(
-                            const SnackBar(
-                                content: Text(
-                                    'Company ID must be a positive number or blank.')),
+                            SnackBar(content: Text(tr('Company ID ধনাত্মক সংখ্যা হতে হবে অথবা ফাঁকা রাখুন।','Company ID must be a positive number or blank.'))),
                           );
                           return;
                         }
                         if (!end!.isAfter(start!)) {
                           ScaffoldMessenger.of(dialogContext).showSnackBar(
-                            const SnackBar(
-                                content:
-                                    Text('End time must be after start time.')),
+                            SnackBar(content: Text(tr('শেষ সময় শুরুর সময়ের পরে হতে হবে।','End time must be after start time.'))),
                           );
                           return;
                         }
@@ -264,7 +255,7 @@ class _SaNoticesScreenState extends State<SaNoticesScreen> {
                           } else {
                             final id = int.tryParse(_v(row, 'id'));
                             if (id == null) {
-                              throw Exception('Invalid notice ID.');
+                              throw Exception(tr('নোটিশ ID সঠিক নয়।','Invalid notice ID.'));
                             }
                             await ApiService.superNoticeUpdate(id, body);
                           }
@@ -289,7 +280,7 @@ class _SaNoticesScreenState extends State<SaNoticesScreen> {
                         height: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Text(row == null ? 'Create Notice' : 'Save Changes'),
+                    : Text(row == null ? tr('নোটিশ তৈরি করুন','Create Notice') : tr('পরিবর্তন সংরক্ষণ','Save Changes')),
               ),
             ],
           ),
@@ -300,7 +291,7 @@ class _SaNoticesScreenState extends State<SaNoticesScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
               content:
-                  Text(row == null ? 'Notice created.' : 'Notice updated.')),
+                  Text(row == null ? tr('নোটিশ তৈরি হয়েছে।','Notice created.') : tr('নোটিশ আপডেট হয়েছে।','Notice updated.'))),
         );
         await _load();
       }
@@ -318,8 +309,8 @@ class _SaNoticesScreenState extends State<SaNoticesScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Notice?'),
-        content: Text('Delete "${_v(row, 'title')}"? This cannot be undone.'),
+        title: Text(tr('নোটিশ ডিলিট করবেন?','Delete Notice?')),
+        content: Text('${tr('ডিলিট করবেন','Delete')} "${_v(row, 'title')}"? ${tr('এটি ফেরানো যাবে না।','This cannot be undone.')}'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -328,7 +319,7 @@ class _SaNoticesScreenState extends State<SaNoticesScreen> {
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(tr('ডিলিট','Delete')),
           ),
         ],
       ),
@@ -339,7 +330,7 @@ class _SaNoticesScreenState extends State<SaNoticesScreen> {
       await ApiService.superNoticeDelete(id);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Notice deleted.')),
+        SnackBar(content: Text(tr('নোটিশ ডিলিট হয়েছে।','Notice deleted.'))),
       );
       await _load();
     } catch (e) {
@@ -384,11 +375,11 @@ class _SaNoticesScreenState extends State<SaNoticesScreen> {
             const SizedBox(height: 6),
             Text(_v(row, 'message')),
             const Divider(height: 22),
-            Text('Type: Maintenance'),
-            Text('Start: ${_dateText(_v(row, 'starts_at'))}'),
-            Text('End: ${_dateText(_v(row, 'ends_at'))}'),
+            Text('${tr('ধরন','Type')}: ${tr('রক্ষণাবেক্ষণ','Maintenance')}'),
+            Text('${tr('শুরু','Start')}: ${_dateText(_v(row, 'starts_at'))}'),
+            Text('${tr('শেষ','End')}: ${_dateText(_v(row, 'ends_at'))}'),
             Text(
-                'Company: ${company.isEmpty || company == 'null' ? 'All companies' : '#$company'}'),
+                '${tr('কোম্পানি','Company')}: ${company.isEmpty || company == 'null' ? tr('সব কোম্পানি','All companies') : '#$company'}'),
             const SizedBox(height: 10),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
@@ -396,13 +387,13 @@ class _SaNoticesScreenState extends State<SaNoticesScreen> {
                 TextButton.icon(
                   onPressed: () => _editNotice(row),
                   icon: const Icon(Icons.edit_outlined),
-                  label: const Text('Edit'),
+                  label: Text(tr('এডিট','Edit')),
                 ),
                 TextButton.icon(
                   onPressed: () => _deleteNotice(row),
                   icon: const Icon(Icons.delete_outline, color: Colors.red),
                   label:
-                      const Text('Delete', style: TextStyle(color: Colors.red)),
+                      Text(tr('ডিলিট','Delete'), style: const TextStyle(color: Colors.red)),
                 ),
               ],
             ),
@@ -416,12 +407,12 @@ class _SaNoticesScreenState extends State<SaNoticesScreen> {
   Widget build(BuildContext context) {
     return AdminScaffold(
       current: widget.addOnly ? 'sa_notice_add' : 'sa_notices',
-      title: widget.addOnly ? 'New Notice' : 'All Notices',
+      title: widget.addOnly ? tr('নতুন নোটিশ','New Notice') : tr('সব নোটিশ','All Notices'),
       actions: widget.addOnly
           ? const []
           : [
               IconButton(
-                tooltip: 'Refresh',
+                tooltip: tr('রিফ্রেশ','Refresh'),
                 onPressed: _loading ? null : _load,
                 icon: const Icon(Icons.refresh),
               ),
@@ -436,23 +427,22 @@ class _SaNoticesScreenState extends State<SaNoticesScreen> {
                     const Icon(Icons.campaign_outlined,
                         size: 56, color: Colors.blueGrey),
                     const SizedBox(height: 14),
-                    const Text(
-                      'Publish a maintenance notice',
+                    Text(
+                      tr('রক্ষণাবেক্ষণ নোটিশ প্রকাশ করুন','Publish a maintenance notice'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                           fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      'Create a notice for all companies or target one company. '
-                      'Set its active period and status.',
+                    Text(
+                      tr('সব কোম্পানির জন্য অথবা নির্দিষ্ট কোম্পানির জন্য নোটিশ তৈরি করুন। সক্রিয় সময় ও স্ট্যাটাস নির্ধারণ করুন।','Create a notice for all companies or target one company. Set its active period and status.'),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 18),
                     FilledButton.icon(
                       onPressed: () => _editNotice(),
                       icon: const Icon(Icons.add),
-                      label: const Text('New Notice'),
+                      label: Text(tr('নতুন নোটিশ','New Notice')),
                     ),
                     const SizedBox(height: 8),
                     TextButton(
@@ -462,7 +452,7 @@ class _SaNoticesScreenState extends State<SaNoticesScreen> {
                           builder: (_) => const SaNoticesScreen(),
                         ),
                       ),
-                      child: const Text('View All Notices'),
+                      child: Text(tr('সব নোটিশ দেখুন','View All Notices')),
                     ),
                   ],
                 ),
@@ -482,7 +472,7 @@ class _SaNoticesScreenState extends State<SaNoticesScreen> {
                             FilledButton.icon(
                               onPressed: _load,
                               icon: const Icon(Icons.refresh),
-                              label: const Text('Retry'),
+                              label: Text(tr('আবার চেষ্টা করুন','Retry')),
                             ),
                           ],
                         ),
@@ -495,9 +485,9 @@ class _SaNoticesScreenState extends State<SaNoticesScreen> {
                         children: [
                           Row(
                             children: [
-                              const Expanded(
+                              Expanded(
                                 child: Text(
-                                  'Maintenance notices',
+                                  tr('রক্ষণাবেক্ষণ নোটিশ','Maintenance notices'),
                                   style: TextStyle(
                                       fontSize: 18,
                                       fontWeight: FontWeight.bold),
@@ -520,7 +510,7 @@ class _SaNoticesScreenState extends State<SaNoticesScreen> {
                           if (_rows.isEmpty)
                             const Padding(
                               padding: EdgeInsets.only(top: 50),
-                              child: Center(child: Text('No notices found.')),
+                              child: Center(child: Text(tr('কোনো নোটিশ পাওয়া যায়নি।','No notices found.'))),
                             )
                           else
                             ..._rows.map(_noticeCard),
