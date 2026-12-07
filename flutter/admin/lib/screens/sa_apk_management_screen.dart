@@ -71,7 +71,7 @@ class _SaApkManagementScreenState extends State<SaApkManagementScreen> {
     final published = row['is_published'] == true;
     final action = published ? tr('প্রকাশ বন্ধ', 'Unpublish') : tr('প্রকাশ করুন', 'Publish');
     final yes = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-      title: Text('${action} APK?'),
+      title: Text(published ? tr('APK প্রকাশ বন্ধ করবেন?','Unpublish APK?') : tr('APK প্রকাশ করবেন?','Publish APK?')),
       content: Text('${row['app_name'] ?? row['app_type']} — ${row['version_name']} (${row['version_code']})'),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('বাতিল', 'Cancel'))),
