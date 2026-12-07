@@ -227,7 +227,7 @@ class _AppDrawerState extends State<AppDrawer> {
   }
 
   String _entryText(_Entry e, Lang l) =>
-      e.bn != null ? tr(e.bn!, e.label) : l.t(e.key);
+      e.bn != null ? tr(e.bn!, e.label) : l.t(e.key, e.label);
 
   Widget _group(BuildContext context, _MenuGroup group,
       {bool admin = false, Lang? l}) {

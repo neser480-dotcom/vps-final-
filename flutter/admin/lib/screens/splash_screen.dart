@@ -130,51 +130,16 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 }
 
-/// সাদা গোল ব্যাকগ্রাউন্ডে নীল বাঁকা ব্যান্ড (স্ক্রিনশটের লোগোর কাছাকাছি)
+/// Customer APK-এর একই আসল AmaderBill লোগো।
 class _Logo extends StatelessWidget {
   final double size;
   const _Logo({required this.size});
 
   @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(painter: _LogoPainter()),
-    );
-  }
-}
-
-class _LogoPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size s) {
-    final c = Offset(s.width / 2, s.height / 2);
-    canvas.drawCircle(c, s.width / 2, Paint()..color = Colors.white);
-
-    void band(double cx, double r, double sweepStart, double sweep, double w,
-        Color color) {
-      final p = Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = w;
-      canvas.drawArc(
-        Rect.fromCircle(center: Offset(s.width * cx, s.height * 0.5), radius: r),
-        sweepStart,
-        sweep,
-        false,
-        p,
+  Widget build(BuildContext context) => Image.asset(
+        'assets/images/logo.png',
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
       );
-    }
-
-    const light = Color(0xFF8CCDF6);
-    const dark = Color(0xFF42A5E4);
-    // বড় হালকা ব্যান্ড (ডানে), গাঢ় ব্যান্ড (নিচে-ডানে), বাঁয়ে ছোট ব্যান্ড
-    band(0.18, s.width * 0.42, -0.95, 1.9, s.width * 0.13, light);
-    band(0.12, s.width * 0.42, 0.05, 1.0, s.width * 0.12, dark);
-    band(0.78, s.width * 0.20, 2.2, 1.6, s.width * 0.09, dark);
-    band(0.78, s.width * 0.20, 3.8, 0.9, s.width * 0.09, light);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }

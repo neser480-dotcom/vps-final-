@@ -4,6 +4,7 @@ import '../core/format.dart';
 import '../core/lang.dart';
 import '../core/theme.dart';
 import '../services/api_service.dart';
+import '../models/models.dart';
 import '../widgets/admin_scaffold.dart';
 import '../widgets/lang_builder.dart';
 import '../widgets/letter_avatar.dart';
@@ -44,7 +45,8 @@ class _CustomersScreenState extends State<CustomersScreen> {
   bool _again = false;
   bool _searching = false;
   String? _error;
-  String _area = ''; // খালি = সব Area
+  int _areaIdFilter = 0; // 0 = সব Area
+  List<AreaItem> _areaOptions = [];
   String _sort = 'Bill Date'; // Due ট্যাবের 'Bill Date ▾'
 
   @override
@@ -56,6 +58,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
         _load();
       }
     });
+    _loadAreas();
     _load(reset: true);
     _loadCounts();
   }
@@ -67,6 +70,16 @@ class _CustomersScreenState extends State<CustomersScreen> {
     super.dispose();
   }
 
+  Future<void> _loadAreas() async {
+    try {
+      final areas = await ApiService.areas();
+      if (!mounted) return;
+      setState(() => _areaOptions = areas);
+    } catch (_) {
+      // Area list unavailable: customer list remains usable without filtering.
+    }
+  }
+
   /// প্রতিটা ট্যাবের সংখ্যা (limit=1 দিয়ে শুধু total নেওয়া হয়)
   Future<void> _loadCounts() async {
     for (var i = 0; i < 4; i++) {
@@ -74,6 +87,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
         final d = await ApiService.customers(
           status: _tabStatus[i],
           paymentStatus: _tabPay[i],
+          areaId: _areaIdFilter == 0 ? null : _areaIdFilter,
           limit: 1,
         );
         if (!mounted) return;
@@ -101,6 +115,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
         search: _searchC.text.trim(),
         status: _tabStatus[_tab],
         paymentStatus: _tabPay[_tab],
+        areaId: _areaIdFilter == 0 ? null : _areaIdFilter,
         page: _page,
       );
       if (!mounted) return;
@@ -455,16 +470,6 @@ class _CustomersScreenState extends State<CustomersScreen> {
     return '${two(d.day)}-${two(d.month)}-${d.year}  ${two(h12)}:${two(d.minute)} $ampm';
   }
 
-  List<String> get _areas {
-    final set = <String>{};
-    for (final c in _items) {
-      final a = _s(c, ['area_name', 'area']);
-      if (a.isNotEmpty) set.add(a);
-    }
-    final l = set.toList()..sort();
-    return l;
-  }
-
   Widget _line(IconData icon, Color color, String text,
       {double size = 20, Color? textColor, FontWeight? weight}) {
     return Padding(
@@ -597,7 +602,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
                   if (isDue && promise.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
-                      child: Text(Lang.i.digits('Promise: $promise'),
+                      child: Text(Lang.i.digits('${tr('প্রতিশ্রুতির তারিখ', 'Promise')}: $promise'),
                           style: const TextStyle(
                               fontSize: 15,
                               fontStyle: FontStyle.italic,
@@ -611,13 +616,13 @@ class _CustomersScreenState extends State<CustomersScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Monthly Fee: ${Lang.i.digits(intl(fee))}',
+                  Text('${tr('মাসিক বিল', 'Monthly Fee')}: ${Lang.i.digits(intl(fee))}',
                       style: const TextStyle(
                           fontSize: 18,
                           color: AppColors.sky,
                           fontWeight: FontWeight.w500)),
                   const SizedBox(height: 2),
-                  Text('Balance: ${Lang.i.digits(intl(bal))} Tk.',
+                  Text('${tr('ব্যালেন্স', 'Balance')}: ${Lang.i.digits(intl(bal))} Tk.',
                       style: const TextStyle(
                           fontSize: 15, color: AppColors.text)),
                 ],
@@ -672,11 +677,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
         ),
       );
     }
-    final shown = _area.isEmpty
-        ? List<Map<String, dynamic>>.of(_items)
-        : _items
-            .where((c) => _s(c, ['area_name', 'area']) == _area)
-            .toList();
+    final shown = List<Map<String, dynamic>>.of(_items);
     if (_tab == 0 && _sort != 'Bill Date') {
       shown.sort((a, b) => _sort == 'Name'
           ? '${a['name']}'.compareTo('${b['name']}')
@@ -709,10 +710,11 @@ class _CustomersScreenState extends State<CustomersScreen> {
   Widget build(BuildContext context) {
     return LangBuilder(builder: (_) {
       final l = Lang.i;
-      final areas = _areas;
-      final shown = _area.isEmpty
-          ? _items
-          : _items.where((c) => _s(c, ['area_name', 'area']) == _area).toList();
+      final selectedArea = _areaOptions.firstWhere(
+        (a) => a.id == _areaIdFilter,
+        orElse: () => const AreaItem(id: 0, name: '', subtitle: '', description: ''),
+      );
+      final shown = _items;
       final isDue = _tab == 0;
       // Due ট্যাবে মোট বকেয়া = নেগেটিভ ব্যালেন্সের যোগফল
       final balance = isDue
@@ -728,7 +730,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
         title: 'PPPoE',
         actions: [
           IconButton(
-            tooltip: 'Search',
+            tooltip: tr('খুঁজুন', 'Search'),
             icon: Icon(_searching ? Icons.close : Icons.search, size: 28),
             onPressed: () {
               setState(() => _searching = !_searching);
@@ -739,12 +741,12 @@ class _CustomersScreenState extends State<CustomersScreen> {
             },
           ),
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: tr('রিফ্রেশ', 'Refresh'),
             icon: const Icon(Icons.sync, size: 28),
             onPressed: _refresh,
           ),
           IconButton(
-            tooltip: 'Add customer',
+            tooltip: tr('গ্রাহক যোগ করুন', 'Add customer'),
             icon: const Icon(Icons.add, size: 30),
             onPressed: _addCustomer,
           ),
@@ -758,11 +760,16 @@ class _CustomersScreenState extends State<CustomersScreen> {
             child: Align(
               alignment: Alignment.centerLeft,
               child: PopupMenuButton<String>(
-                onSelected: (v) => setState(() => _area = v),
+                onSelected: (v) {
+                  if (_areaIdFilter == v) return;
+                  setState(() => _areaIdFilter = v);
+                  _load(reset: true);
+                  _loadCounts();
+                },
                 itemBuilder: (_) => [
-                  PopupMenuItem(value: '', child: Text(tr('এরিয়া', 'Area'))),
-                  for (final a in areas)
-                    PopupMenuItem(value: a, child: Text(a)),
+                  PopupMenuItem(value: 0, child: Text(tr('সব এরিয়া', 'All Areas'))),
+                  for (final a in _areaOptions)
+                    PopupMenuItem(value: a.id, child: Text(a.name)),
                 ],
                 child: Container(
                   height: 50,
@@ -776,7 +783,9 @@ class _CustomersScreenState extends State<CustomersScreen> {
                     children: [
                       Expanded(
                         child: Text(
-                          _area.isEmpty ? tr('এরিয়া', 'Area') : _area,
+                          _areaIdFilter == 0
+                              ? tr('এরিয়া', 'Area')
+                              : (selectedArea.name.isEmpty ? tr('এরিয়া', 'Area') : selectedArea.name),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(

@@ -72,6 +72,12 @@ router.get("/", requireMobilePermission("customer_list"), async (req, res, next)
             params.push(company);
         }
 
+        const areaId = Number.parseInt(req.query.area_id, 10);
+        if (Number.isInteger(areaId) && areaId > 0) {
+            where.push("area_id = ?");
+            params.push(areaId);
+        }
+
         const search = String(req.query.search || "").trim().slice(0, 60);
         if (search) {
             const like = `%${likeEscape(search)}%`;

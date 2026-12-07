@@ -272,6 +272,7 @@ class ApiService {
     String search = '',
     String status = '',
     String paymentStatus = '',
+    int? areaId,
     int page = 1,
     int limit = 30,
   }) =>
@@ -280,6 +281,7 @@ class ApiService {
           'search': search,
           'status': status,
           'payment_status': paymentStatus,
+          if (areaId != null && areaId > 0) 'area_id': areaId,
           'page': page,
           'limit': limit,
         });
