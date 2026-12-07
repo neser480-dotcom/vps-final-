@@ -304,7 +304,7 @@ Future<bool?> showOltForm(BuildContext context, {Map<String, dynamic>? olt}) {
                     initialValue: vendor,
                     isDense: true,
                     decoration: const InputDecoration(
-                        labelText: 'Vendor', border: OutlineInputBorder()),
+                        labelText: tr('ভেন্ডর','Vendor'), border: const OutlineInputBorder()),
                     items: _vendors
                         .map((v) => DropdownMenuItem(value: v, child: Text(v.toUpperCase())))
                         .toList(),
@@ -444,7 +444,7 @@ class _OltSheetState extends State<_OltSheet> {
         builder: (c) => AlertDialog(
           title: Text(title),
           content: SingleChildScrollView(child: Text(_summaryText(r))),
-          actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('OK'))],
+          actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('ঠিক আছে','OK')))],
         ),
       );
     } catch (e) {
