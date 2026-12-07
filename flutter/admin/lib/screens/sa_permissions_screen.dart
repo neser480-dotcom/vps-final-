@@ -314,10 +314,10 @@ class _SaPermissionsScreenState extends State<SaPermissionsScreen> {
                 : DropdownButtonFormField<int>(
                     initialValue: _selectedUserId,
                     isExpanded: true,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: tr('ইউজার নির্বাচন করুন','Select User'),
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.person_search),
+                      border: const OutlineInputBorder(),
+                      prefixIcon: const Icon(Icons.person_search),
                     ),
                     items: _users.map((user) {
                       final id = int.tryParse(_value(user, 'id'));
