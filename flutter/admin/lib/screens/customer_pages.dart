@@ -372,19 +372,19 @@ class _CustomerNotePageState extends State<CustomerNotePage> {
     final side = (w * 0.19).clamp(16.0, 140.0).toDouble();
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: customerAppBar('নোট', '${widget.summary['name'] ?? ''}'),
+      appBar: customerAppBar(tr('নোট','Note'), '${widget.summary['name'] ?? ''}'),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 52, side, 24),
         children: [
-          const Text('নতুন নোট',
+          Text(tr('নতুন নোট','New note'),
               style: TextStyle(fontSize: 15, color: Color(0xFF333333))),
           TextField(
             controller: _c,
             autofocus: true,
             maxLines: null,
             style: const TextStyle(fontSize: 26, color: Color(0xFF333333)),
-            decoration: const InputDecoration(
-              hintText: 'লিখুন',
+            decoration: InputDecoration(
+              hintText: tr('লিখুন','Write here'),
               hintStyle: TextStyle(fontSize: 26, color: Color(0xFF666666)),
               enabledBorder: UnderlineInputBorder(
                   borderSide: BorderSide(color: Color(0xFF555555))),
@@ -393,7 +393,7 @@ class _CustomerNotePageState extends State<CustomerNotePage> {
           const SizedBox(height: 56),
           Center(
             child: PillButton(
-              text: 'সাবমিট',
+              text: tr('সাবমিট','Submit'),
               onPressed: () => Navigator.pop(context, _c.text),
             ),
           ),
