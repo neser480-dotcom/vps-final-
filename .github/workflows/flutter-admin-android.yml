@@ -35,5 +35,7 @@ jobs:
           cache: true
       - name: Flutter dependencies
         run: flutter pub get
+      - name: Flutter analyze
+        run: flutter analyze
       - name: Flutter tests
         run: flutter test
