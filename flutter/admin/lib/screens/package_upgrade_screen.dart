@@ -182,9 +182,9 @@ class _PackageUpgradeScreenState extends State<PackageUpgradeScreen> {
                           style: TextStyle(fontWeight: FontWeight.bold)),
                       const SizedBox(height: 8),
                       if (packages.isEmpty)
-                        const Card(
+                        Card(
                           child: Padding(
-                            padding: EdgeInsets.all(14),
+                            padding: const EdgeInsets.all(14),
                             child: Text(tr('আপনার জন্য এখন কোনো বড় প্যাকেজ পাওয়া যায়নি।','No higher package is currently available for you.')),
                           ),
                         )
@@ -192,8 +192,8 @@ class _PackageUpgradeScreenState extends State<PackageUpgradeScreen> {
                         DropdownButtonFormField<int>(
                           initialValue: _selectedPackage,
                           isExpanded: true,
-                          decoration: const InputDecoration(
-                            border: OutlineInputBorder(),
+                          decoration: InputDecoration(
+                            border: const OutlineInputBorder(),
                             labelText: tr('প্যাকেজ','Package'),
                           ),
                           items: packages.map((p) {
@@ -213,9 +213,9 @@ class _PackageUpgradeScreenState extends State<PackageUpgradeScreen> {
                         controller: _note,
                         maxLength: 500,
                         maxLines: 3,
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           labelText: tr('মন্তব্য (ঐচ্ছিক)','Notes (optional)'),
-                          border: OutlineInputBorder(),
+                          border: const OutlineInputBorder(),
                         ),
                       ),
                       const SizedBox(height: 8),
