@@ -221,7 +221,7 @@ class _ResellerScreenState extends State<ResellerScreen> with SingleTickerProvid
         final subtitle=type=='withdrawal'?' ${_v(r,'method')} · ${_v(r,'account_info')}':type=='recharge'?' ${_v(r,'medium')} · ${_v(r,'comment')}': '';
         return ListTile(
           title:Text(_v(r,'reseller_name'),style:const TextStyle(fontWeight:FontWeight.w600)),
-          subtitle:Text('$amount · ${_v(r,'status')}$subtitle\n${_v(r,'created_at')}'),
+          subtitle:Text('$amount · ${trStatus(_v(r,'status'))}$subtitle\n${_v(r,'created_at')}'),
           isThreeLine:true,
           trailing:PopupMenuButton<String>(
             tooltip:tr('স্ট্যাটাস আপডেট','Update status'),
