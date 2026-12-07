@@ -28,8 +28,8 @@ class _SaUpgradeScreenState extends State<SaUpgradeScreen> {
     final note=TextEditingController();
     final ok=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(
       title:Text(action=='approve'?tr('আপগ্রেড অনুমোদন','Approve Upgrade'):tr('আপগ্রেড বাতিল','Reject Upgrade')),
-      content:TextField(controller:note,maxLines:3,decoration:const InputDecoration(
-        labelText:tr('যাচাই নোট (ঐচ্ছিক)','Review note (optional)'),border:OutlineInputBorder())),
+      content:TextField(controller:note,maxLines:3,decoration:InputDecoration(
+        labelText:tr('যাচাই নোট (ঐচ্ছিক)','Review note (optional)'),border:const OutlineInputBorder())),
       actions:[
         TextButton(onPressed:()=>Navigator.pop(c,false),child:Text(tr('বাতিল','Cancel'))),
         FilledButton(onPressed:()=>Navigator.pop(c,true),child:Text(action=='approve'?tr('অনুমোদন','Approve'):tr('বাতিল','Reject'))),
