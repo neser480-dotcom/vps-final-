@@ -1,4 +1,4 @@
-﻿import java.util.Properties
+import java.util.Properties
 import java.io.FileInputStream
 
 plugins {
@@ -45,10 +45,6 @@ android {
             signingConfig = signingConfigs.getByName("release")
         }
     }
-}
-
-dependencies {
-    implementation("androidx.work:work-runtime-ktx:2.9.1")
 }
 
 kotlin {
