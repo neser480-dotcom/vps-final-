@@ -294,7 +294,7 @@ class _SaPaymentGatewaysScreenState extends State<SaPaymentGatewaysScreen> {
             if (gateway == 'bkash' || gateway == 'shurjopay')
               const Align(
                 alignment: Alignment.centerLeft,
-                child: Text('Callback URL: Server managed'),
+                child: Text('${tr('কলব্যাক URL','Callback URL')}: ${tr('সার্ভার নিয়ন্ত্রিত','Server managed')}'),
               ),
             const SizedBox(height: 12),
             SizedBox(
