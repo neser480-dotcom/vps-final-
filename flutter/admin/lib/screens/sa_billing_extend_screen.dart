@@ -65,7 +65,7 @@ class _SaBillingExtendScreenState extends State<SaBillingExtendScreen> {
     final oldDue = _parseDate(bill['due_date']);
     if (id <= 0 || oldDue == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(tr('বিলের তারিখ বা ID সঠিক নয়।','Invalid billing date or ID.'))),
+        SnackBar(content: Text(tr('বিলের তারিখ বা ID সঠিক নয়।','Invalid billing date or ID.')) ),
       );
       return;
     }
@@ -166,7 +166,7 @@ class _SaBillingExtendScreenState extends State<SaBillingExtendScreen> {
     if (!selected.isAfter(current) ||
         selected.isAfter(current.add(const Duration(days: 90)))) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(tr('আগামী ৯০ দিনের মধ্যে একটি ভবিষ্যৎ তারিখ নির্বাচন করুন।','Choose a future date within 90 days.'))),
+        SnackBar(content: Text(tr('আগামী ৯০ দিনের মধ্যে একটি ভবিষ্যৎ তারিখ নির্বাচন করুন।','Choose a future date within 90 days.')) ),
       );
       return;
     }
