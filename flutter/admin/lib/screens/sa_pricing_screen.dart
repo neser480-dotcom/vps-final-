@@ -331,7 +331,7 @@ class _SaPricingScreenState extends State<SaPricingScreen> {
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: DataTable(
-                    columns: const [
+                    columns: [
                       DataColumn(label: Text(tr('সময়','Time'))),
                       DataColumn(label: Text(tr('ফি','Fee'))),
                       DataColumn(label: Text(tr('কাজ','Action'))),
