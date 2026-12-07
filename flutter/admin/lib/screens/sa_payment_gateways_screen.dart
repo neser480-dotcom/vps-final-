@@ -80,6 +80,30 @@ class _SaPaymentGatewaysScreenState extends State<SaPaymentGatewaysScreen> {
     },
   };
 
+  String _gatewayFieldLabel(String value) {
+    const labels = <String, String>{
+      'App Key': 'অ্যাপ কী',
+      'App Secret': 'অ্যাপ সিক্রেট',
+      'Username': 'ইউজারনেম',
+      'Password': 'পাসওয়ার্ড',
+      'Merchant ID': 'মার্চেন্ট ID',
+      'Merchant Wallet Number': 'মার্চেন্ট ওয়ালেট নম্বর',
+      'Public Key': 'পাবলিক কী',
+      'Private Key': 'প্রাইভেট কী',
+      'Merchant / Account ID': 'মার্চেন্ট / অ্যাকাউন্ট ID',
+      'API Key': 'API কী',
+      'Bank Name': 'ব্যাংকের নাম',
+      'Branch': 'শাখা',
+      'Account Name': 'অ্যাকাউন্টের নাম',
+      'Account Number': 'অ্যাকাউন্ট নম্বর',
+      'Instructions': 'নির্দেশনা',
+      'Store ID': 'স্টোর ID',
+      'Store Password': 'স্টোর পাসওয়ার্ড',
+      'Prefix': 'প্রিফিক্স',
+    };
+    return tr(labels[value] ?? value, value);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -272,7 +296,7 @@ class _SaPaymentGatewaysScreenState extends State<SaPaymentGatewaysScreen> {
                   minLines: fields[i] == 'instructions' ? 2 : 1,
                   maxLines: fields[i] == 'instructions' ? 4 : 1,
                   decoration: InputDecoration(
-                    labelText: labels[i],
+                    labelText: _gatewayFieldLabel(labels[i]),
                     border: const OutlineInputBorder(),
                     helperText: secrets.contains(fields[i]) &&
                             (saved[fields[i]] == true || saved[fields[i]] == 1)
