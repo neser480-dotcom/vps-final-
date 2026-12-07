@@ -94,7 +94,7 @@ class _SaManualPaymentScreenState extends State<SaManualPaymentScreen> {
         title: Text('$decision ${tr('ম্যানুয়াল পেমেন্ট?', 'Manual Payment?')}'),
         content: Text(
           approve
-              ? 'এই পেমেন্ট অনুমোদন করলে সংশ্লিষ্ট Billing ও Invoice Paid হবে।'
+              ? tr('এই পেমেন্ট অনুমোদন করলে সংশ্লিষ্ট বিল ও ইনভয়েস পরিশোধিত হবে।','Approving this payment will mark the related billing and invoice as paid.')
               : 'এই পেমেন্ট Reject করলে Billing Unpaid থাকবে।',
         ),
         actions: [
