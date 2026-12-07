@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
+import '../core/tr.dart';
 import '../services/api_service.dart';
 import '../widgets/admin_scaffold.dart';
 
@@ -50,11 +51,11 @@ class _SaWebsiteManagementScreenState extends State<SaWebsiteManagementScreen> {
 
   Future<void> _publish() async {
     final yes = await showDialog<bool>(context: context, builder: (c) => AlertDialog(
-      title: const Text('Publish website?'),
-      content: const Text('The current saved draft will replace the live public website.'),
+      title: Text(tr('ওয়েবসাইট প্রকাশ করবেন?','Publish website?')),
+      content: Text(tr('বর্তমানে সংরক্ষিত Draft-টি Live Public Website-এর জায়গায় প্রকাশিত হবে।','The current saved draft will replace the live public website.')),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
-        FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Publish')),
+        TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('বাতিল','Cancel'))),
+        FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('প্রকাশ করুন','Publish'))),
       ],
     ));
     if (yes != true) return;
@@ -71,11 +72,11 @@ class _SaWebsiteManagementScreenState extends State<SaWebsiteManagementScreen> {
 
   Future<void> _restore() async {
     final yes = await showDialog<bool>(context: context, builder: (c) => AlertDialog(
-      title: const Text('Restore previous backup?'),
-      content: const Text('The previous published website will be loaded into the draft. It will not go live until you publish.'),
+      title: Text(tr('আগের ব্যাকআপ ফিরিয়ে আনবেন?','Restore previous backup?')),
+      content: Text(tr('আগে প্রকাশিত ওয়েবসাইটটি Draft-এ লোড হবে। আপনি প্রকাশ না করা পর্যন্ত এটি Live হবে না।','The previous published website will be loaded into the draft. It will not go live until you publish.')),
       actions: [
         TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
-        FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Restore backup')),
+        FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('ব্যাকআপ ফিরিয়ে আনুন','Restore backup'))),
       ],
     ));
     if (yes != true) return;
@@ -96,16 +97,16 @@ class _SaWebsiteManagementScreenState extends State<SaWebsiteManagementScreen> {
 
   @override
   Widget build(BuildContext context) => AdminScaffold(
-    current: 'sa_website', title: 'Manage Website',
+    current: 'sa_website', title: tr('ওয়েবসাইট পরিচালনা','Manage Website'),
     actions: [IconButton(onPressed: _loading || _saving ? null : _load, icon: const Icon(Icons.refresh))],
     body: _loading ? const Center(child: CircularProgressIndicator()) :
       _error != null ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text(_error!, textAlign: TextAlign.center), TextButton(onPressed: _load, child: const Text('Retry')),
+        Text(_error!, textAlign: TextAlign.center), TextButton(onPressed: _load, child: Text(tr('আবার চেষ্টা করুন','Retry'))),
       ])) : Column(children: [
         Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 4), child: Row(children: [
-          Expanded(child: Text('Draft editor  •  Updated: ${_updatedAt ?? '—'}',
+          Expanded(child: Text('${tr('Draft এডিটর','Draft editor')}  •  ${tr('আপডেট','Updated')}: ${_updatedAt ?? '—'}',
             style: const TextStyle(fontSize: 12, color: Colors.grey))),
-          TextButton(onPressed: _saving ? null : _format, child: const Text('Format JSON')),
+          TextButton(onPressed: _saving ? null : _format, child: Text(tr('JSON ফরম্যাট করুন','Format JSON'))),
         ])),
         const Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Text(
           'Edit the complete version-2 website content JSON. Save Draft stores changes only; Publish makes the saved draft live.',
@@ -115,11 +116,11 @@ class _SaWebsiteManagementScreenState extends State<SaWebsiteManagementScreen> {
           child: TextField(controller: _editor, expands: true, minLines: null, maxLines: null,
             keyboardType: TextInputType.multiline, textAlignVertical: TextAlignVertical.top,
             style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-            decoration: const InputDecoration(border: OutlineInputBorder(), hintText: 'Website content JSON')))),
+            decoration: const InputDecoration(border: OutlineInputBorder(), hintText: tr('ওয়েবসাইট কনটেন্ট JSON','Website content JSON'))))),
         Padding(padding: const EdgeInsets.all(12), child: Wrap(spacing: 8, runSpacing: 8, children: [
-          OutlinedButton.icon(onPressed: _saving ? null : _restore, icon: const Icon(Icons.restore), label: const Text('Restore Backup')),
-          OutlinedButton.icon(onPressed: _saving ? null : _save, icon: const Icon(Icons.save_outlined), label: const Text('Save Draft')),
-          FilledButton.icon(onPressed: _saving ? null : _publish, icon: const Icon(Icons.publish), label: const Text('Publish Website')),
+          OutlinedButton.icon(onPressed: _saving ? null : _restore, icon: const Icon(Icons.restore), label: Text(tr('ব্যাকআপ ফিরিয়ে আনুন','Restore Backup'))),
+          OutlinedButton.icon(onPressed: _saving ? null : _save, icon: const Icon(Icons.save_outlined), label: Text(tr('Draft সংরক্ষণ','Save Draft'))),
+          FilledButton.icon(onPressed: _saving ? null : _publish, icon: const Icon(Icons.publish), label: Text(tr('ওয়েবসাইট প্রকাশ করুন','Publish Website'))),
         ])),
       ]),
   );
