@@ -133,7 +133,7 @@ class _SaPricingScreenState extends State<SaPricingScreen> {
       onTap: () => _pickDate(ctx, c),
       decoration: InputDecoration(
         labelText: label,
-        hintText: 'YYYY-MM-DD',
+        hintText: tr('বছর-মাস-দিন','YYYY-MM-DD'),
         suffixIcon: IconButton(
           icon: const Icon(Icons.clear),
           onPressed: () => c.clear(),
