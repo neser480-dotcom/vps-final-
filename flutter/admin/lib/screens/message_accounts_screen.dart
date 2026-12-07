@@ -9,6 +9,7 @@ class MessageAccountsScreen extends StatefulWidget {
 }
 class _MessageAccountsScreenState extends State<MessageAccountsScreen>{
   static const _channels=[('non_masking','Non Masking'),('masking','Masking'),('fixed','Fixed')];
+ String _channelLabel(String key,String fallback)=>tr(const {'non_masking':'নন-মাস্কিং','masking':'মাস্কিং','fixed':'নির্দিষ্ট নম্বর'}[key]??fallback,fallback);
   String _type='non_masking';Map<String,dynamic> _balances={};bool _loading=true,_working=false;String? _error;
   @override void initState(){super.initState();_load();}
   Future<void> _load()async{
@@ -43,7 +44,7 @@ class _MessageAccountsScreenState extends State<MessageAccountsScreen>{
       _error!=null?Center(child:Column(mainAxisSize:MainAxisSize.min,children:[Text(_error!,textAlign:TextAlign.center),TextButton(onPressed:_load,child:Text(tr('আবার চেষ্টা করুন','Retry')))])):
       ListView(padding:const EdgeInsets.all(16),children:[
         DropdownButtonFormField<String>(initialValue:_type,decoration:InputDecoration(labelText:tr('SMS চ্যানেল','SMS Channel')),
-          items:[for(final x in _channels)DropdownMenuItem(value:x.$1,child:Text(x.$2))],
+          items:[for(final x in _channels)DropdownMenuItem(value:x.$1,child:Text(_channelLabel(x.$1,x.$2)))],
           onChanged:(v){if(v!=null)setState(()=>_type=v);}),
         const SizedBox(height:20),
         Card(child:Padding(padding:const EdgeInsets.all(20),child:Column(children:[
