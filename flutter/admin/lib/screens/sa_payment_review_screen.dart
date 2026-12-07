@@ -60,7 +60,7 @@ class _SaPaymentReviewScreenState extends State<SaPaymentReviewScreen> with Sing
     try{
       if(action=='reconcile'){
         final yes=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:Text(tr('Provider রিফান্ড যাচাই করবেন?','Check provider refund?')),
-          content:Text(tr('এটি Provider-এর রিফান্ড স্ট্যাটাস যাচাই করবে।','This checks the provider refund status.')),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:Text(tr('যাচাই করুন','Check')))]));
+          content:Text(tr('এটি Provider-এর রিফান্ড স্ট্যাটাস যাচাই করবে।','This checks the provider refund status.')),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:Text(tr('বাতিল','Cancel'))),FilledButton(onPressed:()=>Navigator.pop(c,true),child:Text(tr('যাচাই করুন','Check')))]));
         if (!mounted || yes != true) return;
         await ApiService.saRefundReconcile(id);
       }else{
@@ -71,7 +71,7 @@ class _SaPaymentReviewScreenState extends State<SaPaymentReviewScreen> with Sing
         if(ref==null||ref.length<3||note==null||note.length<5){_msg(tr('Provider reference এবং reconciliation note আবশ্যক।','Provider reference and reconciliation note are required.'),error:true);return;}
         final yes=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:Text(tr('ম্যানুয়াল সমন্বয় নিশ্চিত করবেন?','Confirm manual reconciliation?')),
           content:Text(tr('Provider রিফান্ড এবং গ্রাহক/SaaS লেজার সমন্বয় সম্পন্ন হওয়ার পরই চালিয়ে যান।','Continue only after the provider refund and customer/SaaS ledger adjustment are completed.')),
-          actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:Text(tr('নিশ্চিত করুন','Confirm')))]));
+          actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:Text(tr('বাতিল','Cancel'))),FilledButton(onPressed:()=>Navigator.pop(c,true),child:Text(tr('নিশ্চিত করুন','Confirm')))]));
         if (!mounted || yes != true) return;
         await ApiService.saRefundResolve(id,note,ref);
       }
