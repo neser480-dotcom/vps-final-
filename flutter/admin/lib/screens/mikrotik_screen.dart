@@ -306,7 +306,7 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(tr('বাতিল','Cancel')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
@@ -441,7 +441,7 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
+              child: Text(tr('বাতিল','Cancel')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
@@ -486,7 +486,7 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
+              child: Text(tr('বাতিল','Cancel')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
@@ -601,7 +601,7 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(tr('বাতিল','Cancel')),
           ),
           FilledButton(
             onPressed: () async {
