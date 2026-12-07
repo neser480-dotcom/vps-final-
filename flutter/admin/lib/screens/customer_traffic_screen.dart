@@ -20,7 +20,7 @@ class CustomerTrafficScreen extends StatelessWidget {
         length: 2,
         child: AdminScaffold(
           current: 'customer_traffic',
-          title: tr('Customer Traffic', 'Customer Traffic'),
+          title: tr('গ্রাহক ট্রাফিক', 'Customer Traffic'),
           body: Column(children: [
             TabBar(
               labelColor: AppColors.navy,
