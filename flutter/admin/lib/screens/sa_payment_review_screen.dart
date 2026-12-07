@@ -93,7 +93,7 @@ class _SaPaymentReviewScreenState extends State<SaPaymentReviewScreen> with Sing
     for(final r in _payments)Card(margin:const EdgeInsets.symmetric(horizontal:10,vertical:5),child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       Text('#${r['id']}  ${_v(r,'transaction_id')}',style:const TextStyle(fontWeight:FontWeight.bold)),
       Text('${_v(r,'gateway')} • ${_v(r,'scope')} • ${_money(r['amount'])}'),
-      Text('${tr('স্ট্যাটাস','Status')}: ${_v(r,'status')} • ${tr('কোম্পানি','Company')}: ${_v(r,'company_id')}'),
+      Text('${tr('স্ট্যাটাস','Status')}: ${trStatus(_v(r,'status'))} • ${tr('কোম্পানি','Company')}: ${_v(r,'company_id')}'),
       Text('${tr('গেটওয়ে রেফারেন্স','Gateway ref')}: ${_v(r,'gateway_transaction_id')}'),
       Text('${tr('তৈরি','Created')}: ${_v(r,'created_at')}'),
       Wrap(children:[
@@ -107,7 +107,7 @@ class _SaPaymentReviewScreenState extends State<SaPaymentReviewScreen> with Sing
     if(_refunds.isEmpty)_empty(tr('কোনো রিফান্ড রেকর্ড নেই।','No refund records.')),
     for(final r in _refunds)Card(margin:const EdgeInsets.symmetric(horizontal:10,vertical:5),child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       Text('#${r['id']} • ${_v(r,'refund_transaction_id')}',style:const TextStyle(fontWeight:FontWeight.bold)),
-      Text('${_v(r,'gateway')} • ${_money(r['amount'])} • ${_v(r,'status')}'),
+      Text('${_v(r,'gateway')} • ${_money(r['amount'])} • ${trStatus(_v(r,'status'))}'),
       Text('${tr('পেমেন্ট','Payment')}: ${_v(r,'transaction_id')} • ${tr('কোম্পানি','Company')}: ${_v(r,'company_id')}'),
       Text('${tr('Provider রেফারেন্স','Provider ref')}: ${_v(r,'provider_refund_id')}'),
       Wrap(children:[
@@ -125,7 +125,7 @@ class _SaPaymentReviewScreenState extends State<SaPaymentReviewScreen> with Sing
       Text('${_v(r,'sender')} • ${_v(r,'provider')}',style:const TextStyle(fontWeight:FontWeight.bold)),
       Text(_v(r,'message_body')),
       Text('${tr('পরিমাণ','Amount')}: ${_money(r['amount'])} • ${tr('প্রেরক','Payer')}: ${_v(r,'payer_phone')}'),
-      Text('${tr('ট্রানজেকশন রেফারেন্স','Transaction ref')}: ${_v(r,'provider_trx_id')} • ${tr('স্ট্যাটাস','Status')}: ${_v(r,'review_status')}'),
+      Text('${tr('ট্রানজেকশন রেফারেন্স','Transaction ref')}: ${_v(r,'provider_trx_id')} • ${tr('স্ট্যাটাস','Status')}: ${trStatus(_v(r,'review_status'))}'),
       if(r['candidate_transactions'] is List)Text('${tr('সম্ভাব্য মিল','Candidates')}: ${(r['candidate_transactions'] as List).length}'),
       if(_v(r,'review_status')=='pending_review')Wrap(children:[
         TextButton(onPressed:()=>_smsAction(r,'reviewed'),child:Text(tr('যাচাই সম্পন্ন চিহ্নিত করুন','Mark reviewed'))),
