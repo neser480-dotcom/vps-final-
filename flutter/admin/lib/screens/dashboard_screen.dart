@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import '../core/lang.dart';
+import '../core/tr.dart';
 import '../core/theme.dart';
 import '../models/models.dart';
 import '../services/api_service.dart';
@@ -192,7 +193,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         if (snap.hasError || !snap.hasData) {
           return const Padding(
             padding: EdgeInsets.all(16),
-            child: Text('Dashboard cards could not be loaded'),
+            child: Text(tr('ড্যাশবোর্ডের তথ্য লোড করা যায়নি','Dashboard cards could not be loaded')),
           );
         }
 
@@ -205,6 +206,60 @@ class _DashboardScreenState extends State<DashboardScreen> {
         String count(dynamic v) => '${v ?? 0}';
         String money(dynamic v) => '৳${inr((v as num?) ?? 0)}';
 
+        String dashboardText(String value) {
+          if (!Lang.i.bn) return value;
+          const labels = <String, String>{
+            'Dashboard cards could not be loaded': 'ড্যাশবোর্ডের তথ্য লোড করা যায়নি',
+            'No dashboard cards available for your permissions': 'আপনার অনুমতিতে কোনো ড্যাশবোর্ড কার্ড নেই',
+            'Registered Users': 'নিবন্ধিত ইউজার',
+            'Active Users': 'সক্রিয় ইউজার',
+            'Registration Invoices': 'রেজিস্ট্রেশন ইনভয়েস',
+            'Registration Collection': 'রেজিস্ট্রেশন কালেকশন',
+            'Paid Registration': 'পরিশোধিত রেজিস্ট্রেশন',
+            'Unpaid Registration': 'বকেয়া রেজিস্ট্রেশন',
+            'Software Payments': 'সফটওয়্যার পেমেন্ট',
+            'Total Customer': 'মোট গ্রাহক',
+            'New Customer': 'নতুন গ্রাহক',
+            'Active Customer': 'সক্রিয় গ্রাহক',
+            'New Active': 'নতুন সক্রিয়',
+            'Paid Customer': 'পরিশোধিত গ্রাহক',
+            'New Paid': 'নতুন পরিশোধিত',
+            'Unpaid Customer': 'বকেয়া গ্রাহক',
+            'New Unpaid': 'নতুন বকেয়া',
+            'Expired Customer': 'মেয়াদোত্তীর্ণ গ্রাহক',
+            'New Expired': 'নতুন মেয়াদোত্তীর্ণ',
+            'Inactive Customer': 'নিষ্ক্রিয় গ্রাহক',
+            'New Inactive': 'নতুন নিষ্ক্রিয়',
+            'Free Customer': 'ফ্রি গ্রাহক',
+            'Total Collection (With New)': 'মোট কালেকশন (নতুনসহ)',
+            'New Collection': 'নতুন কালেকশন',
+            'Total Bill & Connection Fee': 'মোট বিল ও সংযোগ ফি',
+            'Today Collection': 'আজকের কালেকশন',
+            'Total Connection Fee': 'মোট সংযোগ ফি',
+            'Today': 'আজ',
+            'Total Discount': 'মোট ছাড়',
+            'Total Expenditure': 'মোট খরচ',
+            'Total Salary': 'মোট বেতন',
+            'Business Balance': 'ব্যবসার ব্যালেন্স',
+            'Admin Collection': 'এডমিন কালেকশন',
+            'Admin Connection Fee': 'এডমিন সংযোগ ফি',
+            'Own Expenditure': 'নিজস্ব খরচ',
+            'Admin Discount': 'এডমিন ছাড়',
+            'Admin Salary': 'এডমিন বেতন',
+            'Deposit Collection': 'ডিপোজিট কালেকশন',
+            'Own Balance': 'নিজস্ব ব্যালেন্স',
+            'Messages': 'মেসেজ',
+            'Non Masking / Fixed': 'নন-মাস্কিং / ফিক্সড',
+            'All Collector': 'সব কালেক্টর',
+            'Collector Connection Fee': 'কালেক্টর সংযোগ ফি',
+            'Collector Deposit': 'কালেক্টর ডিপোজিট',
+            'Collector Expenditure': 'কালেক্টর খরচ',
+            'Collector Balance': 'কালেক্টর ব্যালেন্স',
+            'MikroTik Routers': 'MikroTik রাউটার',
+          };
+          return labels[value] ?? value;
+        }
+
         void add(
           String title,
           IconData icon,
@@ -216,10 +271,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
         }) {
           cards.add(_SumCard(
             color: color,
-            title: title,
+            title: dashboardText(title),
             icon: icon,
             value: isMoney ? money(value) : count(value),
-            footerLabel: footer,
+            footerLabel: dashboardText(footer),
             footerValue: footerValue == null
                 ? ''
                 : (isMoney ? money(footerValue) : count(footerValue)),
@@ -370,7 +425,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         if (cards.isEmpty) {
           return const Padding(
             padding: EdgeInsets.all(16),
-            child: Text('No dashboard cards available for your permissions'),
+            child: Text(tr('আপনার অনুমতিতে কোনো ড্যাশবোর্ড কার্ড নেই','No dashboard cards available for your permissions')),
           );
         }
 
