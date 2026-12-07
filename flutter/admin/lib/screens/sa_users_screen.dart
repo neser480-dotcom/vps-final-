@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../core/tr.dart';
 import '../services/api_service.dart';
 import '../widgets/admin_scaffold.dart';
 
@@ -62,7 +63,7 @@ class _SaUsersScreenState extends State<SaUsersScreen> {
           children: [
             CircularProgressIndicator(),
             SizedBox(width: 16),
-            Text('Loading user details...'),
+            Text(tr('ইউজারের তথ্য লোড হচ্ছে...','Loading user details...')),
           ],
         ),
       ),
@@ -107,7 +108,7 @@ class _SaUsersScreenState extends State<SaUsersScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Close'),
+              child: Text(tr('বন্ধ করুন','Close')),
             ),
           ],
         ),
@@ -162,7 +163,7 @@ class _SaUsersScreenState extends State<SaUsersScreen> {
           children: [
             if (company.isNotEmpty) Text(company),
             if (_value(user, 'username').isNotEmpty)
-              Text('Username: ${user['username']}'),
+              Text('${tr('ইউজারনেম','Username')}: ${user['username']}'),
             if (mobile.isNotEmpty) Text(mobile),
             Text(
               'Role: ${_value(user, 'role')}  •  Status: ${_value(user, 'status')}',
@@ -180,7 +181,7 @@ class _SaUsersScreenState extends State<SaUsersScreen> {
   Widget build(BuildContext context) {
     return AdminScaffold(
       current: 'sa_users',
-      title: 'Users',
+      title: tr('ইউজার পরিচালনা','Users'),
       actions: [
         IconButton(
           onPressed: _loading ? null : _load,
@@ -196,7 +197,7 @@ class _SaUsersScreenState extends State<SaUsersScreen> {
               textInputAction: TextInputAction.search,
               onSubmitted: (_) => _load(),
               decoration: InputDecoration(
-                hintText: 'Search name, username, mobile, email or company',
+                hintText: tr('নাম, ইউজারনেম, মোবাইল, ই-মেইল বা কোম্পানি খুঁজুন','Search name, username, mobile, email or company'),
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: IconButton(
                   onPressed: () {
@@ -223,13 +224,13 @@ class _SaUsersScreenState extends State<SaUsersScreen> {
                             const SizedBox(height: 10),
                             OutlinedButton(
                               onPressed: _load,
-                              child: const Text('Retry'),
+                              child: Text(tr('আবার চেষ্টা করুন','Retry')),
                             ),
                           ],
                         ),
                       )
                     : _users.isEmpty
-                        ? const Center(child: Text('No users found'))
+                        ? Center(child: Text(tr('কোনো ইউজার পাওয়া যায়নি','No users found')))
                         : RefreshIndicator(
                             onRefresh: _load,
                             child: ListView.builder(
