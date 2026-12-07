@@ -112,7 +112,7 @@ class _PackageUpgradeScreenState extends State<PackageUpgradeScreen> {
       title: tr('প্যাকেজ আপগ্রেড','Package Upgrade'),
       actions: [
         IconButton(
-          tooltip: 'Refresh',
+          tooltip: tr('রিফ্রেশ','Refresh'),
           onPressed: _loading ? null : _load,
           icon: const Icon(Icons.refresh),
         ),
