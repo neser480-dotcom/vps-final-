@@ -191,8 +191,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           );
         }
         if (snap.hasError || !snap.hasData) {
-          return const Padding(
-            padding: EdgeInsets.all(16),
+          return Padding(
+            padding: const EdgeInsets.all(16),
             child: Text(tr('ড্যাশবোর্ডের তথ্য লোড করা যায়নি','Dashboard cards could not be loaded')),
           );
         }
@@ -423,8 +423,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         }
 
         if (cards.isEmpty) {
-          return const Padding(
-            padding: EdgeInsets.all(16),
+          return Padding(
+            padding: const EdgeInsets.all(16),
             child: Text(tr('আপনার অনুমতিতে কোনো ড্যাশবোর্ড কার্ড নেই','No dashboard cards available for your permissions')),
           );
         }
