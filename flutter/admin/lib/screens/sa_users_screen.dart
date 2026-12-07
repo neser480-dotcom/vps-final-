@@ -58,7 +58,7 @@ class _SaUsersScreenState extends State<SaUsersScreen> {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (dialogContext) => const AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         content: Row(
           children: [
             CircularProgressIndicator(),
