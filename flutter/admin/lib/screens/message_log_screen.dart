@@ -9,6 +9,7 @@ class MessageLogScreen extends StatefulWidget {
 }
 class _MessageLogScreenState extends State<MessageLogScreen>{
   static const _channels=[('non_masking','Non Masking'),('masking','Masking'),('fixed','Fixed')];
+ String _channelLabel(String key,String fallback)=>tr(const {'non_masking':'নন-মাস্কিং','masking':'মাস্কিং','fixed':'নির্দিষ্ট নম্বর'}[key]??fallback,fallback);
   String _channel='non_masking',_status='';final _search=TextEditingController();
   List<Map<String,dynamic>> _rows=[];bool _loading=true;String? _error;
   @override void initState(){super.initState();_load();}
@@ -24,7 +25,7 @@ class _MessageLogScreenState extends State<MessageLogScreen>{
     body:Column(children:[
       Padding(padding:const EdgeInsets.all(12),child:Column(children:[
         DropdownButtonFormField<String>(initialValue:_channel,decoration:InputDecoration(labelText:tr('চ্যানেল','Channel')),
-          items:[for(final x in _channels)DropdownMenuItem(value:x.$1,child:Text(x.$2))],
+          items:[for(final x in _channels)DropdownMenuItem(value:x.$1,child:Text(_channelLabel(x.$1,x.$2)))],
           onChanged:(v){if(v!=null){_channel=v;_load();}}),
         const SizedBox(height:8),
         Row(children:[Expanded(child:TextField(controller:_search,decoration:InputDecoration(labelText:tr('মোবাইল বা মেসেজ খুঁজুন','Search mobile or message'),prefixIcon:const Icon(Icons.search)),onSubmitted:(_)=>_load())),
