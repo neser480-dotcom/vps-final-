@@ -39,7 +39,7 @@ class _SaAiChatScreenState extends State<SaAiChatScreen>{
   @override Widget build(BuildContext context)=>AdminScaffold(current:'sa_ai_chat',title:tr('AI সহায়তা চ্যাট','AI Help Chat'),
     actions:[IconButton(onPressed:_init,icon:const Icon(Icons.refresh))],
     body:Column(children:[
-      if(!_available)const Padding(padding:EdgeInsets.all(10),child:Text(tr('AI Help Provider সেটআপ করা নেই। Provider Key যোগ করতে AI Help Settings খুলুন।','AI Help provider is not configured. Open AI Help Settings to add a provider key.'),style:TextStyle(color:Colors.orange))),
+      if(!_available)Padding(padding:const EdgeInsets.all(10),child:Text(tr('AI Help Provider সেটআপ করা নেই। Provider Key যোগ করতে AI Help Settings খুলুন।','AI Help provider is not configured. Open AI Help Settings to add a provider key.'),style:TextStyle(color:Colors.orange))),
       if(_error!=null)Padding(padding:const EdgeInsets.all(8),child:Text(_error!,style:const TextStyle(color:Colors.red))),
       Expanded(child:ListView.builder(controller:_scroll,padding:const EdgeInsets.all(12),itemCount:_messages.length,
         itemBuilder:(c,i){final m=_messages[i];final user=m['role']=='user';return Align(alignment:user?Alignment.centerRight:Alignment.centerLeft,
@@ -50,7 +50,7 @@ class _SaAiChatScreenState extends State<SaAiChatScreen>{
       if(_sending)const LinearProgressIndicator(),
       SafeArea(top:false,child:Padding(padding:const EdgeInsets.all(10),child:Row(children:[
         Expanded(child:TextField(controller:_input,minLines:1,maxLines:4,onSubmitted:(_)=>_send(),
-          decoration:const InputDecoration(hintText:tr('আমাদের বিল সম্পর্কে প্রশ্ন করুন…','Ask about Amader Bill…'),border:OutlineInputBorder()))),
+          decoration:InputDecoration(hintText:tr('আমাদের বিল সম্পর্কে প্রশ্ন করুন…','Ask about Amader Bill…'),border:const OutlineInputBorder()))),
         const SizedBox(width:8),IconButton.filled(onPressed:_sending?null:_send,icon:const Icon(Icons.send)),
       ]))),
     ]));
