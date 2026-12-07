@@ -184,7 +184,6 @@ class Lang extends ChangeNotifier {
     'gateway': 'গেটওয়ে',
     'manual_payment': 'ম্যানুয়াল পেমেন্ট',
     'payment_review': 'পেমেন্ট যাচাই',
-    'payment_gateways': 'পেমেন্ট গেটওয়ে',
     'special_price': 'বিশেষ মূল্য',
     'fixed_discount': 'নির্দিষ্ট ছাড়',
     'price_value': 'মূল্য',
@@ -192,20 +191,6 @@ class Lang extends ChangeNotifier {
     'set_price': 'মূল্য নির্ধারণ',
     'reg_fixed_note': 'রেজিস্ট্রেশন ফি নির্দিষ্ট করা হয়েছে',
     'yearly_note': 'বার্ষিক বিল',
-    'sa_pricing': 'বিশেষ মূল্য নির্ধারণ',
-    'sa_users': 'ইউজার পরিচালনা',
-    'sa_permissions': 'অনুমতি পরিচালনা',
-    'sa_notices': 'নোটিশ বোর্ড',
-    'sa_notice_add': 'নতুন নোটিশ',
-    'sa_ai_chat': 'AI সহায়তা চ্যাট',
-    'sa_ai_settings': 'AI সহায়তা সেটিংস',
-    'sa_website': 'ওয়েবসাইট পরিচালনা',
-    'sa_apk': 'APK পরিচালনা',
-    'sa_upgrade': 'প্যাকেজ আপগ্রেড অনুরোধ',
-    'sa_billing': 'সফটওয়্যার বিল',
-    'sa_manual_payment': 'ম্যানুয়াল পেমেন্ট',
-    'sa_payment_review': 'পেমেন্ট যাচাই',
-    'sa_billing_extend': 'বিলের সময় বাড়ান',
   };
 
   static const _en = {
