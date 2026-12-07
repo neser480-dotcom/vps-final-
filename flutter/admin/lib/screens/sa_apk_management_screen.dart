@@ -93,8 +93,7 @@ class _SaApkManagementScreenState extends State<SaApkManagementScreen> {
     final yes = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
       title: Text(tr('APK স্থায়ীভাবে ডিলিট করবেন?', 'Permanently delete this APK?')),
       content: Text(
-        '${row['app_name'] ?? row['app_type']} — ${row['version_name']} (${row['version_code']})\n\n' +
-        tr('ডাটাবেজ রেকর্ড এবং সার্ভারের APK ফাইল দুটোই মুছে যাবে। এই কাজটি ফেরানো যাবে না।','Both the database record and server APK file will be deleted. This cannot be undone.'),
+        '${row['app_name'] ?? row['app_type']} — ${row['version_name']} (${row['version_code']})\n\n${tr('ডাটাবেজ রেকর্ড এবং সার্ভারের APK ফাইল দুটোই মুছে যাবে। এই কাজটি ফেরানো যাবে না।','Both the database record and server APK file will be deleted. This cannot be undone.')}',
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('বাতিল', 'Cancel'))),
