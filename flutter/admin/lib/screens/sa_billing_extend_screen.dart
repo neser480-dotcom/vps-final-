@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../core/format.dart';
+import '../core/tr.dart';
 import '../core/theme.dart';
 import '../services/api_service.dart';
 import '../widgets/admin_scaffold.dart';
@@ -64,7 +65,7 @@ class _SaBillingExtendScreenState extends State<SaBillingExtendScreen> {
     final oldDue = _parseDate(bill['due_date']);
     if (id <= 0 || oldDue == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Invalid billing date or ID.')),
+        const SnackBar(content: Text(tr('বিলের তারিখ বা ID সঠিক নয়।','Invalid billing date or ID.'))),
       );
       return;
     }
@@ -111,12 +112,12 @@ class _SaBillingExtendScreenState extends State<SaBillingExtendScreen> {
           }
 
           return AlertDialog(
-            title: const Text('Extend Due Date'),
+            title: Text(tr('বিলের শেষ তারিখ বাড়ান','Extend Due Date')),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Current due date: ${_dateText(oldDue)}'),
+                Text('${tr('বর্তমান বিলের শেষ তারিখ','Current due date')}: ${_dateText(oldDue)}'),
                 const SizedBox(height: 14),
                 OutlinedButton.icon(
                   onPressed: chooseDate,
@@ -129,11 +130,11 @@ class _SaBillingExtendScreenState extends State<SaBillingExtendScreen> {
                   children: [
                     OutlinedButton(
                       onPressed: () => addDays(3),
-                      child: const Text('+3 days'),
+                      child: Text(tr('+৩ দিন','+3 days')),
                     ),
                     OutlinedButton(
                       onPressed: () => addDays(7),
-                      child: const Text('+7 days'),
+                      child: Text(tr('+৭ দিন','+7 days')),
                     ),
                   ],
                 ),
@@ -147,11 +148,11 @@ class _SaBillingExtendScreenState extends State<SaBillingExtendScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('Cancel'),
+                child: Text(tr('বাতিল','Cancel')),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(dialogContext, true),
-                child: const Text('Extend'),
+                child: Text(tr('সময় বাড়ান','Extend')),
               ),
             ],
           );
@@ -165,7 +166,7 @@ class _SaBillingExtendScreenState extends State<SaBillingExtendScreen> {
     if (!selected.isAfter(current) ||
         selected.isAfter(current.add(const Duration(days: 90)))) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Choose a future date within 90 days.')),
+        const SnackBar(content: Text(tr('আগামী ৯০ দিনের মধ্যে একটি ভবিষ্যৎ তারিখ নির্বাচন করুন।','Choose a future date within 90 days.'))),
       );
       return;
     }
@@ -178,7 +179,7 @@ class _SaBillingExtendScreenState extends State<SaBillingExtendScreen> {
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${result['message'] ?? 'Due date extended.'}')),
+        SnackBar(content: Text('${result['message'] ?? tr('বিলের শেষ তারিখ বাড়ানো হয়েছে।','Due date extended.')}')),
       );
       await _load();
     } catch (e) {
@@ -231,12 +232,12 @@ class _SaBillingExtendScreenState extends State<SaBillingExtendScreen> {
               ],
             ),
             const SizedBox(height: 6),
-            Text('Company ID: ${bill['company_id']}  •  Billing ID: $id'),
-            Text('Package: $package'),
-            Text('Amount: ${taka(numOf(bill['amount']))}'),
+            Text('${tr('কোম্পানি ID','Company ID')}: ${bill['company_id']}  •  ${tr('বিলিং ID','Billing ID')}: $id'),
+            Text('${tr('প্যাকেজ','Package')}: $package'),
+            Text('${tr('পরিমাণ','Amount')}: ${taka(numOf(bill['amount']))}'),
             const SizedBox(height: 6),
-            Text('Due date: $due'),
-            Text('Original due date: $original'),
+            Text('${tr('শেষ তারিখ','Due date')}: $due'),
+            Text('${tr('মূল শেষ তারিখ','Original due date')}: $original'),
             const SizedBox(height: 10),
             Align(
               alignment: Alignment.centerRight,
@@ -249,7 +250,7 @@ class _SaBillingExtendScreenState extends State<SaBillingExtendScreen> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.calendar_month),
-                label: const Text('Extend'),
+                label: Text(tr('সময় বাড়ান','Extend')),
               ),
             ),
           ],
@@ -262,7 +263,7 @@ class _SaBillingExtendScreenState extends State<SaBillingExtendScreen> {
   Widget build(BuildContext context) {
     return AdminScaffold(
       current: 'sa_billing_extend',
-      title: 'Extend Due Date',
+      title: tr('বিলের শেষ তারিখ বাড়ান','Extend Due Date'),
       actions: [
         IconButton(
           onPressed: _loading ? null : _load,
@@ -281,7 +282,7 @@ class _SaBillingExtendScreenState extends State<SaBillingExtendScreen> {
                       Center(
                         child: TextButton(
                           onPressed: _load,
-                          child: const Text('Retry'),
+                          child: Text(tr('আবার চেষ্টা করুন','Retry')),
                         ),
                       ),
                     ],
@@ -290,7 +291,7 @@ class _SaBillingExtendScreenState extends State<SaBillingExtendScreen> {
                     ? ListView(
                         children: const [
                           SizedBox(height: 120),
-                          Center(child: Text('No unpaid monthly bills.')),
+                          Center(child: Text(tr('কোনো বকেয়া মাসিক বিল নেই।','No unpaid monthly bills.'))),
                         ],
                       )
                     : ListView.builder(
