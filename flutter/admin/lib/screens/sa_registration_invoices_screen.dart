@@ -224,8 +224,8 @@ class _SaRegistrationInvoicesScreenState
               ),
               const SizedBox(height: 4),
               Text(
-                  'Due: ${_date(row['due_date'])}  |  '
-                  'Paid: ${_date(row['paid_date'])}',
+                  '${tr('শেষ তারিখ','Due')}: ${_date(row['due_date'])}  |  '
+                  '${tr('পরিশোধের তারিখ','Paid')}: ${_date(row['paid_date'])}',
                   style: const TextStyle(fontSize: 12, color: AppColors.muted)),
               const SizedBox(height: 4),
               const Align(
