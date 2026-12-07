@@ -177,7 +177,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                   color: AppColors.text)),
           subtitle: Text(sub,
               style: const TextStyle(fontSize: 14, color: AppColors.muted)),
-          trailing: Text('${s['status'] ?? ''}',
+          trailing: Text(trStatus('${s['status'] ?? ''}'),
               style: const TextStyle(fontSize: 12, color: AppColors.muted)),
           onTap: () => _open(s),
         );
