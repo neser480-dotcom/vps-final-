@@ -477,11 +477,11 @@ class _BulkRechargeScreenState extends State<BulkRechargeScreen> {
                   border: const OutlineInputBorder(),
                   isDense: true,
                 ),
-                items: const [
-                  DropdownMenuItem(value: 'hand_cash', child: Text('Hand Cash')),
+                items: [
+                  DropdownMenuItem(value: 'hand_cash', child: Text(tr('নগদ টাকা','Hand Cash'))),
                   DropdownMenuItem(value: 'bkash', child: Text('bKash')),
                   DropdownMenuItem(value: 'nagad', child: Text('Nagad')),
-                  DropdownMenuItem(value: 'bank', child: Text('Bank')),
+                  DropdownMenuItem(value: 'bank', child: Text(tr('ব্যাংক','Bank'))),
                 ],
                 onChanged: (v) => setState(() => _medium = v ?? 'hand_cash'),
               ),
