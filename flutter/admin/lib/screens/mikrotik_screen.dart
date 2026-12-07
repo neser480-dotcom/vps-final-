@@ -899,24 +899,24 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
                                                   }
                                                 },
                                                 itemBuilder: (context) => [
-                                                  const PopupMenuItem(
+                                                  PopupMenuItem(
                                                     value: 'check',
                                                     child: Text(
-                                                        'Check Connection'),
+                                                        tr('সংযোগ পরীক্ষা','Check Connection')),
                                                   ),
-                                                  const PopupMenuItem(
+                                                  PopupMenuItem(
                                                     value: 'details',
                                                     child:
                                                         Text(tr('রাউটারের বিবরণ','Router Details')),
                                                   ),
                                                   if (_canManage)
-                                                    const PopupMenuItem(
+                                                    PopupMenuItem(
                                                       value: 'edit',
                                                       child:
                                                           Text(tr('রাউটার এডিট','Edit Router')),
                                                     ),
                                                   if (_canDelete)
-                                                    const PopupMenuItem(
+                                                    PopupMenuItem(
                                                       value: 'delete',
                                                       child:
                                                           Text(tr('রাউটার ডিলিট','Delete Router')),
