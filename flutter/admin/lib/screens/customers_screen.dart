@@ -759,7 +759,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
             padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: PopupMenuButton<String>(
+              child: PopupMenuButton<int>(
                 onSelected: (v) {
                   if (_areaIdFilter == v) return;
                   setState(() => _areaIdFilter = v);
