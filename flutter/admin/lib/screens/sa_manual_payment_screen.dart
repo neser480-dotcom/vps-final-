@@ -266,8 +266,8 @@ class _SaManualPaymentScreenState extends State<SaManualPaymentScreen> {
                     children: [
                       _sectionTitle('Pending Manual Payments', _pending.length),
                       if (_pending.isEmpty)
-                        const Padding(
-                          padding: EdgeInsets.all(16),
+                        Padding(
+                          padding: const EdgeInsets.all(16),
                           child: Text(tr('কোনো অপেক্ষমাণ ম্যানুয়াল পেমেন্ট নেই।','No pending manual payments.'),
                               textAlign: TextAlign.center),
                         )
@@ -275,8 +275,8 @@ class _SaManualPaymentScreenState extends State<SaManualPaymentScreen> {
                         ..._pending.map(_pendingTile),
                       _sectionTitle('Software Billing', _bills.length),
                       if (_bills.isEmpty)
-                        const Padding(
-                          padding: EdgeInsets.all(16),
+                        Padding(
+                          padding: const EdgeInsets.all(16),
                           child: Text(tr('কোনো বিলিং রেকর্ড নেই।','No billing records.'),
                               textAlign: TextAlign.center),
                         )
