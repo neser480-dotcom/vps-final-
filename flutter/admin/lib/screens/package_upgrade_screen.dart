@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../core/tr.dart';
 import '../services/api_service.dart';
 import '../widgets/admin_scaffold.dart';
 
@@ -108,7 +109,7 @@ class _PackageUpgradeScreenState extends State<PackageUpgradeScreen> {
 
     return AdminScaffold(
       current: 'package_upgrade',
-      title: 'Package Upgrade',
+      title: tr('প্যাকেজ আপগ্রেড','Package Upgrade'),
       actions: [
         IconButton(
           tooltip: 'Refresh',
@@ -130,7 +131,7 @@ class _PackageUpgradeScreenState extends State<PackageUpgradeScreen> {
                         FilledButton.icon(
                           onPressed: _load,
                           icon: const Icon(Icons.refresh),
-                          label: const Text('Retry'),
+                          label: Text(tr('আবার চেষ্টা করুন','Retry')),
                         ),
                       ],
                     ),
@@ -145,15 +146,15 @@ class _PackageUpgradeScreenState extends State<PackageUpgradeScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('বর্তমান প্যাকেজ',
+                            Text(tr('বর্তমান প্যাকেজ','Current Package'),
                                 style: TextStyle(fontWeight: FontWeight.bold)),
                             const SizedBox(height: 8),
                             Text(current['package_name']?.toString() ??
                                 current['package_code']?.toString() ??
                                 'বর্তমান প্যাকেজের তথ্য পাওয়া যায়নি'),
                             const SizedBox(height: 4),
-                            Text('User Limit: ${current['customer_limit'] ?? '—'}'),
-                            Text('বর্তমান Customer: ${_data['customer_count'] ?? 0}'),
+                            Text('${tr('ইউজার সীমা','User Limit')}: ${current['customer_limit'] ?? '—'}'),
+                            Text('${tr('বর্তমান গ্রাহক','Current Customers')}: ${_data['customer_count'] ?? 0}'),
                           ],
                         ),
                       ),
@@ -177,14 +178,14 @@ class _PackageUpgradeScreenState extends State<PackageUpgradeScreen> {
                         ),
                       )
                     else ...[
-                      const Text('নতুন প্যাকেজ নির্বাচন করুন',
+                      Text(tr('নতুন প্যাকেজ নির্বাচন করুন','Select a new package'),
                           style: TextStyle(fontWeight: FontWeight.bold)),
                       const SizedBox(height: 8),
                       if (packages.isEmpty)
                         const Card(
                           child: Padding(
                             padding: EdgeInsets.all(14),
-                            child: Text('আপনার জন্য এখন কোনো বড় প্যাকেজ পাওয়া যায়নি।'),
+                            child: Text(tr('আপনার জন্য এখন কোনো বড় প্যাকেজ পাওয়া যায়নি।','No higher package is currently available for you.')),
                           ),
                         )
                       else
@@ -193,7 +194,7 @@ class _PackageUpgradeScreenState extends State<PackageUpgradeScreen> {
                           isExpanded: true,
                           decoration: const InputDecoration(
                             border: OutlineInputBorder(),
-                            labelText: 'Package',
+                            labelText: tr('প্যাকেজ','Package'),
                           ),
                           items: packages.map((p) {
                             final id = (p['id'] as num).toInt();
@@ -213,7 +214,7 @@ class _PackageUpgradeScreenState extends State<PackageUpgradeScreen> {
                         maxLength: 500,
                         maxLines: 3,
                         decoration: const InputDecoration(
-                          labelText: 'মন্তব্য (ঐচ্ছিক)',
+                          labelText: tr('মন্তব্য (ঐচ্ছিক)','Notes (optional)'),
                           border: OutlineInputBorder(),
                         ),
                       ),
@@ -227,7 +228,7 @@ class _PackageUpgradeScreenState extends State<PackageUpgradeScreen> {
                                 child: CircularProgressIndicator(strokeWidth: 2),
                               )
                             : const Icon(Icons.upgrade),
-                        label: Text(_sending ? 'পাঠানো হচ্ছে...' : 'Upgrade Request পাঠান'),
+                        label: Text(_sending ? tr('পাঠানো হচ্ছে...','Sending...') : tr('আপগ্রেড অনুরোধ পাঠান','Send Upgrade Request')),
                       ),
                     ],
                     const SizedBox(height: 12),
