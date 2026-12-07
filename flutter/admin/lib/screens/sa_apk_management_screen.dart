@@ -171,8 +171,8 @@ class _SaApkManagementScreenState extends State<SaApkManagementScreen> {
               style: const TextStyle(fontWeight: FontWeight.bold))),
             Chip(label: Text(row['is_published'] == true ? tr('প্রকাশিত', 'Published') : tr('অপ্রকাশিত', 'Unpublished')),
               backgroundColor: row['is_published'] == true ? Colors.green.shade100 : Colors.grey.shade200)]),
-          Text('Version ${row['version_name']} (${row['version_code']})'),
-          Text('Size: ${row['file_size_label'] ?? '-'}  •  ${row['created_at'] ?? ''}'),
+          Text('${tr('ভার্সন','Version')} ${row['version_name']} (${row['version_code']})'),
+          Text('${tr('সাইজ','Size')}: ${row['file_size_label'] ?? '-'}  •  ${row['created_at'] ?? ''}'),
           if ('${row['release_notes'] ?? ''}'.isNotEmpty) Text('${row['release_notes']}'),
           Wrap(alignment: WrapAlignment.end, spacing: 8, children: [
             OutlinedButton(
