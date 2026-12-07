@@ -344,7 +344,6 @@ class Lang extends ChangeNotifier {
     'gateway': 'Gateway',
     'manual_payment': 'Manual Payment',
     'payment_review': 'Payment Review',
-    'payment_gateways': 'Payment Gateways',
     'special_price': 'Special Pricing',
     'fixed_discount': 'Fixed Discount',
     'price_value': 'Price',
@@ -352,20 +351,6 @@ class Lang extends ChangeNotifier {
     'set_price': 'Set Price',
     'reg_fixed_note': 'Registration fee is fixed',
     'yearly_note': 'Yearly billing',
-    'sa_pricing': 'Special Pricing',
-    'sa_users': 'Manage Users',
-    'sa_permissions': 'Manage Permissions',
-    'sa_notices': 'Notice Board',
-    'sa_notice_add': 'New Notice',
-    'sa_ai_chat': 'AI Help Chat',
-    'sa_ai_settings': 'AI Help Settings',
-    'sa_website': 'Website Management',
-    'sa_apk': 'APK Management',
-    'sa_upgrade': 'Package Upgrade Requests',
-    'sa_billing': 'Software Billing',
-    'sa_manual_payment': 'Manual Payment',
-    'sa_payment_review': 'Payment Review',
-    'sa_billing_extend': 'Extend Due Date',
   };
 }
 
