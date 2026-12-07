@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../core/tr.dart';
 import '../services/api_service.dart';
 import '../widgets/admin_scaffold.dart';
 
@@ -110,7 +111,7 @@ class _SaPaymentGatewaysScreenState extends State<SaPaymentGatewaysScreen> {
     final companyId = int.tryParse(_companyController.text.trim());
     if (_scope == 'customer' && (companyId == null || companyId <= 0)) {
       setState(() {
-        _error = 'ISP account à¦¦à§‡à¦–à¦¤à§‡ Company ID à¦²à¦¿à¦–à§à¦¨à¥¤';
+        _error = tr('ISP অ্যাকাউন্ট দেখতে Company ID লিখুন।','Enter a Company ID to view ISP account gateways.');
         _configs.clear();
       });
       return;
@@ -169,7 +170,7 @@ class _SaPaymentGatewaysScreenState extends State<SaPaymentGatewaysScreen> {
     final companyId = int.tryParse(_companyController.text.trim());
     if (_scope == 'customer' && (companyId == null || companyId <= 0)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('à¦¸à¦ à¦¿à¦• Company ID à¦¦à¦¿à¦¨à¥¤')),
+        SnackBar(content: Text(tr('সঠিক Company ID দিন।','Enter a valid Company ID.'))),
       );
       return;
     }
@@ -192,7 +193,7 @@ class _SaPaymentGatewaysScreenState extends State<SaPaymentGatewaysScreen> {
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(result['message']?.toString() ?? 'Saved')),
+        SnackBar(content: Text(result['message']?.toString() ?? tr('সংরক্ষণ হয়েছে','Saved'))),
       );
       await _load();
     } catch (e) {
@@ -219,10 +220,10 @@ class _SaPaymentGatewaysScreenState extends State<SaPaymentGatewaysScreen> {
         initiallyExpanded: gateway == 'bkash',
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
         subtitle: Text(gateway == 'rocket'
-            ? 'Uses SSLCommerz DBBL Mobile Banking'
+            ? tr('SSLCommerz DBBL Mobile Banking ব্যবহার করে','Uses SSLCommerz DBBL Mobile Banking')
             : readOnly
-                ? 'Manual Submit only'
-                : ((_enabled[gateway] ?? false) ? 'Enabled' : 'Disabled')),
+                ? tr('শুধু ম্যানুয়াল সাবমিট','Manual Submit only')
+                : ((_enabled[gateway] ?? false) ? tr('চালু','Enabled') : tr('বন্ধ','Disabled'))),
         trailing: Icon(
           readOnly
               ? Icons.info_outline
@@ -244,16 +245,16 @@ class _SaPaymentGatewaysScreenState extends State<SaPaymentGatewaysScreen> {
           else ...[
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Enable gateway'),
+              title: Text(tr('পেমেন্ট গেটওয়ে চালু করুন','Enable gateway')),
               value: _enabled[gateway] ?? false,
               onChanged: (value) => setState(() => _enabled[gateway] = value),
             ),
             DropdownButtonFormField<String>(
               initialValue: _environment[gateway],
-              decoration: const InputDecoration(labelText: 'Environment'),
+              decoration: InputDecoration(labelText: tr('পরিবেশ','Environment')),
               items: const [
-                DropdownMenuItem(value: 'sandbox', child: Text('Sandbox')),
-                DropdownMenuItem(value: 'live', child: Text('Live')),
+                DropdownMenuItem(value: 'sandbox', child: Text(tr('পরীক্ষামূলক','Sandbox'))),
+                DropdownMenuItem(value: 'live', child: Text(tr('লাইভ','Live'))),
               ],
               onChanged: (value) {
                 if (value != null) {
@@ -275,7 +276,7 @@ class _SaPaymentGatewaysScreenState extends State<SaPaymentGatewaysScreen> {
                     border: const OutlineInputBorder(),
                     helperText: secrets.contains(fields[i]) &&
                             (saved[fields[i]] == true || saved[fields[i]] == 1)
-                        ? 'Secret saved à¦†à¦›à§‡à¥¤ à¦«à¦¾à¦à¦•à¦¾ à¦°à¦¾à¦–à¦²à§‡ à¦†à¦—à§‡à¦° à¦®à¦¾à¦¨ à¦¥à¦¾à¦•à¦¬à§‡à¥¤'
+                        ? tr('গোপন তথ্য সংরক্ষিত আছে। ফাঁকা রাখলে আগের মান থাকবে।','Secret is already saved. Leave blank to keep the existing value.')
                         : null,
                   ),
                 ),
@@ -283,12 +284,12 @@ class _SaPaymentGatewaysScreenState extends State<SaPaymentGatewaysScreen> {
             if (gateway == 'sslcommerz')
               const Align(
                 alignment: Alignment.centerLeft,
-                child: Text('Currency: BDT'),
+                child: Text('${tr('মুদ্রা','Currency')}: BDT'),
               ),
             if (gateway == 'nagad')
               const Align(
                 alignment: Alignment.centerLeft,
-                child: Text('Callback URL: Server managed'),
+                child: Text('${tr('Callback URL','Callback URL')}: ${tr('সার্ভার দ্বারা পরিচালিত','Server managed')}'),
               ),
             if (gateway == 'bkash' || gateway == 'shurjopay')
               const Align(
@@ -301,7 +302,7 @@ class _SaPaymentGatewaysScreenState extends State<SaPaymentGatewaysScreen> {
               child: FilledButton(
                 onPressed:
                     _saving.contains(gateway) ? null : () => _save(gateway),
-                child: Text(_saving.contains(gateway) ? 'Saving...' : 'Save '),
+                child: Text(_saving.contains(gateway) ? tr('সংরক্ষণ হচ্ছে...','Saving...') : tr('সংরক্ষণ','Save ')),
               ),
             ),
           ],
@@ -314,14 +315,14 @@ class _SaPaymentGatewaysScreenState extends State<SaPaymentGatewaysScreen> {
   Widget build(BuildContext context) {
     return AdminScaffold(
       current: 'payment_gateways',
-      title: 'Payment Gateways',
+      title: tr('পেমেন্ট গেটওয়ে','Payment Gateways'),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
             const Text(
-              'Merchant Account',
+              tr('মার্চেন্ট অ্যাকাউন্ট','Merchant Account'),
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
             ),
             const SizedBox(height: 8),
@@ -329,17 +330,17 @@ class _SaPaymentGatewaysScreenState extends State<SaPaymentGatewaysScreen> {
               initialValue: _scope,
               decoration: const InputDecoration(
                 border: OutlineInputBorder(),
-                labelText: 'Account scope',
+                labelText: tr('অ্যাকাউন্টের ধরন','Account scope'),
               ),
               items: const [
                 DropdownMenuItem(
                   value: 'central',
                   child:
-                      Text('Central - Software fee (registration / monthly)'),
+                      Text(tr('কেন্দ্রীয় - সফটওয়্যার ফি (রেজিস্ট্রেশন / মাসিক)','Central - Software fee (registration / monthly)')),
                 ),
                 DropdownMenuItem(
                   value: 'customer',
-                  child: Text('ISP account - Customer bills'),
+                  child: Text(tr('ISP অ্যাকাউন্ট - গ্রাহকের বিল','ISP account - Customer bills')),
                 ),
               ],
               onChanged: _loading
@@ -360,7 +361,7 @@ class _SaPaymentGatewaysScreenState extends State<SaPaymentGatewaysScreen> {
                 controller: _companyController,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(
-                  labelText: 'Company ID',
+                  labelText: tr('কোম্পানি ID','Company ID'),
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -368,15 +369,15 @@ class _SaPaymentGatewaysScreenState extends State<SaPaymentGatewaysScreen> {
               TextField(
                 controller: _slugController,
                 decoration: const InputDecoration(
-                  labelText: 'Customer Payment Link Name (optional)',
-                  hintText: '3-40 lowercase letters, digits or hyphens',
+                  labelText: tr('গ্রাহক পেমেন্ট লিংকের নাম (ঐচ্ছিক)','Customer Payment Link Name (optional)'),
+                  hintText: tr('৩-৪০টি ছোট হাতের অক্ষর, সংখ্যা বা হাইফেন','3-40 lowercase letters, digits or hyphens'),
                   border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 10),
               FilledButton.tonal(
                 onPressed: _loading ? null : _load,
-                child: const Text('Load ISP Gateways'),
+                child: Text(tr('ISP গেটওয়ে লোড করুন','Load ISP Gateways')),
               ),
             ],
             const SizedBox(height: 16),
