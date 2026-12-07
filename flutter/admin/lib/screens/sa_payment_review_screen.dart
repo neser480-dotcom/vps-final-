@@ -39,20 +39,20 @@ class _SaPaymentReviewScreenState extends State<SaPaymentReviewScreen> with Sing
     final value=c.text.trim();c.dispose();return ok==true?value:null;
   }
   Future<void> _paymentAction(Map<String,dynamic> row,String action)async{
-    final note=action=='resolve'?await _note('Resolve review',hint:'What was checked or corrected?'): '';
-    if(action=='resolve'&&(note==null||note.length<3)){_msg('কমপক্ষে ৩ অক্ষরের নোট দিন।',error:true);return;}
-    try{await ApiService.saPaymentReviewAction((row['id'] as num).toInt(),action,note:note??'');_msg('Action saved.');await _load();}
+    final note=action=='resolve'?await _note(tr('যাচাই নিষ্পত্তি','Resolve review'),hint:tr('কী যাচাই বা সংশোধন করা হয়েছে?','What was checked or corrected?')): '';
+    if(action=='resolve'&&(note==null||note.length<3)){_msg(tr('কমপক্ষে ৩ অক্ষরের নোট দিন।','Enter a note with at least 3 characters.'),error:true);return;}
+    try{await ApiService.saPaymentReviewAction((row['id'] as num).toInt(),action,note:note??'');_msg(tr('কাজটি সংরক্ষণ হয়েছে।','Action saved.'));await _load();}
     catch(e){_msg(e.toString(),error:true);}
   }
   Future<void> _requestRefund(Map<String,dynamic> row)async{
-    final reason=await _note('Request refund',hint:'Reason for refund');
+    final reason=await _note(tr('রিফান্ডের অনুরোধ','Request refund'),hint:tr('রিফান্ডের কারণ','Reason for refund'));
     if (!mounted) return;
-    if(reason==null||reason.length<3){_msg('Refund reason কমপক্ষে ৩ অক্ষরের হতে হবে।',error:true);return;}
+    if(reason==null||reason.length<3){_msg(tr('রিফান্ডের কারণ কমপক্ষে ৩ অক্ষরের হতে হবে।','Refund reason must be at least 3 characters.'),error:true);return;}
     final yes=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:Text(tr('রিফান্ডের অনুরোধ করবেন?','Request refund?')),
       content:Text('${tr('ট্রানজেকশন','Transaction')} #${row['id']} — ${_money(row['amount'])}. ${tr('এটি রিফান্ড অনুরোধ তৈরি করবে; সঙ্গে সঙ্গে লেজার পরিবর্তন হবে না।','This creates a refund request; it does not immediately alter the ledger.')} '),
-      actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:Text(tr('অনুরোধ','Request')))]));
+      actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:Text(tr('বাতিল','Cancel'))),FilledButton(onPressed:()=>Navigator.pop(c,true),child:Text(tr('অনুরোধ','Request')))]));
     if (!mounted || yes != true) return;
-    try{await ApiService.saRefundRequest((row['id'] as num).toInt(),reason);_msg('Refund request submitted.');_tabs.animateTo(1);await _load();}
+    try{await ApiService.saRefundRequest((row['id'] as num).toInt(),reason);_msg(tr('রিফান্ডের অনুরোধ জমা হয়েছে।','Refund request submitted.'));_tabs.animateTo(1);await _load();}
     catch(e){_msg(e.toString(),error:true);}
   }
   Future<void> _refundAction(Map<String,dynamic> row,String action)async{
@@ -64,24 +64,24 @@ class _SaPaymentReviewScreenState extends State<SaPaymentReviewScreen> with Sing
         if (!mounted || yes != true) return;
         await ApiService.saRefundReconcile(id);
       }else{
-        final ref=await _note('Provider refund reference',hint:'Provider refund reference');
+        final ref=await _note(tr('Provider রিফান্ড রেফারেন্স','Provider refund reference'),hint:tr('Provider রিফান্ড রেফারেন্স','Provider refund reference'));
         if (!mounted) return;
-        final note=await _note('Ledger reconciliation note',hint:'Adjustment reference and what was changed');
+        final note=await _note(tr('লেজার সমন্বয় নোট','Ledger reconciliation note'),hint:tr('সমন্বয়ের রেফারেন্স ও পরিবর্তনের বিবরণ','Adjustment reference and what was changed'));
         if (!mounted) return;
-        if(ref==null||ref.length<3||note==null||note.length<5){_msg('Provider reference এবং reconciliation note আবশ্যক।',error:true);return;}
+        if(ref==null||ref.length<3||note==null||note.length<5){_msg(tr('Provider reference এবং reconciliation note আবশ্যক।','Provider reference and reconciliation note are required.'),error:true);return;}
         final yes=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:Text(tr('ম্যানুয়াল সমন্বয় নিশ্চিত করবেন?','Confirm manual reconciliation?')),
           content:Text(tr('Provider রিফান্ড এবং গ্রাহক/SaaS লেজার সমন্বয় সম্পন্ন হওয়ার পরই চালিয়ে যান।','Continue only after the provider refund and customer/SaaS ledger adjustment are completed.')),
           actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:Text(tr('নিশ্চিত করুন','Confirm')))]));
         if (!mounted || yes != true) return;
         await ApiService.saRefundResolve(id,note,ref);
       }
-      _msg('Refund updated.');await _load();
+      _msg(tr('রিফান্ড আপডেট হয়েছে।','Refund updated.'));await _load();
     }catch(e){_msg(e.toString(),error:true);}
   }
   Future<void> _smsAction(Map<String,dynamic> row,String action)async{
-    final note=await _note(action=='reviewed'?'Verify SMS evidence':'Reject SMS',hint:'Provider portal/bank statement review note');
-    if(note==null||note.length<3){_msg('কমপক্ষে ৩ অক্ষরের note দিন।',error:true);return;}
-    try{await ApiService.saPaymentSmsReview((row['id'] as num).toInt(),action,note);_msg('SMS review saved. No payment was applied.');await _load();}
+    final note=await _note(action=='reviewed'?tr('SMS প্রমাণ যাচাই','Verify SMS evidence'):tr('SMS বাতিল','Reject SMS'),hint:tr('Provider portal বা bank statement যাচাই নোট','Provider portal/bank statement review note'));
+    if(note==null||note.length<3){_msg(tr('কমপক্ষে ৩ অক্ষরের নোট দিন।','Enter a note with at least 3 characters.'),error:true);return;}
+    try{await ApiService.saPaymentSmsReview((row['id'] as num).toInt(),action,note);_msg(tr('SMS যাচাই সংরক্ষণ হয়েছে। কোনো পেমেন্ট যোগ হয়নি।','SMS review saved. No payment was applied.'));await _load();}
     catch(e){_msg(e.toString(),error:true);}
   }
   Widget _empty(String text)=>Center(child:Text(text));
@@ -89,7 +89,7 @@ class _SaPaymentReviewScreenState extends State<SaPaymentReviewScreen> with Sing
     Padding(padding:const EdgeInsets.all(10),child:DropdownButtonFormField<String>(initialValue:_filter,decoration:InputDecoration(labelText:tr('ট্রানজেকশন ফিল্টার','Transaction filter')),
       items:[DropdownMenuItem(value:'attention',child:Text(tr('মনোযোগ প্রয়োজন','Attention'))),DropdownMenuItem(value:'needs_review',child:Text(tr('যাচাই প্রয়োজন','Needs review'))),DropdownMenuItem(value:'all',child:Text(tr('সব','All')))],
       onChanged:(v){setState(()=>_filter=v??'attention');_load();})),
-    if(_payments.isEmpty)_empty('Nothing to review.'),
+    if(_payments.isEmpty)_empty(tr('যাচাই করার মতো কিছু নেই।','Nothing to review.')),
     for(final r in _payments)Card(margin:const EdgeInsets.symmetric(horizontal:10,vertical:5),child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       Text('#${r['id']}  ${_v(r,'transaction_id')}',style:const TextStyle(fontWeight:FontWeight.bold)),
       Text('${_v(r,'gateway')} • ${_v(r,'scope')} • ${_money(r['amount'])}'),
@@ -104,7 +104,7 @@ class _SaPaymentReviewScreenState extends State<SaPaymentReviewScreen> with Sing
     ]))),
   ]);
   Widget _refundList()=>ListView(children:[
-    if(_refunds.isEmpty)_empty('No refund records.'),
+    if(_refunds.isEmpty)_empty(tr('কোনো রিফান্ড রেকর্ড নেই।','No refund records.')),
     for(final r in _refunds)Card(margin:const EdgeInsets.symmetric(horizontal:10,vertical:5),child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       Text('#${r['id']} • ${_v(r,'refund_transaction_id')}',style:const TextStyle(fontWeight:FontWeight.bold)),
       Text('${_v(r,'gateway')} • ${_money(r['amount'])} • ${_v(r,'status')}'),
@@ -120,7 +120,7 @@ class _SaPaymentReviewScreenState extends State<SaPaymentReviewScreen> with Sing
     Padding(padding:const EdgeInsets.all(10),child:DropdownButtonFormField<String>(initialValue:_smsFilter,decoration:InputDecoration(labelText:tr('SMS ফিল্টার','SMS filter')),
       items:[DropdownMenuItem(value:'pending',child:Text(tr('যাচাই অপেক্ষমাণ','Pending review'))),DropdownMenuItem(value:'reviewed',child:Text(tr('যাচাই হয়েছে','Reviewed'))),DropdownMenuItem(value:'rejected',child:Text(tr('বাতিল','Rejected'))),DropdownMenuItem(value:'all',child:Text(tr('সব','All')))],
       onChanged:(v){setState(()=>_smsFilter=v??'pending');_load();})),
-    if(_sms.isEmpty)_empty('No SMS messages.'),
+    if(_sms.isEmpty)_empty(tr('কোনো SMS পাওয়া যায়নি।','No SMS messages.')),
     for(final r in _sms)Card(margin:const EdgeInsets.symmetric(horizontal:10,vertical:5),child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       Text('${_v(r,'sender')} • ${_v(r,'provider')}',style:const TextStyle(fontWeight:FontWeight.bold)),
       Text(_v(r,'message_body')),
@@ -135,7 +135,7 @@ class _SaPaymentReviewScreenState extends State<SaPaymentReviewScreen> with Sing
   ]);
   @override Widget build(BuildContext context)=>AdminScaffold(current:'sa_payment_review',title:tr('পেমেন্ট যাচাই','Payment Review'),
     actions:[IconButton(onPressed:_load,icon:const Icon(Icons.refresh))],
-    bottom:TabBar(controller:_tabs,tabs:const [Tab(text:'Payments'),Tab(text:'Refunds'),Tab(text:'SMS Inbox')]),
+    bottom:TabBar(controller:_tabs,tabs:[Tab(text:tr('পেমেন্ট','Payments')),Tab(text:tr('রিফান্ড','Refunds')),Tab(text:tr('SMS ইনবক্স','SMS Inbox'))]),
     body:_loading?const Center(child:CircularProgressIndicator()):
       _error!=null?Center(child:Column(mainAxisSize:MainAxisSize.min,children:[Text(_error!,textAlign:TextAlign.center),TextButton(onPressed:_load,child:Text(tr('আবার চেষ্টা করুন','Retry')))])):
       TabBarView(controller:_tabs,children:[_paymentList(),_refundList(),_smsList()]),
