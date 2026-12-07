@@ -359,8 +359,8 @@ class _ActiveCustomersScreenState extends State<ActiveCustomersScreen> {
       final l = Lang.i;
       return AdminScaffold(
         current: 'active_pppoe',
-        title: 'Active Pppoe',
-        titleWidget: const SmallCapsText('Active Pppoe',
+        title: tr('সক্রিয় PPPoE','Active PPPoE'),
+        titleWidget: SmallCapsText(tr('সক্রিয় PPPoE','Active PPPoE'),
             style: TextStyle(fontSize: 26, color: Colors.white)),
         actions: [
           IconButton(
@@ -437,7 +437,7 @@ class _ActiveSheetState extends State<_ActiveSheet> {
               '${times.isEmpty ? tr('কোনো উত্তর নেই', 'No reply') : times}'),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(context), child: const Text('OK'))
+                onPressed: () => Navigator.pop(context), child: Text(tr('ঠিক আছে','OK')))
           ],
         ),
       );
@@ -547,7 +547,7 @@ class _ActiveSheetState extends State<_ActiveSheet> {
                   OutlinedButton.icon(
                       onPressed: _ping,
                       icon: const Icon(Icons.network_ping),
-                      label: const Text('Ping')),
+                      label: Text(tr('Ping','Ping'))),
                 if (_mac.isNotEmpty && _vendor == null)
                   OutlinedButton.icon(
                       onPressed: _lookupVendor,
