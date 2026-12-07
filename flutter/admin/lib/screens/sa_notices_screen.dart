@@ -508,8 +508,8 @@ class _SaNoticesScreenState extends State<SaNoticesScreen> {
                                   style: const TextStyle(color: Colors.red)),
                             ),
                           if (_rows.isEmpty)
-                            const Padding(
-                              padding: EdgeInsets.only(top: 50),
+                            Padding(
+                              padding: const EdgeInsets.only(top: 50),
                               child: Center(child: Text(tr('কোনো নোটিশ পাওয়া যায়নি।','No notices found.'))),
                             )
                           else
