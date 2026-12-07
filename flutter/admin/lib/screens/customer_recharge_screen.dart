@@ -524,7 +524,7 @@ class _RechargeSheetState extends State<_RechargeSheet> {
               ),
               if (_extra) ...[
                 if (!isAdvance && billing == 'Monthly') ...[
-                  _label('Month'),
+                  _label(tr('মাস','Month')),
                   PillDropdown<int>(
                     width: w,
                     value: _months,
@@ -541,7 +541,7 @@ class _RechargeSheetState extends State<_RechargeSheet> {
                   ),
                 ],
                 if (!isAdvance && billing == 'Daily') ...[
-                  _label('Days'),
+                  _label(tr('দিন','Days')),
                   PillDropdown<int>(
                     width: w,
                     value: _days,
