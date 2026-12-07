@@ -32,7 +32,7 @@ class _MessageAccountsScreenState extends State<MessageAccountsScreen>{
       final ok=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(
         title:Text(tr('SMS কেনা নিশ্চিত করুন','Confirm SMS Purchase')),
         content:Text('${tr('চ্যানেল','Channel')}: ${_channels.firstWhere((x)=>x.$1==_type).$2}\nSMS: $n\n${tr('পরিমাণ','Amount')}: ৳$amount\n\n${tr('এতে একটি পেন্ডিং কেনার অনুরোধ তৈরি হবে।','This creates a pending purchase request.')}'),
-        actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:Text(tr('অনুরোধ তৈরি করুন','Create Request')))]));
+        actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:Text(tr('বাতিল','Cancel'))),FilledButton(onPressed:()=>Navigator.pop(c,true),child:Text(tr('অনুরোধ তৈরি করুন','Create Request')))]));
       if(ok==true){final order=await ApiService.createMessagePurchase(_type,n);if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('${tr('কেনার অনুরোধ','Purchase request')} #${order['id']??''} ${tr('তৈরি হয়েছে। পেমেন্ট যাচাইয়ের অপেক্ষায় আছে।','created. Await payment verification.')} ')));}
     }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString().replaceFirst('Exception: ','')),backgroundColor:Colors.red));}
     finally{if(mounted)setState(()=>_working=false);}
