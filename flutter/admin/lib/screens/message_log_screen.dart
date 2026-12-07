@@ -37,7 +37,7 @@ class _MessageLogScreenState extends State<MessageLogScreen>{
           final x=_rows[i];final status='${x['status']??''}';final ok=status=='sent';
           return ListTile(leading:Icon(Icons.sms,color:ok?Colors.green:status=='failed'?Colors.red:Colors.orange),
             title:Text('${x['mobile']??''}'),subtitle:Text('${x['message']??''}\n${x['created_at']??''}'),
-            isThreeLine:true,trailing:Text(status.toUpperCase(),style:TextStyle(color:ok?Colors.green:status=='failed'?Colors.red:Colors.orange)));
+            isThreeLine:true,trailing:Text(trStatus(status),style:TextStyle(color:ok?Colors.green:status=='failed'?Colors.red:Colors.orange)));
         }))),
     ]));
 }
