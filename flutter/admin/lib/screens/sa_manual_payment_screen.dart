@@ -268,7 +268,7 @@ class _SaManualPaymentScreenState extends State<SaManualPaymentScreen> {
                       if (_pending.isEmpty)
                         const Padding(
                           padding: EdgeInsets.all(16),
-                          child: Text('No pending manual payments.',
+                          child: Text(tr('কোনো অপেক্ষমাণ ম্যানুয়াল পেমেন্ট নেই।','No pending manual payments.'),
                               textAlign: TextAlign.center),
                         )
                       else
@@ -277,7 +277,7 @@ class _SaManualPaymentScreenState extends State<SaManualPaymentScreen> {
                       if (_bills.isEmpty)
                         const Padding(
                           padding: EdgeInsets.all(16),
-                          child: Text('No billing records.',
+                          child: Text(tr('কোনো বিলিং রেকর্ড নেই।','No billing records.'),
                               textAlign: TextAlign.center),
                         )
                       else
@@ -296,7 +296,7 @@ class _SaManualPaymentScreenState extends State<SaManualPaymentScreen> {
                                       child: CircularProgressIndicator(
                                           strokeWidth: 2),
                                     )
-                                  : const Text('Load More'),
+                                  : Text(tr('আরও দেখুন','Load More')), 
                             ),
                           ),
                         ),
