@@ -289,8 +289,8 @@ class _SaBillingExtendScreenState extends State<SaBillingExtendScreen> {
                   )
                 : _rows.isEmpty
                     ? ListView(
-                        children: const [
-                          SizedBox(height: 120),
+                        children: [
+                          const SizedBox(height: 120),
                           Center(child: Text(tr('কোনো বকেয়া মাসিক বিল নেই।','No unpaid monthly bills.'))),
                         ],
                       )
