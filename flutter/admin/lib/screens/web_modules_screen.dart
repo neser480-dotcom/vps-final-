@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import '../core/format.dart';
+import '../core/tr.dart';
 import '../services/api_service.dart';
 import '../widgets/admin_scaffold.dart';
 
@@ -24,7 +25,7 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
   int _tab = 0;
   String? _error;
 
-  String get _title => const {
+  String get _title => (Lang.i.bn ? const { 'other_customers': 'অন্যান্য গ্রাহক', 'bandwidth_items': 'ব্যান্ডউইথ', 'bandwidth_resellers': 'ব্যান্ডউইথ রিসেলার', 'bandwidth_collections': 'ব্যান্ডউইথ কালেকশন', 'support_numbers': 'সাপোর্ট নম্বর', 'amaderbill_numbers': 'আমাদের বিল সাপোর্ট নম্বর', 'package_changes': 'প্যাকেজ পরিবর্তনের অনুরোধ', 'invoices': 'ইনভয়েস', 'reseller_collection': 'রিসেলার কালেকশন', 'tutorial': 'টিউটোরিয়াল' } : const { 'other_customers': 'Other Customers', 'bandwidth_items': 'Bandwidth', 'bandwidth_resellers': 'Bandwidth Reseller', 'bandwidth_collections': 'Bandwidth Collection', 'support_numbers': 'Support Numbers', 'amaderbill_numbers': 'AmaderBill Support Numbers', 'package_changes': 'Package Change Requests', 'invoices': 'Invoices', 'reseller_collection': 'Reseller Collection', 'tutorial': 'Tutorial' })[
     'other_customers': 'Other Customers',
     'bandwidth_items': 'Bandwidth',
     'bandwidth_resellers': 'Bandwidth Reseller',
@@ -36,6 +37,33 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
     'reseller_collection': 'Reseller Collection',
     'tutorial': 'Tutorial',
   }[widget.module] ?? 'Admin';
+
+
+  String _fieldLabel(String value) {
+    const labels = <String, String>{
+      'Bandwidth Name': 'ব্যান্ডউইথের নাম',
+      'Category': 'ক্যাটাগরি',
+      'Rate per Unit': 'প্রতি ইউনিট রেট',
+      'Unit (Mbps/Gbps)': 'ইউনিট (Mbps/Gbps)',
+      'Status (active/inactive)': 'স্ট্যাটাস (সক্রিয়/নিষ্ক্রিয়)',
+      'Reseller Name': 'রিসেলারের নাম',
+      'Phone': 'ফোন',
+      'NID': 'জাতীয় পরিচয়পত্র',
+      'Address': 'ঠিকানা',
+      'Email': 'ই-মেইল',
+      'Allocated Mbps': 'বরাদ্দ Mbps',
+      'Rate per Mbps': 'প্রতি Mbps রেট',
+      'Opening Due': 'প্রারম্ভিক বকেয়া',
+      'NTTN Info': 'NTTN তথ্য',
+      'SCR / Link ID': 'SCR / Link ID',
+      'Activation Date (YYYY-MM-DD)': 'সংযোগের তারিখ (YYYY-MM-DD)',
+      'Collection Amount': 'কালেকশনের পরিমাণ',
+      'Payment Method': 'পেমেন্ট মাধ্যম',
+      'Reference No': 'রেফারেন্স নম্বর',
+      'Note': 'নোট',
+    };
+    return Lang.i.bn ? (labels[value] ?? value) : value;
+  }
 
   bool get _canAdd => const {
     'bandwidth_items', 'bandwidth_resellers', 'support_numbers'
@@ -270,7 +298,7 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
       barrierDismissible: false,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, refresh) => AlertDialog(
-          title: Text(row == null ? 'Add $_title' : 'Edit $_title'),
+          title: Text(row == null ? '${tr('নতুন যোগ করুন','Add')} $_title' : '${tr('এডিট করুন','Edit')} $_title'),
           content: SizedBox(
             width: 460,
             child: SingleChildScrollView(
@@ -282,11 +310,11 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
                       initialValue: selectedBandwidthId,
                       isExpanded: true,
                       decoration: const InputDecoration(
-                        labelText: 'Bandwidth Item (optional)',
+                        labelText: tr('ব্যান্ডউইথ আইটেম (ঐচ্ছিক)','Bandwidth Item (optional)'),
                         border: OutlineInputBorder(),
                       ),
                       items: [
-                        const DropdownMenuItem<int>(value: null, child: Text('Not selected')),
+                        DropdownMenuItem<int>(value: null, child: Text(tr('নির্বাচিত নয়','Not selected'))),
                         ..._bandwidthOptions.map((item) => DropdownMenuItem<int>(
                           value: int.tryParse('${item['id']}'),
                           child: Text('${item['name'] ?? 'Bandwidth'}'),
@@ -300,7 +328,7 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
                       initialValue: selectedResellerId,
                       isExpanded: true,
                       decoration: const InputDecoration(
-                        labelText: 'Bandwidth Reseller',
+                        labelText: tr('ব্যান্ডউইথ রিসেলার','Bandwidth Reseller'),
                         border: OutlineInputBorder(),
                       ),
                       items: _resellerOptions.map((item) => DropdownMenuItem<int>(
@@ -318,7 +346,7 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
                           ? TextInputType.number
                           : TextInputType.text,
                       decoration: InputDecoration(
-                        labelText: spec.$2,
+                        labelText: _fieldLabel(spec.$2),
                         border: const OutlineInputBorder(),
                       ),
                     ),
@@ -331,7 +359,7 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
           actions: [
             TextButton(
               onPressed: saving ? null : () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel'),
+              child: Text(tr('বাতিল','Cancel')),
             ),
             FilledButton(
               onPressed: saving ? null : () async {
@@ -362,7 +390,7 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
                   _message(e.toString().replaceFirst('Exception: ', ''));
                 }
               },
-              child: Text(saving ? 'Saving…' : 'Save'),
+              child: Text(saving ? tr('সংরক্ষণ হচ্ছে…','Saving…') : tr('সেভ','Save')),
             ),
           ],
         ),
@@ -380,11 +408,11 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
     final yes = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Delete record?'),
+        title: Text(tr('রেকর্ড মুছে ফেলবেন?','Delete record?')),
         content: Text(_rowTitle(row)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Delete')),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('ডিলিট','Delete'))),
         ],
       ),
     );
@@ -403,11 +431,11 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
     final yes = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text(action == 'accepted' ? 'Accept package change?' : 'Reject package change?'),
+        title: Text(action == 'accepted' ? tr('প্যাকেজ পরিবর্তন অনুমোদন করবেন?','Accept package change?') : tr('প্যাকেজ পরিবর্তন বাতিল করবেন?','Reject package change?')),
         content: Text('${_rowTitle(row)}\n${_s(row, 'requested_package')}'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(action == 'accepted' ? 'Accept' : 'Reject')),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(action == 'accepted' ? tr('অনুমোদন','Accept') : tr('বাতিল','Reject'))),
         ],
       ),
     );
@@ -430,7 +458,7 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
       await showDialog<void>(
         context: context,
         builder: (c) => AlertDialog(
-          title: Text('Invoice #${_s(inv, 'id')}'),
+          title: Text('${tr('ইনভয়েস','Invoice')} #${_s(inv, 'id')}'),
           content: SizedBox(
             width: 420,
             child: Column(
@@ -438,11 +466,11 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (final pair in <(String,String)>[
-                  ('Customer', 'user_name'), ('Username', 'username'),
-                  ('Type', 'type'), ('Message Type', 'message_type'),
-                  ('Amount', 'amount'), ('Status', 'status'),
-                  ('Invoice Date', 'invoice_date'), ('Due Date', 'due_date'),
-                  ('Paid Date', 'paid_date'),
+                  (tr('গ্রাহক','Customer'), 'user_name'), (tr('ইউজারনেম','Username'), 'username'),
+                  (tr('ধরন','Type'), 'type'), (tr('মেসেজের ধরন','Message Type'), 'message_type'),
+                  (tr('পরিমাণ','Amount'), 'amount'), (tr('স্ট্যাটাস','Status'), 'status'),
+                  (tr('ইনভয়েসের তারিখ','Invoice Date'), 'invoice_date'), (tr('শেষ তারিখ','Due Date'), 'due_date'),
+                  (tr('পরিশোধের তারিখ','Paid Date'), 'paid_date'),
                 ])
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
@@ -451,7 +479,7 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
               ],
             ),
           ),
-          actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Close'))],
+          actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('বন্ধ করুন','Close')))],
         ),
       );
     } catch (e) {
@@ -484,7 +512,7 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
               controller: _search,
               onChanged: _onSearch,
               decoration: InputDecoration(
-                hintText: 'Search $_title',
+                hintText: '${tr('খুঁজুন','Search')} $_title',
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _search.text.isEmpty ? null : IconButton(
                   onPressed: () { _search.clear(); _load(reset: true); },
@@ -499,9 +527,9 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               child: SegmentedButton<int>(
                 segments: const [
-                  ButtonSegment(value: 0, label: Text('New This Month')),
-                  ButtonSegment(value: 1, label: Text('Inactive')),
-                  ButtonSegment(value: 2, label: Text('Due')),
+                  ButtonSegment(value: 0, label: Text(tr('এই মাসে নতুন','New This Month'))),
+                  ButtonSegment(value: 1, label: Text(tr('নিষ্ক্রিয়','Inactive'))),
+                  ButtonSegment(value: 2, label: Text(tr('বকেয়া','Due'))),
                 ],
                 selected: {_tab},
                 onSelectionChanged: (v) => setState(() => _tab = v.first),
@@ -514,21 +542,21 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
               padding: const EdgeInsets.all(20),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Text(_error!, textAlign: TextAlign.center),
-                TextButton(onPressed: () => _load(reset: true), child: const Text('Retry')),
+                TextButton(onPressed: () => _load(reset: true), child: Text(tr('আবার চেষ্টা করুন','Retry'))),
               ]),
             )))
           else if (widget.module == 'tutorial')
             Expanded(child: ListView(
               children: const [
-                _TutorialTile(title: 'Version how to use on mobile'),
-                _TutorialTile(title: 'Admin Panel Dashboard'),
-                _TutorialTile(title: 'Support Tutorial'),
-                _TutorialTile(title: 'Admin Panel Tutorial'),
-                _TutorialTile(title: 'Admin Panel Area'),
-                _TutorialTile(title: 'MikroTik Configuration'),
+                _TutorialTile(title: 'মোবাইলে ব্যবহার করার নিয়ম'),
+                _TutorialTile(title: 'এডমিন প্যানেল ড্যাশবোর্ড'),
+                _TutorialTile(title: 'সাপোর্ট টিউটোরিয়াল'),
+                _TutorialTile(title: 'এডমিন প্যানেল টিউটোরিয়াল'),
+                _TutorialTile(title: 'এডমিন প্যানেল এরিয়া'),
+                _TutorialTile(title: 'MikroTik কনফিগারেশন'),
                 Padding(
                   padding: EdgeInsets.all(16),
-                  child: Text('এই ভিডিওগুলোর জন্য Web Tutorial-এ একই placeholder YouTube ID দেওয়া আছে। আসল ভিডিও লিংক যোগ না হওয়া পর্যন্ত এখানে ভুল ভিডিও চালানো হবে না.',
+                  child: Text(tr('এই ভিডিওগুলোর জন্য Web Tutorial-এ একই placeholder YouTube ID দেওয়া আছে। আসল ভিডিও লিংক যোগ না হওয়া পর্যন্ত এখানে ভুল ভিডিও চালানো হবে না.','The Web Tutorial currently uses placeholder YouTube IDs. Videos will remain disabled until real links are added.'),
                     style: TextStyle(color: Colors.orange, fontSize: 13)),
                 ),
               ],
@@ -544,19 +572,19 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
                   if (i >= rows.length) {
                     return Center(child: TextButton(
                       onPressed: _loading ? null : () => _load(),
-                      child: const Text('Load More'),
+                      child: Text(tr('আরও দেখুন','Load More')),
                     ));
                   }
                   final row = rows[i];
                   final canDelete = const {'bandwidth_items','bandwidth_resellers','support_numbers'}.contains(widget.module);
                   final actions = <PopupMenuEntry<String>>[];
                   if (widget.module == 'bandwidth_items') {
-                    actions.add(const PopupMenuItem(value: 'edit', child: Text('Edit')));
+                    actions.add(PopupMenuItem(value: 'edit', child: Text(tr('এডিট','Edit'))));
                   }
-                  if (canDelete) actions.add(const PopupMenuItem(value: 'delete', child: Text('Delete')));
+                  if (canDelete) actions.add(PopupMenuItem(value: 'delete', child: Text(tr('ডিলিট','Delete'))));
                   if (widget.module == 'package_changes' && _s(row, 'status').toLowerCase() == 'pending') {
-                    actions.add(const PopupMenuItem(value: 'accept', child: Text('Accept')));
-                    actions.add(const PopupMenuItem(value: 'reject', child: Text('Reject')));
+                    actions.add(PopupMenuItem(value: 'accept', child: Text(tr('অনুমোদন','Accept'))));
+                    actions.add(PopupMenuItem(value: 'reject', child: Text(tr('বাতিল','Reject'))));
                   }
                   return ListTile(
                     leading: CircleAvatar(child: Icon(
@@ -597,6 +625,6 @@ class _TutorialTile extends StatelessWidget {
   Widget build(BuildContext context) => ListTile(
     leading: const Icon(Icons.play_circle_outline, color: Colors.blueGrey),
     title: Text(title),
-    subtitle: const Text('Video link not configured'),
+    subtitle: Text(tr('ভিডিও লিংক সেট করা হয়নি','Video link not configured')),
   );
 }
