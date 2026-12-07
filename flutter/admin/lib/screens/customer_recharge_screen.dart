@@ -447,7 +447,7 @@ class _RechargeSheetState extends State<_RechargeSheet> {
               _readonly('Monthly Fee', intl(numOf(c['monthly_bill']))),
               const SizedBox(height: 6),
               _readonly('Balance', intl(numOf(c['balance']))),
-              _label('Bill Recharge'),
+              _label(tr('বিল রিচার্জ','Bill Recharge')), 
               if (alreadyPaid && !isAdvance)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
@@ -457,7 +457,7 @@ class _RechargeSheetState extends State<_RechargeSheet> {
                     style: const TextStyle(color: Colors.orange),
                   ),
                 ),
-              Text('Bill Type',
+              Text(tr('বিলের ধরন','Bill Type'),
                   style: const TextStyle(fontSize: 18, color: Color(0xFF666666))),
               const SizedBox(height: 4),
               PillDropdown<String>(
@@ -482,7 +482,7 @@ class _RechargeSheetState extends State<_RechargeSheet> {
                       const TextInputType.numberWithOptions(decimal: true),
                   onChanged: (_) => _scheduleQuote(),
                   style: const TextStyle(fontSize: 26),
-                  decoration: const InputDecoration(hintText: 'Amount'),
+                  decoration: InputDecoration(hintText: tr('টাকার পরিমাণ','Amount')), 
                 )
               else
                 TextFormField(
@@ -491,7 +491,7 @@ class _RechargeSheetState extends State<_RechargeSheet> {
                   readOnly: true,
                   style: const TextStyle(fontSize: 26),
                 ),
-              _label('Medium'),
+              _label(tr('মাধ্যম','Medium')), 
               PillDropdown<String>(
                 width: w,
                 value: methods.contains(_method) ? _method : methods.first,
@@ -499,12 +499,12 @@ class _RechargeSheetState extends State<_RechargeSheet> {
                 label: (v) => v,
                 onChanged: (v) => setState(() => _method = v),
               ),
-              _label('Bill Type'),
+              _label(tr('বিলের ধরন','Bill Type')), 
               PillDropdown<String>(
                 width: w,
                 value: _billType,
                 values: const ['Bill', 'Advance'],
-                label: (v) => v,
+                label: (v) => v == 'Bill' ? tr('বিল','Bill') : tr('অগ্রিম','Advance'),
                 onChanged: (v) {
                   setState(() => _billType = v);
                   _scheduleQuote();
@@ -518,7 +518,7 @@ class _RechargeSheetState extends State<_RechargeSheet> {
                     value: _extra,
                     onChanged: (v) => setState(() => _extra = v ?? false),
                   ),
-                  const Text('Note And Month',
+                  Text(tr('নোট ও মাস','Note And Month'),
                       style: TextStyle(fontSize: 20, color: AppColors.text)),
                 ]),
               ),
@@ -624,7 +624,7 @@ class _RechargeSheetState extends State<_RechargeSheet> {
             title: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Bill Recharge', style: TextStyle(fontSize: 26)),
+                Text(tr('বিল রিচার্জ','Bill Recharge'), style: const TextStyle(fontSize: 26)),
                 if (name.isNotEmpty)
                   Text(code.isEmpty ? name : '$name($code)',
                       maxLines: 1,
