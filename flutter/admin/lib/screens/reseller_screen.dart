@@ -226,7 +226,7 @@ class _ResellerScreenState extends State<ResellerScreen> with SingleTickerProvid
           trailing:PopupMenuButton<String>(
             tooltip:tr('স্ট্যাটাস আপডেট','Update status'),
             onSelected:(v)=>_status(r,type,v),
-            itemBuilder:(_)=>statuses.map((s)=>PopupMenuItem(value:s,child:Text(s.toUpperCase()))).toList(),
+            itemBuilder:(_)=>statuses.map((s)=>PopupMenuItem(value:s,child:Text(trStatus(s)))).toList(),
           ),
         );
       });
