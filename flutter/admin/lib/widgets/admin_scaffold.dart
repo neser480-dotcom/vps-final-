@@ -43,7 +43,6 @@ class AdminScaffold extends StatelessWidget {
     'sa_apk': 'APK পরিচালনা',
     'sa_support_numbers': 'সাপোর্ট নম্বর পরিচালনা',
     'sa_support_tickets': 'সাপোর্ট টিকিট',
-    'sa_notice_add': 'নতুন নোটিশ',
     'live_fault': 'লাইভ ফল্ট',
     'active_pppoe': 'সক্রিয় PPPoE',
     'activity_log': 'অ্যাক্টিভিটি লগ',
