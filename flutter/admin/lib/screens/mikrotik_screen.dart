@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import '../core/api_client.dart';
+import '../core/tr.dart';
 import '../services/api_service.dart';
 import '../widgets/admin_scaffold.dart';
 
@@ -148,7 +149,7 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
           title: Text(
-              router == null ? 'Add MikroTik Router' : 'Edit MikroTik Router'),
+              router == null ? tr('নতুন MikroTik রাউটার','Add MikroTik Router') : tr('MikroTik রাউটার সম্পাদনা','Edit MikroTik Router')),
           content: SizedBox(
             width: 440,
             child: SingleChildScrollView(
@@ -157,22 +158,22 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _field(name, 'Router Name'),
+                    _field(name, tr('রাউটারের নাম','Router Name')),
                     _field(ip, 'IP Address'),
-                    _field(username, 'Username'),
+                    _field(username, tr('ইউজারনেম','Username')),
                     _field(
                       password,
-                      router == null ? 'Password' : 'New Password (optional)',
+                      router == null ? tr('পাসওয়ার্ড','Password') : tr('নতুন পাসওয়ার্ড (ঐচ্ছিক)','New Password (optional)'),
                       obscure: true,
                       required: router == null,
                     ),
-                    _field(port, 'API Port', number: true),
-                    _field(timeout, 'Timeout (seconds)', number: true),
+                    _field(port, tr('API পোর্ট','API Port'), number: true),
+                    _field(timeout, tr('টাইমআউট (সেকেন্ড)','Timeout (seconds)'), number: true),
                     if (_isSuperAdmin && router == null)
                       _field(companyId, 'Company ID', number: true),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Use SSL'),
+                      title: Text(tr('SSL ব্যবহার করুন','Use SSL')),
                       value: ssl,
                       onChanged: (v) => setDialogState(() => ssl = v),
                     ),
@@ -185,7 +186,7 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
             TextButton(
               onPressed:
                   saving ? null : () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel'),
+              child: Text(tr('বাতিল','Cancel')),
             ),
             FilledButton(
               onPressed: saving
@@ -195,7 +196,7 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
                       if (_isSuperAdmin &&
                           router == null &&
                           _int(companyId.text) <= 0) {
-                        _message('Enter a valid Company ID.', error: true);
+                        _message(tr('সঠিক Company ID দিন।','Enter a valid Company ID.'), error: true);
                         return;
                       }
 
@@ -239,7 +240,7 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Text('Save'),
+                  : Text(tr('সেভ','Save')), 
             ),
           ],
         ),
@@ -255,7 +256,7 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
     companyId.dispose();
 
     if (saved == true) {
-      _message('Router saved successfully.');
+      _message(tr('রাউটার সংরক্ষণ হয়েছে।','Router saved successfully.'));
       await _load();
     }
   }
@@ -280,13 +281,13 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
         ),
         validator: (value) {
           if (required && (value == null || value.trim().isEmpty)) {
-            return '$label is required';
+            return '${tr('আবশ্যক','is required')}: $label';
           }
           if (number &&
               value != null &&
               value.trim().isNotEmpty &&
               int.tryParse(value.trim()) == null) {
-            return 'Enter a valid number';
+            return tr('সঠিক সংখ্যা লিখুন','Enter a valid number');
           }
           return null;
         },
@@ -298,9 +299,9 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
     final yes = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Router?'),
+        title: Text(tr('রাউটার ডিলিট করবেন?','Delete Router?')),
         content: Text(
-          'Are you sure you want to delete "${_str(router['name'])}"?',
+          '${tr('আপনি কি নিশ্চিত যে ডিলিট করতে চান','Are you sure you want to delete')} "${_str(router['name'])}"?',
         ),
         actions: [
           TextButton(
@@ -310,7 +311,7 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(tr('ডিলিট','Delete')),
           ),
         ],
       ),
@@ -319,7 +320,7 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
     if (yes != true) return;
     try {
       await ApiService.mikrotikDelete(_int(router['id']));
-      _message('Router deleted.');
+      _message(tr('রাউটার ডিলিট হয়েছে।','Router deleted.'));
       await _load();
     } catch (e) {
       _message(e.toString().replaceFirst('Exception: ', ''), error: true);
@@ -352,7 +353,7 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
           _checks[result.key] = result.value;
         }
       });
-      _message('Connection check completed for ${results.length} router(s).');
+      _message('${tr('সংযোগ পরীক্ষা সম্পন্ন','Connection check completed for')} ${results.length} ${tr('টি রাউটার','router(s)')}.');
     } finally {
       if (mounted) setState(() => _checkingAll = false);
     }
@@ -371,7 +372,7 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
       final result = await ApiService.mikrotikCheck(id);
       if (!mounted) return;
       setState(() => _checks[id] = result);
-      _message('Connection check completed.');
+      _message(tr('সংযোগ পরীক্ষা সম্পন্ন হয়েছে।','Connection check completed.'));
     } catch (e) {
       if (mounted) {
         _message(e.toString().replaceFirst('Exception: ', ''), error: true);
@@ -401,13 +402,13 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
 
   Future<void> _syncPackages(int id) async {
     final yes = await _confirm(
-        'Sync Packages?', 'Import profiles from this MikroTik router?');
+        tr('প্যাকেজ সিঙ্ক করবেন?','Sync Packages?'), tr('এই MikroTik রাউটার থেকে প্রোফাইল ইমপোর্ট করবেন?','Import profiles from this MikroTik router?'));
     if (yes != true) return;
     try {
       final result = await ApiService.mikrotikSyncPackages(id);
       if (!mounted) return;
       _message(
-          'Package sync completed: ${_str(result['synced'], '0')} synced.');
+          '${tr('প্যাকেজ সিঙ্ক সম্পন্ন','Package sync completed')}: ${_str(result['synced'], '0')} ${tr('টি সিঙ্ক হয়েছে','synced')}.');
 
       final router = _routers.cast<Map<String, dynamic>?>().firstWhere(
             (r) => _int(r?['id']) == id,
@@ -429,11 +430,11 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setStateDialog) => AlertDialog(
-          title: const Text('Customer Sync'),
+          title: Text(tr('গ্রাহক সিঙ্ক','Customer Sync')),
           content: CheckboxListTile(
             contentPadding: EdgeInsets.zero,
             value: includeInactive,
-            title: const Text('Include inactive PPPoE customers'),
+            title: Text(tr('নিষ্ক্রিয় PPPoE গ্রাহকদের অন্তর্ভুক্ত করুন','Include inactive PPPoE customers')),
             onChanged: (v) =>
                 setStateDialog(() => includeInactive = v ?? false),
           ),
@@ -444,7 +445,7 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Start Sync'),
+              child: Text(tr('সিঙ্ক শুরু করুন','Start Sync')),
             ),
           ],
         ),
@@ -458,9 +459,9 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
         includeInactive: includeInactive,
       );
       _message(
-        'Customer sync: ${_str(result['total_customer'], '0')} total, '
-        '${_str(result['inserted'], '0')} added, '
-        '${_str(result['updated'], '0')} updated.',
+        '${tr('গ্রাহক সিঙ্ক','Customer sync')}: ${_str(result['total_customer'], '0')} ${tr('মোট','total')}, '
+        '${_str(result['inserted'], '0')} ${tr('যোগ হয়েছে','added')}, '
+        '${_str(result['updated'], '0')} ${tr('আপডেট হয়েছে','updated')}.',
       );
 
       if (!mounted) return;
@@ -489,7 +490,7 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Continue'),
+              child: Text(tr('চালিয়ে যান','Continue')),
             ),
           ],
         ),
@@ -507,12 +508,11 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text('${_str(router['name'])} - Packages'),
+          title: Text('${_str(router['name'])} - ${tr('প্যাকেজসমূহ','Packages')}'),
           content: SizedBox(
             width: 500,
             child: items.isEmpty
-                ? const Text(
-                    'No packages found. Use Sync Packages to import profiles.')
+                ? Text(tr('কোনো প্যাকেজ পাওয়া যায়নি। প্রোফাইল ইমপোর্ট করতে Sync Packages ব্যবহার করুন।','No packages found. Use Sync Packages to import profiles.'))
                 : ListView.separated(
                     shrinkWrap: true,
                     itemCount: items.length,
@@ -533,11 +533,11 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
                           },
                           itemBuilder: (context) => [
                             if (_canManage)
-                              const PopupMenuItem(
-                                  value: 'edit', child: Text('Edit')),
+                              PopupMenuItem(
+                                  value: 'edit', child: Text(tr('এডিট','Edit'))),
                             if (_canDeletePackage)
-                              const PopupMenuItem(
-                                  value: 'delete', child: Text('Delete')),
+                              PopupMenuItem(
+                                  value: 'delete', child: Text(tr('ডিলিট','Delete'))),
                           ],
                         ),
                       );
@@ -547,7 +547,7 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Close'),
+              child: Text(tr('বন্ধ করুন','Close')),
             ),
           ],
         ),
@@ -560,13 +560,13 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
   Future<void> _deletePackage(
       Map<String, dynamic> package, Map<String, dynamic> router) async {
     final yes =
-        await _confirm('Delete Package?', 'This action cannot be undone.');
+        await _confirm(tr('প্যাকেজ ডিলিট করবেন?','Delete Package?'), tr('এই কাজটি ফেরানো যাবে না।','This action cannot be undone.'));
     if (yes != true) return;
     try {
       await ApiService.mikrotikDeletePackage(_int(package['id']));
       if (!mounted) return;
       Navigator.of(context).pop();
-      _message('Package deleted.');
+      _message(tr('প্যাকেজ ডিলিট হয়েছে।','Package deleted.'));
       await _showPackages(router);
     } catch (e) {
       _message(e.toString().replaceFirst('Exception: ', ''), error: true);
@@ -586,15 +586,15 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
     final save = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Edit Package'),
+        title: Text(tr('প্যাকেজ সম্পাদনা','Edit Package')),
         content: Form(
           key: formKey,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _field(name, 'Package Name'),
-              _field(alias, 'Alias Name', required: false),
-              _field(price, 'Price', number: true),
+              _field(name, tr('প্যাকেজের নাম','Package Name')),
+              _field(alias, tr('এলিয়াস নাম','Alias Name'), required: false),
+              _field(price, tr('মূল্য','Price'), number: true),
             ],
           ),
         ),
@@ -630,7 +630,7 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
 
     if (save == true && mounted) {
       Navigator.of(context).pop();
-      _message('Package updated.');
+      _message(tr('প্যাকেজ আপডেট হয়েছে।','Package updated.'));
       await _showPackages(router);
     }
   }
@@ -648,11 +648,11 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Active PPPoE Customers'),
+          title: Text(tr('সক্রিয় PPPoE গ্রাহক','Active PPPoE Customers')),
           content: SizedBox(
             width: 520,
             child: customers.isEmpty
-                ? const Text('No active customers found.')
+                ? Text(tr('কোনো সক্রিয় গ্রাহক পাওয়া যায়নি।','No active customers found.'))
                 : ListView.separated(
                     shrinkWrap: true,
                     itemCount: customers.length,
@@ -665,8 +665,8 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
                         title: Text(
                             _str(c['name'], _str(c['username'], 'Customer'))),
                         subtitle: Text(
-                          'Username: ${_str(c['name'], _str(c['username'], '-'))}\n'
-                          'Address: ${_str(c['address'], '-')}',
+                          '${tr('ইউজারনেম','Username')}: ${_str(c['name'], _str(c['username'], '-'))}\n'
+                          '${tr('ঠিকানা','Address')}: ${_str(c['address'], '-')}',
                         ),
                         isThreeLine: true,
                       );
@@ -693,7 +693,7 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Router Status / History'),
+          title: Text(tr('রাউটারের স্ট্যাটাস / ইতিহাস','Router Status / History')),
           content: SizedBox(
             width: 440,
             child: SingleChildScrollView(
@@ -728,16 +728,16 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
     final filtered = _filtered;
     return AdminScaffold(
       current: 'mikrotik',
-      title: 'MikroTik Routers',
+      title: tr('MikroTik রাউটারসমূহ','MikroTik Routers'),
       actions: [
         IconButton(
-          tooltip: 'Refresh',
+          tooltip: tr('রিফ্রেশ','Refresh'),
           onPressed: _load,
           icon: const Icon(Icons.refresh),
         ),
         if (_canAdd)
           IconButton(
-            tooltip: 'Add Router',
+            tooltip: tr('রাউটার যোগ করুন','Add Router'),
             onPressed: () => _saveRouter(),
             icon: const Icon(Icons.add),
           ),
@@ -753,7 +753,7 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
                       const SizedBox(height: 12),
                       OutlinedButton(
                         onPressed: _load,
-                        child: const Text('Retry'),
+                        child: Text(tr('আবার চেষ্টা করুন','Retry')),
                       ),
                     ],
                   ),
@@ -764,7 +764,7 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
                       padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
                       child: TextField(
                         decoration: InputDecoration(
-                          hintText: 'Search router name, IP, username...',
+                          hintText: tr('রাউটারের নাম, IP, ইউজারনেম খুঁজুন...','Search router name, IP, username...'),
                           prefixIcon: const Icon(Icons.search),
                           suffixIcon: _search.isEmpty
                               ? null
@@ -785,7 +785,7 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
                       child: Row(
                         children: [
                           Text(
-                            '${filtered.length} router(s)',
+                            '${filtered.length} ${tr('টি রাউটার','router(s)')}',
                             style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                           const Spacer(),
@@ -804,14 +804,14 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
                                   )
                                 : const Icon(Icons.wifi_tethering, size: 18),
                             label: Text(
-                                _checkingAll ? 'Checking...' : 'Check All'),
+                                _checkingAll ? tr('পরীক্ষা হচ্ছে...','Checking...') : tr('সব পরীক্ষা করুন','Check All')),
                           ),
                           const SizedBox(width: 8),
                           if (_canAdd)
                             FilledButton.icon(
                               onPressed: () => _saveRouter(),
                               icon: const Icon(Icons.add, size: 18),
-                              label: const Text('Add Router'),
+                              label: Text(tr('রাউটার যোগ করুন','Add Router')),
                             ),
                         ],
                       ),
@@ -821,8 +821,8 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
                           ? Center(
                               child: Text(
                                 _routers.isEmpty
-                                    ? 'No MikroTik routers added yet.'
-                                    : 'No matching routers found.',
+                                    ? tr('এখনও কোনো MikroTik রাউটার যোগ করা হয়নি।','No MikroTik routers added yet.')
+                                    : tr('মিল পাওয়া কোনো রাউটার নেই।','No matching routers found.'),
                               ),
                             )
                           : RefreshIndicator(
@@ -867,7 +867,7 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
                                                   children: [
                                                     Text(
                                                       _str(r['name'],
-                                                          'MikroTik Router'),
+                                                          tr('MikroTik রাউটার','MikroTik Router')),
                                                       style: const TextStyle(
                                                         fontSize: 17,
                                                         fontWeight:
@@ -907,19 +907,19 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
                                                   const PopupMenuItem(
                                                     value: 'details',
                                                     child:
-                                                        Text('Router Details'),
+                                                        Text(tr('রাউটারের বিবরণ','Router Details')),
                                                   ),
                                                   if (_canManage)
                                                     const PopupMenuItem(
                                                       value: 'edit',
                                                       child:
-                                                          Text('Edit Router'),
+                                                          Text(tr('রাউটার এডিট','Edit Router')),
                                                     ),
                                                   if (_canDelete)
                                                     const PopupMenuItem(
                                                       value: 'delete',
                                                       child:
-                                                          Text('Delete Router'),
+                                                          Text(tr('রাউটার ডিলিট','Delete Router')),
                                                     ),
                                                 ],
                                               ),
@@ -931,14 +931,14 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
                                             runSpacing: 4,
                                             children: [
                                               _tag(
-                                                  'Username: ${_str(r['username'], '-')}'),
+                                                  '${tr('ইউজারনেম','Username')}: ${_str(r['username'], '-')}'),
                                               _tag(
-                                                  'Port: ${_str(r['port'], '8728')}'),
+                                                  '${tr('পোর্ট','Port')}: ${_str(r['port'], '8728')}'),
                                               if (check != null)
                                                 _tag(
                                                     online
-                                                        ? 'Online'
-                                                        : 'Offline',
+                                                        ? tr('অনলাইন','Online')
+                                                        : tr('অফলাইন','Offline'),
                                                     color: online
                                                         ? Colors.green
                                                         : Colors.red),
@@ -971,22 +971,22 @@ class _MikrotikScreenState extends State<MikrotikScreen> {
                                                         Icons.network_check),
                                                 label: Text(_checkingRouters
                                                         .contains(_int(r['id']))
-                                                    ? 'Checking...'
-                                                    : 'Check'),
+                                                    ? tr('পরীক্ষা হচ্ছে...','Checking...')
+                                                    : tr('পরীক্ষা','Check')),
                                               ),
                                               TextButton.icon(
                                                 onPressed: () =>
                                                     _showDetails(r),
                                                 icon: const Icon(
                                                     Icons.settings_ethernet),
-                                                label: const Text('Manage'),
+                                                label: Text(tr('পরিচালনা','Manage')),
                                               ),
                                               if (_canManage)
                                                 TextButton.icon(
                                                   onPressed: () =>
                                                       _saveRouter(r),
                                                   icon: const Icon(Icons.edit),
-                                                  label: const Text('Edit'),
+                                                  label: Text(tr('এডিট','Edit')),
                                                 ),
                                             ],
                                           ),
@@ -1056,13 +1056,13 @@ class _RouterDetailsDialog extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            action('Connection / Status History', Icons.history, onHistory),
-            action('Router Packages', Icons.inventory_2_outlined, onPackages),
+            action(tr('সংযোগ / স্ট্যাটাস ইতিহাস','Connection / Status History'), Icons.history, onHistory),
+            action(tr('রাউটারের প্যাকেজ','Router Packages'), Icons.inventory_2_outlined, onPackages),
             if (canManage)
-              action('Sync Packages from Router', Icons.sync, onSyncPackages),
-            action('Active PPPoE Customers', Icons.people_outline, onCustomers),
+              action(tr('রাউটার থেকে প্যাকেজ সিঙ্ক','Sync Packages from Router'), Icons.sync, onSyncPackages),
+            action(tr('সক্রিয় PPPoE গ্রাহক','Active PPPoE Customers'), Icons.people_outline, onCustomers),
             if (canManage)
-              action('Sync PPPoE Customers', Icons.people_alt_outlined,
+              action(tr('PPPoE গ্রাহক সিঙ্ক','Sync PPPoE Customers'), Icons.people_alt_outlined,
                   onSyncCustomers),
           ],
         ),
