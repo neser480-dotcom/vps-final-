@@ -228,7 +228,7 @@ class _SaRegistrationInvoicesScreenState
                   '${tr('পরিশোধের তারিখ','Paid')}: ${_date(row['paid_date'])}',
                   style: const TextStyle(fontSize: 12, color: AppColors.muted)),
               const SizedBox(height: 4),
-              const Align(
+              Align(
                 alignment: Alignment.centerRight,
                 child: Text(tr('বিস্তারিত দেখুন','View Details'),
                     style: TextStyle(
