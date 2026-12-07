@@ -87,11 +87,11 @@ class _SaManualPaymentScreenState extends State<SaManualPaymentScreen> {
   }
 
   Future<void> _review(int id, bool approve) async {
-    final decision = approve ? 'Approve' : 'Reject';
+    final decision = approve ? tr('অনুমোদন', 'Approve') : tr('বাতিল', 'Reject');
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('${decision} ${tr('ম্যানুয়াল পেমেন্ট?', 'Manual Payment?')}'),
+        title: Text('$decision ${tr('ম্যানুয়াল পেমেন্ট?', 'Manual Payment?')}'),
         content: Text(
           approve
               ? 'এই পেমেন্ট অনুমোদন করলে সংশ্লিষ্ট Billing ও Invoice Paid হবে।'
