@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../core/format.dart';
+import '../core/tr.dart';
 import '../services/api_service.dart';
 import '../widgets/admin_scaffold.dart';
 
@@ -90,7 +91,7 @@ class _SaManualPaymentScreenState extends State<SaManualPaymentScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('$decision Manual Payment?'),
+        title: Text('${decision} ${tr('ম্যানুয়াল পেমেন্ট?', 'Manual Payment?')}'),
         content: Text(
           approve
               ? 'এই পেমেন্ট অনুমোদন করলে সংশ্লিষ্ট Billing ও Invoice Paid হবে।'
@@ -99,7 +100,7 @@ class _SaManualPaymentScreenState extends State<SaManualPaymentScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(tr('বাতিল','Cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
@@ -119,7 +120,7 @@ class _SaManualPaymentScreenState extends State<SaManualPaymentScreen> {
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${result['message'] ?? 'Completed'}')),
+        SnackBar(content: Text('${result['message'] ?? tr('সম্পন্ন হয়েছে','Completed')}')),
       );
       await _load();
     } catch (e) {
@@ -166,7 +167,7 @@ class _SaManualPaymentScreenState extends State<SaManualPaymentScreen> {
           children: [
             Text(taka(numOf(b['amount'])),
                 style: const TextStyle(fontWeight: FontWeight.bold)),
-            Text(unpaid ? 'Unpaid' : 'Paid',
+            Text(unpaid ? tr('বকেয়া','Unpaid') : tr('পরিশোধিত','Paid'),
                 style: TextStyle(
                     color: unpaid ? Colors.red : Colors.green,
                     fontWeight: FontWeight.w600)),
@@ -190,17 +191,17 @@ class _SaManualPaymentScreenState extends State<SaManualPaymentScreen> {
                 style:
                     const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 5),
-            Text('Payment #$id • Billing #${p['billing_id']}'),
-            Text('Company #${p['company_id']} • ${p['billing_type'] ?? ''}'),
-            Text('Package: ${p['package_code'] ?? '-'}'),
+            Text('${tr('পেমেন্ট','Payment')} #$id • ${tr('বিলিং','Billing')} #${p['billing_id']}'),
+            Text('${tr('কোম্পানি','Company')} #${p['company_id']} • ${p['billing_type'] ?? ''}'),
+            Text('${tr('প্যাকেজ','Package')}: ${p['package_code'] ?? '-'}'),
             Text(
                 'Method: ${p['payment_mode']} • Reference: ${p['reference_no'] ?? '-'}'),
             Text(
                 'Amount: ${taka(numOf(p['amount']))} ${p['currency'] ?? 'BDT'}'),
             if ('${p['payment_note'] ?? ''}'.trim().isNotEmpty)
-              Text('Note: ${p['payment_note']}'),
+              Text('${tr('নোট','Note')}: ${p['payment_note']}'),
             if (p['created_at'] != null)
-              Text('Submitted: ${p['created_at']}',
+              Text('${tr('জমা হয়েছে','Submitted')}: ${p['created_at']}',
                   style: const TextStyle(color: Colors.grey, fontSize: 12)),
             const SizedBox(height: 10),
             Row(
@@ -208,7 +209,7 @@ class _SaManualPaymentScreenState extends State<SaManualPaymentScreen> {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: busy ? null : () => _review(id, false),
-                    child: const Text('Reject'),
+                    child: Text(tr('বাতিল করুন','Reject')),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -221,7 +222,7 @@ class _SaManualPaymentScreenState extends State<SaManualPaymentScreen> {
                             width: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Approve'),
+                        : Text(tr('অনুমোদন','Approve')), 
                   ),
                 ),
               ],
@@ -236,7 +237,7 @@ class _SaManualPaymentScreenState extends State<SaManualPaymentScreen> {
   Widget build(BuildContext context) {
     return AdminScaffold(
       current: 'sa_manual_payment',
-      title: 'Manual Payment',
+      title: tr('ম্যানুয়াল পেমেন্ট','Manual Payment'),
       actions: [
         IconButton(
           onPressed: _loading ? null : _load,
@@ -254,7 +255,7 @@ class _SaManualPaymentScreenState extends State<SaManualPaymentScreen> {
                       const SizedBox(height: 10),
                       ElevatedButton(
                         onPressed: _load,
-                        child: const Text('Retry'),
+                        child: Text(tr('আবার চেষ্টা করুন','Retry')),
                       ),
                     ],
                   ),
