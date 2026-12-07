@@ -97,7 +97,7 @@ class _SaApkManagementScreenState extends State<SaApkManagementScreen> {
         tr('ডাটাবেজ রেকর্ড এবং সার্ভারের APK ফাইল দুটোই মুছে যাবে। এই কাজটি ফেরানো যাবে না।','Both the database record and server APK file will be deleted. This cannot be undone.'),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('বাতিল', 'Cancel'))),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: Colors.red.shade700),
           onPressed: () => Navigator.pop(ctx, true),
@@ -129,15 +129,15 @@ class _SaApkManagementScreenState extends State<SaApkManagementScreen> {
         crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(tr('নতুন Release আপলোড', 'Upload New Release'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),
-          DropdownButtonFormField<String>(initialValue: _appType, decoration: const InputDecoration(labelText: tr('অ্যাপ', 'App')),
-            items: const [DropdownMenuItem(value: 'admin', child: Text(tr('আমাদের বিল এডমিন', 'Amader Bill Admin'))),
+          DropdownButtonFormField<String>(initialValue: _appType, decoration: InputDecoration(labelText: tr('অ্যাপ', 'App')),
+            items: [DropdownMenuItem(value: 'admin', child: Text(tr('আমাদের বিল এডমিন', 'Amader Bill Admin'))),
               DropdownMenuItem(value: 'customer', child: Text(tr('আমাদের বিল গ্রাহক', 'Amader Bill Customer'))),
               DropdownMenuItem(value: 'responder', child: Text(tr('আমাদের বিল SMS Responder', 'AmaderBill SMS Responder')))],
             onChanged: _uploading ? null : (v) => setState(() { _appType = v ?? 'admin'; _versionCode.clear(); })),
-          TextField(controller: _versionName, decoration: const InputDecoration(labelText: tr('Version name', 'Version name'), hintText: '1.0.3')),
+          TextField(controller: _versionName, decoration: InputDecoration(labelText: tr('Version name', 'Version name'), hintText: '1.0.3')),
           TextField(controller: _versionCode, keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: tr('Version code', 'Version code'))),
-          TextField(controller: _notes, maxLines: 3, decoration: const InputDecoration(labelText: tr('রিলিজ নোট', 'Release notes'))),
+              decoration: InputDecoration(labelText: tr('Version code', 'Version code'))),
+          TextField(controller: _notes, maxLines: 3, decoration: InputDecoration(labelText: tr('রিলিজ নোট', 'Release notes'))),
           const SizedBox(height: 10),
           OutlinedButton.icon(onPressed: _uploading ? null : _pickApk,
               icon: const Icon(Icons.file_open), label: Text(_file?.name ?? tr('APK ফাইল নির্বাচন করুন', 'Select APK file'))),
@@ -153,8 +153,8 @@ class _SaApkManagementScreenState extends State<SaApkManagementScreen> {
       Row(children: [
         Expanded(child: Text(tr('রিলিজসমূহ', 'Releases'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
         SizedBox(width: 145, child: DropdownButtonFormField<String>(initialValue: _filter,
-          decoration: const InputDecoration(isDense: true, labelText: tr('অ্যাপ ফিল্টার', 'App filter')),
-          items: const [DropdownMenuItem(value: '', child: Text(tr('সব অ্যাপ', 'All apps'))),
+          decoration: InputDecoration(isDense: true, labelText: tr('অ্যাপ ফিল্টার', 'App filter')),
+          items: [DropdownMenuItem(value: '', child: Text(tr('সব অ্যাপ', 'All apps'))),
             DropdownMenuItem(value: 'admin', child: Text(tr('এডমিন', 'Admin'))),
             DropdownMenuItem(value: 'customer', child: Text(tr('গ্রাহক', 'Customer'))),
             DropdownMenuItem(value: 'responder', child: Text(tr('SMS Responder', 'SMS Responder')))],
@@ -164,7 +164,7 @@ class _SaApkManagementScreenState extends State<SaApkManagementScreen> {
       if (_error != null) Card(child: ListTile(leading: const Icon(Icons.error_outline, color: Colors.red),
           title: Text(_error!), trailing: IconButton(icon: const Icon(Icons.refresh), onPressed: _load))),
       if (!_loading && _error == null && _rows.isEmpty)
-        const Padding(padding: EdgeInsets.all(28), child: Center(child: Text('কোনো APK release নেই।'))),
+        Padding(padding: const EdgeInsets.all(28), child: Center(child: Text(tr('কোনো APK Release নেই।', 'No APK releases found.')))),
       for (final row in _rows) Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(
         crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [Expanded(child: Text('${row['app_name'] ?? row['app_type']}',
