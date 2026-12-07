@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../core/tr.dart';
 import '../services/api_service.dart';
 
 class RegistrationScreen extends StatefulWidget {
@@ -93,7 +94,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
   String? _required(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'এই তথ্যটি পূরণ করুন';
+      return tr('এই তথ্যটি পূরণ করুন','Please fill out this field');
     }
     return null;
   }
@@ -135,19 +136,19 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
               value != null &&
               value.trim().isNotEmpty &&
               !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value.trim())) {
-            return 'সঠিক ই-মেইল লিখুন';
+            return tr('সঠিক ই-মেইল লিখুন','Enter a valid email address');
           }
 
           if (key == 'username' &&
               value != null &&
               !RegExp(r'^[a-zA-Z0-9._-]{3,50}$').hasMatch(value.trim())) {
-            return 'ইউজারনেম ৩-৫০ অক্ষর হতে হবে';
+            return tr('ইউজারনেম ৩-৫০ অক্ষর হতে হবে','Username must be 3–50 characters');
           }
 
           if (key == 'password' &&
               value != null &&
               (value.length < 8 || value.length > 72)) {
-            return 'পাসওয়ার্ড ৮-৭২ অক্ষরের হতে হবে';
+            return tr('পাসওয়ার্ড ৮-৭২ অক্ষরের হতে হবে','Password must be 8–72 characters');
           }
 
           return null;
@@ -167,7 +168,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     }
 
     if (_packageId == null) {
-      setState(() => _error = 'একটি প্যাকেজ নির্বাচন করুন');
+      setState(() => _error = tr('একটি প্যাকেজ নির্বাচন করুন','Please select a package'));
       return;
     }
 
@@ -212,7 +213,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   Widget _packageDetails() {
     final pkg = _selectedPackage;
     if (pkg == null) {
-      return const Text('প্যাকেজ নির্বাচন করলে বিস্তারিত দেখাবে');
+      return Text(tr('প্যাকেজ নির্বাচন করলে বিস্তারিত দেখাবে','Select a package to see its details'));
     }
 
     return Container(
@@ -225,10 +226,10 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Package: ${pkg['package_name'] ?? pkg['package_code']}'),
-          Text('Customers: ${pkg['customer_limit'] ?? 0}'),
-          Text('Sign-up Fee: ৳${_money(pkg['signup_fee'])}'),
-          Text('Monthly Fee: ৳${_money(pkg['monthly_fee'])}'),
+          Text('${tr('প্যাকেজ','Package')}: ${pkg['package_name'] ?? pkg['package_code']}'),
+          Text('${tr('গ্রাহক সংখ্যা','Customers')}: ${pkg['customer_limit'] ?? 0}'),
+          Text('${tr('রেজিস্ট্রেশন ফি','Sign-up Fee')}: ৳${_money(pkg['signup_fee'])}'),
+          Text('${tr('মাসিক ফি','Monthly Fee')}: ৳${_money(pkg['monthly_fee'])}'),
         ],
       ),
     );
@@ -238,7 +239,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('ISP Registration'),
+        title: Text(tr('ISP রেজিস্ট্রেশন','ISP Registration')),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -255,8 +256,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                           size: 64,
                         ),
                         const SizedBox(height: 12),
-                        const Text(
-                          'Registration সফল হয়েছে',
+                        Text(
+                          tr('রেজিস্ট্রেশন সফল হয়েছে','Registration successful'),
                           style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
@@ -264,19 +265,18 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                         ),
                         const SizedBox(height: 12),
                         SelectableText(
-                          'Customer ID: $_successCustomerId',
+                          '${tr('গ্রাহক ID','Customer ID')}: $_successCustomerId',
                           style: const TextStyle(fontSize: 18),
                         ),
                         const SizedBox(height: 12),
-                        const Text(
-                          'আপনার Registration সম্পন্ন হয়েছে। '
-                          'এখন Login করতে পারবেন।',
+                        Text(
+                          tr('আপনার রেজিস্ট্রেশন সম্পন্ন হয়েছে। এখন লগইন করতে পারবেন।','Your registration is complete. You can now log in.'),
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 20),
                         ElevatedButton(
                           onPressed: () => Navigator.pop(context),
-                          child: const Text('Login করুন'),
+                          child: Text(tr('লগইন করুন','Login')),
                         ),
                       ],
                     ),
@@ -290,13 +290,13 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              _error ?? 'কোনো active package পাওয়া যায়নি',
+                              _error ?? tr('কোনো সক্রিয় প্যাকেজ পাওয়া যায়নি','No active package found'),
                               textAlign: TextAlign.center,
                             ),
                             const SizedBox(height: 12),
                             ElevatedButton(
                               onPressed: _loadData,
-                              child: const Text('আবার চেষ্টা করুন'),
+                              child: Text(tr('আবার চেষ্টা করুন','Retry')),
                             ),
                           ],
                         ),
@@ -307,8 +307,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                       child: ListView(
                         padding: const EdgeInsets.all(18),
                         children: [
-                          const Text(
-                            'Amader Bill Registration',
+                          Text(
+                            tr('আমাদের বিল রেজিস্ট্রেশন','Amader Bill Registration'),
                             style: TextStyle(
                               fontSize: 23,
                               fontWeight: FontWeight.bold,
@@ -322,32 +322,32 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                             ),
                             const SizedBox(height: 12),
                           ],
-                          _field('name', 'নাম', required: true),
+                          _field('name', tr('নাম','Name'), required: true),
                           _field(
                             'company_name',
-                            'প্রতিষ্ঠানের নাম',
+                            tr('প্রতিষ্ঠানের নাম','Company Name'),
                             required: true,
                           ),
                           _field(
                             'mobile',
-                            'মোবাইল',
+                            tr('মোবাইল','Mobile'),
                             required: true,
                             keyboard: TextInputType.phone,
                           ),
                           _field(
                             'email',
-                            'ই-মেইল',
+                            tr('ই-মেইল','Email'),
                             required: true,
                             keyboard: TextInputType.emailAddress,
                           ),
                           _field(
                             'username',
-                            'ইউজারনেম',
+                            tr('ইউজারনেম','Username'),
                             required: true,
                           ),
                           _field(
                             'password',
-                            'পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)',
+                            tr('পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)','Password (minimum 8 characters)'),
                             required: true,
                             password: true,
                           ),
@@ -356,14 +356,14 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                             initialValue: _packageId,
                             isExpanded: true,
                             decoration: const InputDecoration(
-                              labelText: 'প্যাকেজ নির্বাচন করুন',
+                              labelText: tr('প্যাকেজ নির্বাচন করুন','Select Package'),
                               border: OutlineInputBorder(),
                             ),
                             items: _packages.map((pkg) {
                               final id = int.tryParse('${pkg['id']}');
                               final title = '${pkg['package_code']} | '
-                                  '${pkg['customer_limit']} Customers | '
-                                  '৳${_money(pkg['signup_fee'])} Signup';
+                                  '${pkg['customer_limit']} ${tr('গ্রাহক','Customers')} | '
+                                  '৳${_money(pkg['signup_fee'])} ${tr('রেজিস্ট্রেশন','Signup')}';
 
                               return DropdownMenuItem<int>(
                                 value: id,
@@ -384,8 +384,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                           const SizedBox(height: 12),
                           _packageDetails(),
                           const SizedBox(height: 18),
-                          const Text(
-                            'Connection Type',
+                          Text(
+                            tr('সংযোগের ধরন','Connection Type'),
                             style: TextStyle(fontWeight: FontWeight.bold),
                           ),
                           RadioGroup<String>(
@@ -414,14 +414,14 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                           ),
                           _field(
                             'address',
-                            'এরিয়া / ঠিকানা',
+                            tr('এরিয়া / ঠিকানা','Area / Address'),
                             required: true,
                           ),
                           _field('nid', 'NID'),
-                          _field('reference_name', 'রেফারেন্স নাম'),
+                          _field('reference_name', tr('রেফারেন্স নাম','Reference Name')),
                           _field(
                             'reference_mobile',
-                            'রেফারেন্স মোবাইল',
+                            tr('রেফারেন্স মোবাইল','Reference Mobile'),
                             keyboard: TextInputType.phone,
                           ),
                           const SizedBox(height: 10),
@@ -438,7 +438,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                                       strokeWidth: 2,
                                     ),
                                   )
-                                : const Text('রেজিস্টার'),
+                                : Text(tr('রেজিস্টার','Register')),
                           ),
                         ],
                       ),
