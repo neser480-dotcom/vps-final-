@@ -321,7 +321,7 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
         child: DropdownButtonFormField<String>(
           initialValue: _status,
           decoration: InputDecoration(labelText: tr('স্ট্যাটাস', 'Status'), border: const OutlineInputBorder(), isDense: true),
-          items: const [
+          items: [
             DropdownMenuItem(value: '', child: Text(tr('সব','All'))),
             DropdownMenuItem(value: 'open', child: Text(tr('অপেক্ষমাণ','Pending'))),
             DropdownMenuItem(value: 'in_progress', child: Text(tr('চলমান','Process'))),
