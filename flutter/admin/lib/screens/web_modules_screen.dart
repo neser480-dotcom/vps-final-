@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import '../core/format.dart';
+import '../core/lang.dart';
 import '../core/tr.dart';
 import '../services/api_service.dart';
 import '../widgets/admin_scaffold.dart';
@@ -25,18 +26,31 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
   int _tab = 0;
   String? _error;
 
-  String get _title => (Lang.i.bn ? const { 'other_customers': 'অন্যান্য গ্রাহক', 'bandwidth_items': 'ব্যান্ডউইথ', 'bandwidth_resellers': 'ব্যান্ডউইথ রিসেলার', 'bandwidth_collections': 'ব্যান্ডউইথ কালেকশন', 'support_numbers': 'সাপোর্ট নম্বর', 'amaderbill_numbers': 'আমাদের বিল সাপোর্ট নম্বর', 'package_changes': 'প্যাকেজ পরিবর্তনের অনুরোধ', 'invoices': 'ইনভয়েস', 'reseller_collection': 'রিসেলার কালেকশন', 'tutorial': 'টিউটোরিয়াল' } : const { 'other_customers': 'Other Customers', 'bandwidth_items': 'Bandwidth', 'bandwidth_resellers': 'Bandwidth Reseller', 'bandwidth_collections': 'Bandwidth Collection', 'support_numbers': 'Support Numbers', 'amaderbill_numbers': 'AmaderBill Support Numbers', 'package_changes': 'Package Change Requests', 'invoices': 'Invoices', 'reseller_collection': 'Reseller Collection', 'tutorial': 'Tutorial' })[
-    'other_customers': 'Other Customers',
-    'bandwidth_items': 'Bandwidth',
-    'bandwidth_resellers': 'Bandwidth Reseller',
-    'bandwidth_collections': 'Bandwidth Collection',
-    'support_numbers': 'Support Numbers',
-    'amaderbill_numbers': 'AmaderBill Support Numbers',
-    'package_changes': 'Package Change Requests',
-    'invoices': 'Invoices',
-    'reseller_collection': 'Reseller Collection',
-    'tutorial': 'Tutorial',
-  }[widget.module] ?? 'Admin';
+  String get _title => (Lang.i.bn
+      ? const {
+          'other_customers': 'অন্যান্য গ্রাহক',
+          'bandwidth_items': 'ব্যান্ডউইথ',
+          'bandwidth_resellers': 'ব্যান্ডউইথ রিসেলার',
+          'bandwidth_collections': 'ব্যান্ডউইথ কালেকশন',
+          'support_numbers': 'সাপোর্ট নম্বর',
+          'amaderbill_numbers': 'আমাদের বিল সাপোর্ট নম্বর',
+          'package_changes': 'প্যাকেজ পরিবর্তনের অনুরোধ',
+          'invoices': 'ইনভয়েস',
+          'reseller_collection': 'রিসেলার কালেকশন',
+          'tutorial': 'টিউটোরিয়াল',
+        }
+      : const {
+          'other_customers': 'Other Customers',
+          'bandwidth_items': 'Bandwidth',
+          'bandwidth_resellers': 'Bandwidth Reseller',
+          'bandwidth_collections': 'Bandwidth Collection',
+          'support_numbers': 'Support Numbers',
+          'amaderbill_numbers': 'AmaderBill Support Numbers',
+          'package_changes': 'Package Change Requests',
+          'invoices': 'Invoices',
+          'reseller_collection': 'Reseller Collection',
+          'tutorial': 'Tutorial',
+        })[widget.module] ?? 'Admin';
 
 
   String _fieldLabel(String value) {
