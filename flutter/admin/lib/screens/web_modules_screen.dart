@@ -425,7 +425,7 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
         title: Text(tr('রেকর্ড মুছে ফেলবেন?','Delete record?')),
         content: Text(_rowTitle(row)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('বাতিল','Cancel'))),
           FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('ডিলিট','Delete'))),
         ],
       ),
@@ -540,7 +540,7 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               child: SegmentedButton<int>(
-                segments: const [
+                segments: [
                   ButtonSegment(value: 0, label: Text(tr('এই মাসে নতুন','New This Month'))),
                   ButtonSegment(value: 1, label: Text(tr('নিষ্ক্রিয়','Inactive'))),
                   ButtonSegment(value: 2, label: Text(tr('বকেয়া','Due'))),
@@ -561,16 +561,16 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
             )))
           else if (widget.module == 'tutorial')
             Expanded(child: ListView(
-              children: const [
-                _TutorialTile(title: 'মোবাইলে ব্যবহার করার নিয়ম'),
-                _TutorialTile(title: 'এডমিন প্যানেল ড্যাশবোর্ড'),
-                _TutorialTile(title: 'সাপোর্ট টিউটোরিয়াল'),
-                _TutorialTile(title: 'এডমিন প্যানেল টিউটোরিয়াল'),
-                _TutorialTile(title: 'এডমিন প্যানেল এরিয়া'),
-                _TutorialTile(title: 'MikroTik কনফিগারেশন'),
+              children: [
+                _TutorialTile(title: tr('মোবাইলে ব্যবহার করার নিয়ম','How to use on mobile')),
+                _TutorialTile(title: tr('এডমিন প্যানেল ড্যাশবোর্ড','Admin Panel Dashboard')),
+                _TutorialTile(title: tr('সাপোর্ট টিউটোরিয়াল','Support Tutorial')),
+                _TutorialTile(title: tr('এডমিন প্যানেল টিউটোরিয়াল','Admin Panel Tutorial')),
+                _TutorialTile(title: tr('এডমিন প্যানেল এরিয়া','Admin Panel Area')),
+                _TutorialTile(title: tr('MikroTik কনফিগারেশন','MikroTik Configuration')),
                 Padding(
                   padding: EdgeInsets.all(16),
-                  child: Text(tr('এই ভিডিওগুলোর জন্য Web Tutorial-এ একই placeholder YouTube ID দেওয়া আছে। আসল ভিডিও লিংক যোগ না হওয়া পর্যন্ত এখানে ভুল ভিডিও চালানো হবে না.','The Web Tutorial currently uses placeholder YouTube IDs. Videos will remain disabled until real links are added.'),
+                  child: Text(tr('এই ভিডিওগুলোর জন্য Web Tutorial-এ একই placeholder YouTube ID দেওয়া আছে। আসল ভিডিও লিংক যোগ না হওয়া পর্যন্ত এখানে ভুল ভিডিও চালানো হবে না।','The Web Tutorial currently uses placeholder YouTube IDs. Videos will remain disabled until real links are added.'),
                     style: TextStyle(color: Colors.orange, fontSize: 13)),
                 ),
               ],
