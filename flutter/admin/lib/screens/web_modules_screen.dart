@@ -323,7 +323,7 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
                     DropdownButtonFormField<int>(
                       initialValue: selectedBandwidthId,
                       isExpanded: true,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         labelText: tr('ব্যান্ডউইথ আইটেম (ঐচ্ছিক)','Bandwidth Item (optional)'),
                         border: OutlineInputBorder(),
                       ),
@@ -341,7 +341,7 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
                     DropdownButtonFormField<int>(
                       initialValue: selectedResellerId,
                       isExpanded: true,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         labelText: tr('ব্যান্ডউইথ রিসেলার','Bandwidth Reseller'),
                         border: OutlineInputBorder(),
                       ),
@@ -448,7 +448,7 @@ class _WebModuleScreenState extends State<WebModuleScreen> {
         title: Text(action == 'accepted' ? tr('প্যাকেজ পরিবর্তন অনুমোদন করবেন?','Accept package change?') : tr('প্যাকেজ পরিবর্তন বাতিল করবেন?','Reject package change?')),
         content: Text('${_rowTitle(row)}\n${_s(row, 'requested_package')}'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('বাতিল','Cancel'))),
           FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(action == 'accepted' ? tr('অনুমোদন','Accept') : tr('বাতিল','Reject'))),
         ],
       ),
