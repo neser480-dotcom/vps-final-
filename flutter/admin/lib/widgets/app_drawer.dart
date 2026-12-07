@@ -226,15 +226,26 @@ class _AppDrawerState extends State<AppDrawer> {
     );
   }
 
+  static const Map<String, String> _superGroupBn = {
+    'Companies / Users': 'কোম্পানি / ইউজার',
+    'Software Billing': 'সফটওয়্যার বিলিং',
+    'Website Management': 'ওয়েবসাইট পরিচালনা',
+    'Notice Board': 'নোটিশ বোর্ড',
+    'Software Updates': 'সফটওয়্যার আপডেট',
+    'AI Help': 'AI সহায়তা',
+    'Support / Problems': 'সাপোর্ট / সমস্যা',
+    'Network': 'নেটওয়ার্ক',
+  };
+
   String _entryText(_Entry e, Lang l) =>
       e.bn != null ? tr(e.bn!, e.label) : l.t(e.key, e.label);
 
   Widget _group(BuildContext context, _MenuGroup group,
       {bool admin = false, Lang? l}) {
     final open = admin ? _open == group.label : null;
-    final title = (admin && group.bn != null)
+    final title = group.bn != null
         ? tr(group.bn!, group.label)
-        : group.label;
+        : (l != null ? tr(_superGroupBn[group.label] ?? group.label, group.label) : group.label);
     final isActive = group.children.any((e) => e.key == current);
     return Theme(
       data: Theme.of(context).copyWith(
@@ -282,7 +293,7 @@ class _AppDrawerState extends State<AppDrawer> {
             for (final e in group.children)
               _tile(
                 group.triangle ? Icons.play_arrow : e.icon,
-                (admin && l != null) ? _entryText(e, l) : e.label,
+                l != null ? _entryText(e, l) : e.label,
                 () => _go(context, e.key),
                 selected: current == e.key,
                 nested: true,
@@ -403,15 +414,15 @@ class _AppDrawerState extends State<AppDrawer> {
                       if (isSuperAdmin) ...[
                         _tile(
                           Icons.home_outlined,
-                          'Dashboard',
+                          l.t('dashboard'),
                           () => _go(context, 'dashboard'),
                           selected: current == 'dashboard',
                         ),
                         for (final group in _superAdminGroups)
-                          _group(context, group),
+                          _group(context, group, l: l),
                         _tile(
                           Icons.menu_book,
-                          'Tutorial',
+                          l.t('tutorial'),
                           () => _go(context, 'tutorial'),
                           selected: current == 'tutorial',
                         ),
