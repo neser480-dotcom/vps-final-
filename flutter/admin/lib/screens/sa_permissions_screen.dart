@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../core/tr.dart';
 import '../services/api_service.dart';
 import '../widgets/admin_scaffold.dart';
 
@@ -204,7 +205,7 @@ class _SaPermissionsScreenState extends State<SaPermissionsScreen> {
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Permissions saved successfully')),
+        SnackBar(content: Text(tr('অনুমতিসমূহ সংরক্ষণ হয়েছে','Permissions saved successfully'))),
       );
       await _loadPermissions(id);
     } catch (e) {
@@ -290,7 +291,7 @@ class _SaPermissionsScreenState extends State<SaPermissionsScreen> {
 
     return AdminScaffold(
       current: 'sa_permissions',
-      title: 'Permissions',
+      title: tr('অনুমতি পরিচালনা','Permissions'),
       actions: [
         IconButton(
           onPressed: _loadingUsers || _loadingPermissions
@@ -314,7 +315,7 @@ class _SaPermissionsScreenState extends State<SaPermissionsScreen> {
                     initialValue: _selectedUserId,
                     isExpanded: true,
                     decoration: const InputDecoration(
-                      labelText: 'Select User',
+                      labelText: tr('ইউজার নির্বাচন করুন','Select User'),
                       border: OutlineInputBorder(),
                       prefixIcon: Icon(Icons.person_search),
                     ),
@@ -338,14 +339,14 @@ class _SaPermissionsScreenState extends State<SaPermissionsScreen> {
                 children: [
                   TextButton(
                     onPressed: () => _selectAll(true),
-                    child: const Text('Select All'),
+                    child: Text(tr('সব নির্বাচন','Select All')),
                   ),
                   TextButton(
                     onPressed: () => _selectAll(false),
-                    child: const Text('Clear All'),
+                    child: Text(tr('সব বাদ দিন','Clear All')),
                   ),
                   const Spacer(),
-                  Text('${_enabled.intersection(_visibleKeys.toSet()).length} / ${_permissionKeys.length} enabled'),
+                  Text('${_enabled.intersection(_visibleKeys.toSet()).length} / ${_permissionKeys.length} ${tr('চালু','enabled')}'),
                 ],
               ),
             ),
@@ -357,8 +358,8 @@ class _SaPermissionsScreenState extends State<SaPermissionsScreen> {
               padding: const EdgeInsets.all(10),
               child: Text(
                 selectedRole == 'super_admin'
-                    ? 'Super Admin permissions are read-only.'
-                    : 'You cannot edit your own permissions.',
+                    ? tr('Super Admin-এর অনুমতি শুধু দেখা যাবে, পরিবর্তন করা যাবে না।','Super Admin permissions are read-only.')
+                    : tr('নিজের অনুমতি পরিবর্তন করতে পারবেন না।','You cannot edit your own permissions.'),
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ),
@@ -373,7 +374,7 @@ class _SaPermissionsScreenState extends State<SaPermissionsScreen> {
                   )),
                   TextButton(
                     onPressed: _loadPermissions,
-                    child: const Text('Retry'),
+                    child: Text(tr('আবার চেষ্টা করুন','Retry')),
                   ),
                 ],
               ),
@@ -382,8 +383,8 @@ class _SaPermissionsScreenState extends State<SaPermissionsScreen> {
             child: _selectedUserId == null
                 ? Center(
                     child: Text(_users.isEmpty
-                        ? 'No users found'
-                        : 'Select a user to manage permissions'),
+                        ? tr('কোনো ইউজার পাওয়া যায়নি','No users found')
+                        : tr('অনুমতি পরিচালনার জন্য একজন ইউজার নির্বাচন করুন','Select a user to manage permissions')),
                   )
                 : _loadingPermissions
                     ? const Center(child: CircularProgressIndicator())
@@ -420,7 +421,7 @@ class _SaPermissionsScreenState extends State<SaPermissionsScreen> {
                                               )
                                             : const Icon(Icons.save),
                                         label: Text(
-                                          _saving ? 'Saving...' : 'Save Permissions',
+                                          _saving ? tr('সংরক্ষণ হচ্ছে...','Saving...') : tr('অনুমতি সংরক্ষণ','Save Permissions'),
                                         ),
                                       ),
                                     ),
