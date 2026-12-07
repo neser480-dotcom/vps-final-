@@ -156,9 +156,9 @@ class _SaManualPaymentScreenState extends State<SaManualPaymentScreen> {
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       child: ListTile(
         title: Text(
-            company.isEmpty ? 'Company #${b['company_id'] ?? ''}' : company),
+            company.isEmpty ? '${tr('কোম্পানি','Company')} #${b['company_id'] ?? ''}' : company),
         subtitle: Text(
-          'Billing #${b['id'] ?? ''} • ${b['billing_type'] ?? ''}'
+          '${tr('বিলিং','Billing')} #${b['id'] ?? ''} • ${b['billing_type'] ?? ''}'
           '${b['package_code'] == null ? '' : ' • ${b['package_code']}'}',
         ),
         trailing: Column(
@@ -264,7 +264,7 @@ class _SaManualPaymentScreenState extends State<SaManualPaymentScreen> {
                   onRefresh: _load,
                   child: ListView(
                     children: [
-                      _sectionTitle('Pending Manual Payments', _pending.length),
+                      _sectionTitle(tr('অপেক্ষমাণ ম্যানুয়াল পেমেন্ট','Pending Manual Payments'), _pending.length),
                       if (_pending.isEmpty)
                         Padding(
                           padding: const EdgeInsets.all(16),
@@ -273,7 +273,7 @@ class _SaManualPaymentScreenState extends State<SaManualPaymentScreen> {
                         )
                       else
                         ..._pending.map(_pendingTile),
-                      _sectionTitle('Software Billing', _bills.length),
+                      _sectionTitle(tr('সফটওয়্যার বিলিং','Software Billing'), _bills.length),
                       if (_bills.isEmpty)
                         Padding(
                           padding: const EdgeInsets.all(16),
