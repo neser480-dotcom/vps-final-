@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../core/format.dart';
 import '../core/theme.dart';
+import '../core/tr.dart';
 import '../services/api_service.dart';
 import '../widgets/admin_scaffold.dart';
 
@@ -109,7 +110,7 @@ class _SaRegistrationInvoicesScreenState
 
     if (invoice == null || invoice.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error ?? 'Invoice details not found')),
+        SnackBar(content: Text(error ?? tr('ইনভয়েসের তথ্য পাওয়া যায়নি','Invoice details not found'))),
       );
       return;
     }
@@ -118,7 +119,7 @@ class _SaRegistrationInvoicesScreenState
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Invoice #${invoice!['id']}'),
+        title: Text('${tr('ইনভয়েস','Invoice')} #${invoice!['id']}'),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -140,7 +141,7 @@ class _SaRegistrationInvoicesScreenState
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
+            child: Text(tr('বন্ধ করুন','Close')),
           ),
         ],
       ),
@@ -191,7 +192,7 @@ class _SaRegistrationInvoicesScreenState
               Row(
                 children: [
                   Expanded(
-                    child: Text('Invoice #${row['id']}',
+                    child: Text('${tr('ইনভয়েস','Invoice')} #${row['id']}',
                         style: const TextStyle(
                             fontWeight: FontWeight.bold, fontSize: 16)),
                   ),
@@ -249,7 +250,7 @@ class _SaRegistrationInvoicesScreenState
 
     return AdminScaffold(
       current: 'sa_registration_invoices',
-      title: 'Registration Invoices',
+      title: tr('রেজিস্ট্রেশন ইনভয়েস','Registration Invoices'),
       actions: [
         IconButton(
           tooltip: 'Refresh',
@@ -276,19 +277,19 @@ class _SaRegistrationInvoicesScreenState
             child: Row(
               children: [
                 ChoiceChip(
-                  label: const Text('All'),
+                  label: Text(tr('সব','All')),
                   selected: _filter.isEmpty,
                   onSelected: (_) => setState(() => _filter = ''),
                 ),
                 const SizedBox(width: 8),
                 ChoiceChip(
-                  label: const Text('Paid'),
+                  label: Text(tr('পরিশোধিত','Paid')),
                   selected: _filter == 'paid',
                   onSelected: (_) => setState(() => _filter = 'paid'),
                 ),
                 const SizedBox(width: 8),
                 ChoiceChip(
-                  label: const Text('Unpaid'),
+                  label: Text(tr('বকেয়া','Unpaid')),
                   selected: _filter == 'unpaid',
                   onSelected: (_) => setState(() => _filter = 'unpaid'),
                 ),
