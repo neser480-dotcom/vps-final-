@@ -249,7 +249,7 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
         const SizedBox(height: 5),
         Text(_ticketText(t['message']), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13)),
         const SizedBox(height: 5),
-        Text('${_ticketText(t['staff_name'], '${tr('দায়িত্বহীন','Unassigned')}')} · ${_ticketText(t['ticket_type'], 'Medium')}', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+        Text('${_ticketText(t['staff_name'], tr('দায়িত্বহীন','Unassigned'))} · ${_ticketText(t['ticket_type'], 'Medium')}', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
         Text(_ticketText(t['created_at']).replaceFirst('T', ' ').split('.').first, style: const TextStyle(fontSize: 11, color: AppColors.muted)),
         Wrap(spacing: 8, children: [
           TextButton.icon(onPressed: () => _changeStatus(t), icon: const Icon(Icons.sync_alt), label: Text(tr('স্ট্যাটাস', 'Status'))),
