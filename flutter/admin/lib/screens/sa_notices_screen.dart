@@ -314,7 +314,7 @@ class _SaNoticesScreenState extends State<SaNoticesScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(tr('বাতিল','Cancel')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
@@ -496,7 +496,7 @@ class _SaNoticesScreenState extends State<SaNoticesScreen> {
                               FilledButton.icon(
                                 onPressed: () => _editNotice(),
                                 icon: const Icon(Icons.add),
-                                label: const Text('New Notice'),
+                                label: Text(tr('নতুন নোটিশ','New Notice')),
                               ),
                             ],
                           ),
