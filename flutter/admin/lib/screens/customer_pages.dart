@@ -67,17 +67,15 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete customer?'),
-        content: const Text(
-            'This action may be blocked if payment history exists. '
-            'Choose whether to also delete the MikroTik PPPoE secret.'),
+        title: Text(tr('গ্রাহক ডিলিট করবেন?','Delete customer?')),
+        content: Text(tr('পেমেন্টের ইতিহাস থাকলে ডিলিট বন্ধ হতে পারে। MikroTik PPPoE Secret-ও ডিলিট করবেন কি না নির্বাচন করুন।','This action may be blocked if payment history exists. Choose whether to also delete the MikroTik PPPoE secret.')),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel')),
+              child: Text(tr('বাতিল','Cancel'))),
           FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Continue')),
+              child: Text(tr('চালিয়ে যান','Continue'))),
         ],
       ),
     );
@@ -85,16 +83,15 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
     final deleteMikrotik = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('MikroTik secret'),
-        content: const Text(
-            'Also delete this customer PPPoE secret from MikroTik?'),
+        title: Text(tr('MikroTik Secret','MikroTik secret')),
+        content: Text(tr('MikroTik থেকে এই গ্রাহকের PPPoE Secret-টিও ডিলিট করবেন?','Also delete this customer PPPoE secret from MikroTik?')),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Keep secret')),
+              child: Text(tr('Secret রেখে দিন','Keep secret'))),
           FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Delete secret')),
+              child: Text(tr('Secret ডিলিট করুন','Delete secret'))),
         ],
       ),
     );
@@ -169,26 +166,26 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _item('Customer ID',
+                  _item(tr('গ্রাহক ID','Customer ID'),
                       _s(c, ['customer_code', 'customer_id', 'id'])),
-                  _item('Name:', name),
-                  _item('Address:', _s(c, ['address'])),
-                  _item('Mobile:', _s(c, ['phone', 'mobile'])),
-                  _item('Email:', _s(c, ['email'])),
+                  _item(tr('নাম:','Name:'), name),
+                  _item(tr('ঠিকানা:','Address:'), _s(c, ['address'])),
+                  _item(tr('মোবাইল:','Mobile:'), _s(c, ['phone', 'mobile'])),
+                  _item(tr('ই-মেইল:','Email:'), _s(c, ['email'])),
                   _item(
-                      'Activation:',
+                      tr('সংযোগ চালুর তারিখ:','Activation:'),
                       fmtDateTime(_s(c, [
                         'connection_date',
                         'activation_date',
                         'created_at'
                       ]))),
-                  _item('Monthly Fee:',
+                  _item(tr('মাসিক বিল:','Monthly Fee:'),
                       '${intl(numOf(c['monthly_bill']))} Tk.'),
-                  _item('Current Balance:',
+                  _item(tr('বর্তমান ব্যালেন্স:','Current Balance:'),
                       '${intl(numOf(c['balance']))} Tk.'),
-                  _item('Status:', _s(c, ['status']).toLowerCase()),
-                  _item('Payment:', _s(c, ['payment_status']).toLowerCase()),
-                  _item('Bill Date:',
+                  _item(tr('স্ট্যাটাস:','Status:'), _s(c, ['status']).toLowerCase()),
+                  _item(tr('পেমেন্ট:','Payment:'), _s(c, ['payment_status']).toLowerCase()),
+                  _item(tr('বিলের তারিখ:','Bill Date:'),
                       fmtDateTime(_s(c, ['billing_cycle', 'expire_date']))),
                 ],
               ),
@@ -196,10 +193,10 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
           }
           return Scaffold(
             backgroundColor: Colors.white,
-            appBar: customerAppBar('Profile', name, actions: [
+            appBar: customerAppBar(tr('প্রোফাইল','Profile'), name, actions: [
               if (loaded)
                 IconButton(
-                  tooltip: 'Delete',
+                  tooltip: tr('ডিলিট','Delete'),
                   icon: const Icon(Icons.delete_outline),
                   onPressed: () => _delete(c),
                 ),
@@ -245,15 +242,15 @@ class _CustomerBillReportPageState extends State<CustomerBillReportPage> {
       builder: (ctx) => AlertDialog(
         title: Text('${intl(numOf(p['amount']))} Tk.'),
         content: Text([
-          if (_s(p, ['month']).isNotEmpty) 'Month: ${_s(p, ['month'])}',
-          if (_s(p, ['method']).isNotEmpty) 'Medium: ${_s(p, ['method'])}',
+          if (_s(p, ['month']).isNotEmpty) '${tr('মাস','Month')}: ${_s(p, ['month'])}',
+          if (_s(p, ['method']).isNotEmpty) '${tr('মাধ্যম','Medium')}: ${_s(p, ['method'])}',
           if (_s(p, ['paid_at', 'payment_date', 'created_at', 'date'])
               .isNotEmpty)
-            'Date: ${fmtDateTime(_s(p, ['paid_at', 'payment_date', 'created_at', 'date']))}',
+            '${tr('তারিখ','Date')}: ${fmtDateTime(_s(p, ['paid_at', 'payment_date', 'created_at', 'date']))}',
         ].join('\n')),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx), child: const Text('OK')),
+              onPressed: () => Navigator.pop(ctx), child: Text(tr('ঠিক আছে','OK'))),
         ],
       ),
     );
