@@ -230,7 +230,7 @@ class _SaRegistrationInvoicesScreenState
               const SizedBox(height: 4),
               const Align(
                 alignment: Alignment.centerRight,
-                child: Text('View Details',
+                child: Text(tr('বিস্তারিত দেখুন','View Details'),
                     style: TextStyle(
                         color: AppColors.navy, fontWeight: FontWeight.w600)),
               ),
@@ -253,7 +253,7 @@ class _SaRegistrationInvoicesScreenState
       title: tr('রেজিস্ট্রেশন ইনভয়েস','Registration Invoices'),
       actions: [
         IconButton(
-          tooltip: 'Refresh',
+          tooltip: tr('রিফ্রেশ','Refresh'),
           onPressed: _loading ? null : _load,
           icon: const Icon(Icons.sync, size: 28),
         ),
@@ -308,13 +308,13 @@ class _SaRegistrationInvoicesScreenState
                             const SizedBox(height: 10),
                             OutlinedButton(
                               onPressed: _load,
-                              child: const Text('Retry'),
+                              child: Text(tr('আবার চেষ্টা করুন','Retry')),
                             ),
                           ],
                         ),
                       )
                     : filtered.isEmpty
-                        ? const Center(child: Text('No registration invoices'))
+                        ? Center(child: Text(tr('কোনো রেজিস্ট্রেশন ইনভয়েস নেই','No registration invoices')) )
                         : RefreshIndicator(
                             onRefresh: _load,
                             child: ListView.builder(
