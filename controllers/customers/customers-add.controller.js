@@ -2140,3 +2140,4 @@ module.exports = {
     upazilas,
 
     save
+};
