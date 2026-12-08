@@ -11,6 +11,7 @@ const db = require("../../config/database");
 const tokens = require("../../services/mobile/token.service");
 const { requireBearer, ADMIN_ROLES } = require("../../middleware/mobileAuth");
 const security = require("../../middleware/security");
+const { getMobileAdminBillingStatus } = require("../../services/mobile/softwareBillingGuard.service");
 
 const router = express.Router();
 const loginLimiter = security.authLimiter({ max: 30 });
@@ -78,6 +79,15 @@ router.post("/admin/login", loginLimiter, async (req, res, next) => {
             return bad(res, 403, "অ্যাকাউন্টে বৈধ Company নেই।", "NO_COMPANY");
         }
 
+        if (u.role !== "super_admin") {
+            const billing = await getMobileAdminBillingStatus(u.id, Number(u.company_id));
+            if (billing.expired) {
+                return bad(res, 403,
+                    "BILL_EXPIRED: আপনার AmaderBill সফটওয়্যারের বিলের মেয়াদ শেষ। পেমেন্ট করে মেয়াদ নবায়ন করুন।",
+                    "BILL_EXPIRED");
+            }
+        }
+
         const passwordRounds = bcrypt.getRounds(String(u.password));
         if (passwordRounds < 12) {
             const upgradedHash = await bcrypt.hash(password, 12);
@@ -114,6 +124,15 @@ router.post("/admin/refresh", async (req, res, next) => {
             || Number(u.company_id) !== Number(out.row.company_id)) {
             await tokens.revokeFamily(out.rt.familyId);
             return bad(res, 401, "আবার লগইন করুন।", "UNAUTHORIZED");
+        }
+        if (u.role !== "super_admin") {
+            const billing = await getMobileAdminBillingStatus(u.id, Number(u.company_id));
+            if (billing.expired) {
+                await tokens.revokeFamily(out.rt.familyId);
+                return bad(res, 403,
+                    "BILL_EXPIRED: আপনার AmaderBill সফটওয়্যারের বিলের মেয়াদ শেষ। পেমেন্ট করে মেয়াদ নবায়ন করুন।",
+                    "BILL_EXPIRED");
+            }
         }
         return res.json({ success: true, ...tokens.buildTokens("user", u.id, Number(u.company_id), u.role, out.rt) });
     } catch (e) { next(e); }

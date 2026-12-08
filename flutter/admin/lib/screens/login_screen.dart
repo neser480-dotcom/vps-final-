@@ -66,7 +66,29 @@ class _LoginScreenState extends State<LoginScreen> {
       );
     } catch (e) {
       if (mounted) {
-        _toast(e.toString().replaceFirst('Exception: ', ''));
+        final message = e.toString().replaceFirst('Exception: ', '');
+        if (message.startsWith('BILL_EXPIRED:')) {
+          final detail = message.replaceFirst('BILL_EXPIRED:', '').trim();
+          await showDialog<void>(
+            context: context,
+            barrierDismissible: false,
+            builder: (dialogContext) => AlertDialog(
+              icon: const Icon(Icons.lock_clock, color: Colors.red, size: 42),
+              title: const Text('বিলের মেয়াদ শেষ'),
+              content: Text(detail, textAlign: TextAlign.center),
+              actions: [
+                Center(
+                  child: FilledButton(
+                    onPressed: () => Navigator.pop(dialogContext),
+                    child: const Text('ঠিক আছে'),
+                  ),
+                ),
+              ],
+            ),
+          );
+        } else {
+          _toast(message);
+        }
       }
     } finally {
       if (mounted) setState(() => _loading = false);

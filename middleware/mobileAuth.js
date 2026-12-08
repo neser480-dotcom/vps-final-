@@ -6,6 +6,7 @@
 */
 const db = require("../config/database");
 const tokens = require("../services/mobile/token.service");
+const { getMobileAdminBillingStatus } = require("../services/mobile/softwareBillingGuard.service");
 
 const ADMIN_ROLES = ["super_admin", "admin", "manager", "collector", "staff", "employee", "reseller"];
 const FULL_ACCESS_ROLES = ["super_admin", "admin"];   // permission.js-এর মতোই
@@ -40,6 +41,13 @@ function requireBearer(expectedType) {
                     || Number(u.company_id) !== Number(claims.cid)
                     || (u.role !== "super_admin" && Number(u.company_id) <= 0)) {
                     return deny(res, 401, "UNAUTHORIZED", "আবার লগইন করুন।");
+                }
+                if (u.role !== "super_admin") {
+                    const billing = await getMobileAdminBillingStatus(u.id, Number(u.company_id));
+                    if (billing.expired) {
+                        return deny(res, 403, "BILL_EXPIRED",
+                            "আপনার AmaderBill সফটওয়্যারের বিলের মেয়াদ শেষ। পেমেন্ট করে মেয়াদ নবায়ন করুন।");
+                    }
                 }
                 req.auth = {
                     type: "admin", userId: u.id, role: u.role, companyId: Number(u.company_id),
