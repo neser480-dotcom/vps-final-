@@ -43,6 +43,8 @@ class _CustomersScreenState extends State<CustomersScreen> {
   bool _loading = false;
   bool _hasMore = true;
   bool _again = false;
+  int _loadGeneration = 0;
+  int _countGeneration = 0;
   bool _searching = false;
   String? _error;
   int _areaIdFilter = 0; // 0 = সব Area
@@ -82,25 +84,39 @@ class _CustomersScreenState extends State<CustomersScreen> {
 
   /// প্রতিটা ট্যাবের সংখ্যা (limit=1 দিয়ে শুধু total নেওয়া হয়)
   Future<void> _loadCounts() async {
+    final generation = ++_countGeneration;
+    final areaId = _areaIdFilter > 0 ? _areaIdFilter : null;
     for (var i = 0; i < 4; i++) {
       try {
         final d = await ApiService.customers(
           status: _tabStatus[i],
           paymentStatus: _tabPay[i],
-          areaId: _areaIdFilter == 0 ? null : _areaIdFilter,
+          areaId: areaId,
           limit: 1,
         );
-        if (!mounted) return;
+        if (!mounted || generation != _countGeneration) return;
         setState(() => _counts[i] = numOf(d['total']).toInt());
-      } catch (_) {}
+      } catch (_) {
+        if (generation != _countGeneration) return;
+      }
     }
   }
 
   Future<void> _load({bool reset = false}) async {
-    if (_loading) {
-      if (reset) _again = true; // চলমান লোড শেষ হলে নতুন সার্চে আবার লোড
+    if (reset) {
+      // Invalidate any in-flight response from the previous area/tab/search.
+      _loadGeneration++;
+      if (_loading) {
+        _again = true;
+        return;
+      }
+    } else if (_loading) {
       return;
     }
+
+    final generation = _loadGeneration;
+    final areaId = _areaIdFilter > 0 ? _areaIdFilter : null;
+
     if (reset) {
       _page = 1;
       _hasMore = true;
@@ -115,10 +131,10 @@ class _CustomersScreenState extends State<CustomersScreen> {
         search: _searchC.text.trim(),
         status: _tabStatus[_tab],
         paymentStatus: _tabPay[_tab],
-        areaId: _areaIdFilter == 0 ? null : _areaIdFilter,
+        areaId: areaId,
         page: _page,
       );
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       final list = ((d['items'] ?? []) as List)
           .map((e) => Map<String, dynamic>.from(e as Map))
           .toList();
@@ -133,7 +149,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
         _error = null;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       setState(() {
         _error = e.toString().replaceFirst('Exception: ', '');
         _hasMore = false;
