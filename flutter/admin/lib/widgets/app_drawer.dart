@@ -336,10 +336,19 @@ class _AppDrawerState extends State<AppDrawer> {
                       return Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          const Icon(
-                            Icons.account_circle_outlined,
-                            size: 56,
-                            color: AppColors.navy,
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(28),
+                            child: Image.asset(
+                              'assets/images/logo.png',
+                              width: 56,
+                              height: 56,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => const Icon(
+                                Icons.account_circle_outlined,
+                                size: 56,
+                                color: AppColors.navy,
+                              ),
+                            ),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
