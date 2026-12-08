@@ -17,7 +17,7 @@
 */
 
 const db = require("../config/database");
-const { RouterOSAPI } = require("node-routeros");
+const { RouterOSAPI } = require("./mikrotik/routeros-client");
 
 const DEFAULT_BLOCK_PROFILE = "Block";
 
