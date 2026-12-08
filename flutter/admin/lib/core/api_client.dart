@@ -84,6 +84,18 @@ class ApiClient {
         onError: (e, handler) async {
           final status = e.response?.statusCode;
           final retried = e.requestOptions.extra['retried'] == true;
+          final responseData = e.response?.data;
+          final billingExpired = status == 403 &&
+              responseData is Map && responseData['code'] == 'BILL_EXPIRED';
+
+          if (billingExpired &&
+              e.requestOptions.path != '/auth/admin/login' &&
+              await _secure.read(key: _refreshKey) != null) {
+            await clearSession();
+            onSessionExpired?.call();
+            handler.next(e);
+            return;
+          }
 
           if (status == 401 && !retried) {
             final ok = await (_refreshing ??=
