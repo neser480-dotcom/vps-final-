@@ -62,7 +62,7 @@ class _AppDrawerState extends State<AppDrawer> {
           'অ্যাক্টিভ PPPoE'),
       _Entry('bulk_recharge', 'Bulk Recharge',
           Icons.library_add_check_outlined, 'বাল্ক রিচার্জ'),
-    ], bn: 'গ্রাহক (PPPoE)', triangle: true),
+      ], bn: 'গ্রাহক (PPPoE)', triangle: true),
     _Entry('manager', 'Manager', Icons.account_circle),
     _Entry('support_tickets', 'Support Tickets', Icons.confirmation_number, 'সাপোর্ট টিকিট'),
     _Entry('customer_notifications', 'Customer Notifications', Icons.notifications_active),
