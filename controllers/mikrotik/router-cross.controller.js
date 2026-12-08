@@ -19,7 +19,7 @@
 */
 
 const db = require("../../config/database");
-const { RouterOSAPI } = require("node-routeros");
+const { RouterOSAPI } = require("../../services/mikrotik/routeros-client");
 
 const DELETE_ROLES = ["super_admin", "admin", "manager"];
 
