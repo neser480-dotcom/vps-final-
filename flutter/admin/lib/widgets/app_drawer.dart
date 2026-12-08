@@ -102,20 +102,20 @@ class _AppDrawerState extends State<AppDrawer> {
     _Entry('activity_log', 'Activity Log', Icons.history),
     _Entry('netfee_bill', 'Amader Bill', Icons.receipt_long_outlined),
     _Entry('last_bill', 'Last Bill', Icons.receipt_long_outlined),
-    _Entry('package_upgrade', 'Package Upgrade', Icons.upgrade),
-    _Entry('other_customers', 'Other Customers', Icons.people_alt_outlined),
-    _Entry('reseller_collection', 'Reseller Collection', Icons.receipt_long),
+    _Entry('package_upgrade', 'Package Upgrade', Icons.upgrade, 'প্যাকেজ আপগ্রেড'),
+    _Entry('other_customers', 'Other Customers', Icons.people_alt_outlined, 'অন্যান্য গ্রাহক'),
+    _Entry('reseller_collection', 'Reseller Collection', Icons.receipt_long, 'রিসেলার কালেকশন'),
     _MenuGroup('Bandwidth', Icons.speed, [
       _Entry('bandwidth_items', 'Bandwidth', Icons.speed),
       _Entry('bandwidth_resellers', 'Bandwidth Reseller', Icons.hub),
       _Entry('bandwidth_collections', 'Bandwidth Collection', Icons.payments_outlined),
-    ], triangle: true),
+    ], bn: 'ব্যান্ডউইথ', triangle: true),
     _MenuGroup('Support', Icons.support_agent, [
       _Entry('support_numbers', 'Support Numbers', Icons.support_agent),
       _Entry('package_changes', 'Package Change Requests', Icons.swap_horiz),
       _Entry('amaderbill_numbers', 'AmaderBill Support Numbers', Icons.phone_in_talk),
       _Entry('amaderbill_support', 'AmaderBill Support Portal', Icons.contact_support_outlined),
-    ], triangle: true),
+    ], bn: 'সাপোর্ট', triangle: true),
     _Entry('invoices', 'Invoices', Icons.receipt_long_outlined),
   ];
 
