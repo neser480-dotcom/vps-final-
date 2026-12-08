@@ -5,7 +5,7 @@ const db = require("../../config/database");
 let RouterOSAPI;
 
 try {
-    ({ RouterOSAPI } = require("node-routeros"));
+    ({ RouterOSAPI } = require("../mikrotik/routeros-client"));
 } catch (error) {
     RouterOSAPI = null;
 }
