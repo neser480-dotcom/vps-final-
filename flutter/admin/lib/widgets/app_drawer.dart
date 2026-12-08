@@ -62,6 +62,7 @@ class _AppDrawerState extends State<AppDrawer> {
           'অ্যাক্টিভ PPPoE'),
       _Entry('bulk_recharge', 'Bulk Recharge',
           Icons.library_add_check_outlined, 'বাল্ক রিচার্জ'),
+      _Entry('other_customers', 'Other Customers', Icons.people_alt_outlined, 'অন্যান্য গ্রাহক'),
         ], bn: 'গ্রাহক (PPPoE)', triangle: true),
     _Entry('manager', 'Manager', Icons.account_circle),
     _Entry('support_tickets', 'Support Tickets', Icons.confirmation_number, 'সাপোর্ট টিকিট'),
@@ -103,7 +104,6 @@ class _AppDrawerState extends State<AppDrawer> {
     _Entry('netfee_bill', 'Amader Bill', Icons.receipt_long_outlined),
     _Entry('last_bill', 'Last Bill', Icons.receipt_long_outlined),
     _Entry('package_upgrade', 'Package Upgrade', Icons.upgrade, 'প্যাকেজ আপগ্রেড'),
-    _Entry('other_customers', 'Other Customers', Icons.people_alt_outlined, 'অন্যান্য গ্রাহক'),
     _Entry('reseller_collection', 'Reseller Collection', Icons.receipt_long, 'রিসেলার কালেকশন'),
     _MenuGroup('Bandwidth', Icons.speed, [
       _Entry('bandwidth_items', 'Bandwidth', Icons.speed),
