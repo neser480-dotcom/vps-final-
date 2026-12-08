@@ -1,6 +1,6 @@
 "use strict";
 
-const { RouterOSAPI } = require("node-routeros");
+const { RouterOSAPI } = require("./routeros-client");
 
 /**
  * MikroTik PPPoE secret-এর profile আপডেট করে
