@@ -397,8 +397,7 @@ async function editFragment({ user, id }) {
     // Load Sub-Areas through their parent Area.
     try {
         const [subColumns] = await db.query(
-            "SHOW COLUMNS FROM sub_areas"
-        );
+            "SHOW COLUMNS FROM sub_areas"        );
 
         const subFields = new Set(
             subColumns.map(col => col.Field)
@@ -797,8 +796,7 @@ async function updateCustomer({ user, body }) {
 
         if (!value) throw new ManageError("Billing Cycle is required.");
 
-        put(columnSet.has("billing_cycle") ? "billing_cycle" : "billing_date", value);
-    }
+        put(columnSet.has("billing_cycle") ? "billing_cycle" : "billing_date", value);    }
 
     if (has("promise_date")) {
         put("promise_date", normalizeDate(body.promise_date, "promise date"));
@@ -1197,8 +1195,7 @@ async function saveCustomerProfile({ user, body }) {
 
         await db.query(
             `UPDATE customers
-             SET ${setClause}
-             WHERE id = ?${s.sql}
+             SET ${setClause}             WHERE id = ?${s.sql}
              LIMIT 1`,
             [...values, id, ...s.params]
         );
@@ -1363,7 +1360,17 @@ async function deleteCustomer({ user, id, deleteMikrotik }) {
             mikrotikNote =
                 " (MikroTik secret could not be removed - please remove it manually.)";
         } finally {
-            await session.closeAll();
+            // The customer row is already deleted. Router cleanup is best-effort
+            // and must not make the delete request look unsuccessful.
+            try {
+                await session.closeAll();
+            } catch (closeError) {
+                console.error(
+                    `Delete MikroTik session cleanup warning [${id}]:`,
+                    closeError.message || closeError
+                );
+                mikrotikNote += " (MikroTik connection cleanup warning.)";
+            }
         }
     }
 
@@ -1597,8 +1604,7 @@ async function profileFragment({ user, id }) {
 .cp-recharge { padding:14px 18px 18px; }
 @media (max-width:991.98px) {
   .cp-grid { grid-template-columns:1fr; }
-  .cp-strip { grid-template-columns:1fr; }
-  .cp-strip-col { border-right:0; border-bottom:1px solid #eee; }
+  .cp-strip { grid-template-columns:1fr; }  .cp-strip-col { border-right:0; border-bottom:1px solid #eee; }
   .cp-detail-scroll { max-height:none; }
   #customerActionModal .cp-update .cm-body { max-height:none; overflow:visible; }
   #customerActionModal .cp-update .row > [class*="col-"] { flex-direction:column; align-items:stretch; gap:4px; }
