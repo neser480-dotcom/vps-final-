@@ -15,7 +15,7 @@
 */
 
 const db = require("../../config/database");
-const { RouterOSAPI } = require("routeros-client");
+const { RouterOSAPI } = require("../mikrotik/routeros-client");
 
 const POLL_MS = 60 * 1000;
 const FIRST_DELAY_MS = 15 * 1000;
