@@ -1,6 +1,6 @@
 "use strict";
 
-const { RouterOSAPI } = require("node-routeros");
+const { RouterOSAPI } = require("../mikrotik/routeros-client");
 const db = require("../../config/database");
 
 /*
