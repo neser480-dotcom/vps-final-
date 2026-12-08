@@ -8,7 +8,7 @@ const mt =
 
 const {
     RouterOSAPI
-} = require("node-routeros");
+} = require("../../services/mikrotik/routeros-client");
 
 
 /*
