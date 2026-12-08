@@ -4,7 +4,7 @@ let RouterOSAPI = null;
 
 try {
     RouterOSAPI =
-        require("node-routeros").RouterOSAPI;
+        require("./routeros-client").RouterOSAPI;
 } catch (_) {
     RouterOSAPI = null;
 }
