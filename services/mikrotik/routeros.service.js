@@ -1,6 +1,6 @@
 ﻿'use strict';
 
-const { MikrotikAPI } = require('@fibercom/routeros-api');
+const { RouterOSAPI } = require('./routeros-client');
 
 function makeClient(router) {
     const useSsl =
@@ -15,7 +15,7 @@ function makeClient(router) {
             ? configuredPort
             : (useSsl ? 8729 : 8728);
 
-    return new MikrotikAPI({
+    return new RouterOSAPI({
         host: String(router.ip || '').trim(),
         user: String(router.username || ''),
         password: String(router.password || ''),
