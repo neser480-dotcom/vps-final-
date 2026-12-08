@@ -398,7 +398,6 @@ async function loadAreas(
                     OR mikrotik_id IS NULL
                 )
         `;
-
         const params = [
             mikrotikId
         ];
@@ -798,7 +797,6 @@ async function districts(
 
         });
     }
-
     try {
 
         return res.json({
@@ -1197,8 +1195,7 @@ async function save(
     if (packageId <= 0) {
 
         return sendError(
-            res,
-            422,
+            res,            422,
             'Package is required.'
         );
     }
@@ -1597,7 +1594,6 @@ const autoConnection =
         | CUSTOMER ID DUPLICATE
         |--------------------------------------------------------------------------
         */
-
         const [customerDuplicate] =
             await pool.query(
                 `
@@ -1997,11 +1993,19 @@ const autoConnection =
                     );
                 } catch (blockError) {
                     console.error(
-                        'customers-add block:',
-                        blockError.message
+                        'customers-add block:',                        blockError.message
                     );
                 } finally {
-                    await pppSession.closeAll();
+                    // Customer is already committed. A router-session cleanup
+                    // failure must never turn a successful save into an API error.
+                    try {
+                        await pppSession.closeAll();
+                    } catch (closeError) {
+                        console.error(
+                            'customers-add MikroTik session cleanup:',
+                            closeError.message || closeError
+                        );
+                    }
                 }
             }
 
@@ -2136,5 +2140,3 @@ module.exports = {
     upazilas,
 
     save
-
-};
