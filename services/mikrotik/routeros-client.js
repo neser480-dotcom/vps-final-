@@ -19,6 +19,15 @@ class RouterOSAPI extends MikrotikAPI {
             ...options,
             timeout: normalizeTimeout(options.timeout)
         });
+
+        // The new client emits transport events. Attach listeners centrally so
+        // an EventEmitter "error" event cannot become an uncaught process error.
+        this.on("error", (error) => {
+            console.error("[RouterOS client error]", error?.message || error);
+        });
+        this.on("timeout", (error) => {
+            console.warn("[RouterOS client timeout]", error?.message || error);
+        });
     }
 
     write(command, ...args) {
