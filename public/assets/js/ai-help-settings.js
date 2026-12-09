@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const saveButton = document.getElementById("saveAiSettings");
     const providerList = document.getElementById("aiProviderList");
     const providerSummary = document.getElementById("providerSummary");
+    const aiHelpEnabled = document.getElementById("aiHelpEnabled");
 
     if (!form || !providerList) return;
 
@@ -99,6 +100,7 @@ document.addEventListener("DOMContentLoaded", () => {
     async function loadSettings() {
         const data = await api("/api/ai-help/settings");
         providers = data.settings?.providers || [];
+        if (aiHelpEnabled) aiHelpEnabled.checked = data.settings?.enabled === true;
         renderProviders();
         showMessage("Provider token settings loaded. Saved tokens remain encrypted.", true);
     }
@@ -124,7 +126,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     "Content-Type": "application/json",
                     "X-CSRF-Token": token
                 },
-                body: JSON.stringify({ providers: payload })
+                body: JSON.stringify({
+                    enabled: Boolean(aiHelpEnabled?.checked),
+                    providers: payload
+                })
             });
 
             await loadSettings();
