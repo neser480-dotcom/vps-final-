@@ -176,12 +176,13 @@ async function getSettings(id) {
     const [s] = await db.query(`SELECT enabled FROM ai_help_settings WHERE company_id=? LIMIT 1`,[id]);
     const [rows] = await db.query(`SELECT provider,enabled,model,api_key_enc,account_id FROM ai_help_provider_keys
         WHERE company_id=? ORDER BY FIELD(provider,'groq','gemini','openrouter','sambanova','nvidia','zai','openai'),priority,provider`,[id]);
-    const providers=rows.filter(x=>x.api_key_enc).map(x=>{
+    const providers=rows.filter(x=>Number(x.enabled) === 1 && x.api_key_enc).map(x=>{
         const p=AI_PROVIDERS.find(y=>y.id===x.provider); if(!p)return null;
         const endpoint=providerEndpoint(p,String(x.account_id||"").trim());
         return endpoint?{id:p.id,model:x.model||p.defaultModel,apiKey:decrypt(x.api_key_enc),endpoint}:null;
     }).filter(Boolean);
-    return {enabled:providers.length>0,providers,configured:providers.length>0};
+    const globalEnabled = Number(s[0]?.enabled) === 1;
+    return {enabled:globalEnabled && providers.length>0,globalEnabled,providers,configured:providers.length>0};
 }
 
 function checkChatLimit(userId) {
@@ -309,15 +310,26 @@ router.get("/status", async (req, res) => {
 router.get("/settings", async (req, res) => {
     if (!canManage(req)) return res.status(403).json({ success: false, message: "Super Admin permission required." });
     try {
+        const id = companyId(req);
+        const [globalRows] = await db.query(
+            `SELECT enabled FROM ai_help_settings WHERE company_id=? LIMIT 1`,
+            [id]
+        );
         const [rows] = await db.query(
             `SELECT provider, api_key_enc FROM ai_help_provider_keys WHERE company_id=?`,
-            [companyId(req)]
+            [id]
         );
         const providers = AI_PROVIDERS.map(p => ({
             id: p.id, label: p.label,
             key_configured: Boolean(rows.find(x => x.provider === p.id)?.api_key_enc)
         }));
-        return res.json({ success: true, settings: { providers } });
+        return res.json({
+            success: true,
+            settings: {
+                enabled: Number(globalRows[0]?.enabled) === 1,
+                providers
+            }
+        });
     } catch (error) {
         console.error("[AI Help Settings]", error);
         return res.status(500).json({ success: false, message: "Unable to load AI provider tokens." });
@@ -355,11 +367,14 @@ router.put("/settings", async (req, res) => {
             `SELECT COUNT(*) AS total FROM ai_help_provider_keys WHERE company_id=? AND api_key_enc IS NOT NULL AND api_key_enc<>''`,
             [id]
         );
+        const enabled = typeof req.body?.enabled === "boolean"
+            ? (req.body.enabled ? 1 : 0)
+            : (Number(saved[0]?.total || 0) > 0 ? 1 : 0);
         await db.query(
             `INSERT INTO ai_help_settings(company_id, enabled, model, api_key_enc, updated_by)
              VALUES (?, ?, ?, NULL, ?)
              ON DUPLICATE KEY UPDATE enabled=VALUES(enabled), updated_by=VALUES(updated_by)`,
-            [id, Number(saved[0]?.total || 0) > 0 ? 1 : 0, DEFAULT_MODEL, Number(req.session.user_id)]
+            [id, enabled, DEFAULT_MODEL, Number(req.session.user_id)]
         );
         return res.json({ success: true, message: "API tokens saved. Configured providers will be used automatically." });
     } catch (error) {
@@ -403,7 +418,12 @@ router.post("/chat", async (req, res) => {
         }
 
         const settings=await getSettings(0);
-        if(!settings.enabled||!settings.providers.length)return res.status(403).json({success:false,message:"AI Help is not configured by Super Admin."});
+        if (!settings.globalEnabled) {
+            return res.status(403).json({success:false,message:"AI Help is currently disabled by Super Admin."});
+        }
+        if (!settings.providers.length) {
+            return res.status(403).json({success:false,message:"AI Help has no active API Provider configured."});
+        }
         let conversationId=String(req.body?.conversation_id||"");
         if(!/^[0-9a-f-]{36}$/i.test(conversationId))conversationId=crypto.randomUUID();
         const [history]=await db.query(`SELECT question,answer FROM ai_help_messages WHERE company_id=? AND user_id=? AND conversation_id=? ORDER BY id DESC LIMIT 8`,[id,userId,conversationId]);
