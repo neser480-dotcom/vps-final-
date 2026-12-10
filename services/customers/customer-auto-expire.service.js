@@ -271,7 +271,7 @@ async function run({ companyId, log = console.log, settings = {} } = {}) {
 
                 await db.query(
                     "UPDATE customers SET status = 'Expired' WHERE id = ? AND company_id = ? LIMIT 1",
-                    [cid, cid]
+                    [cid, companyId]
                 );
 
                 await activity(c, "auto_expire", `Auto expired: ${c.name} | Date: ${c.promise}`);
