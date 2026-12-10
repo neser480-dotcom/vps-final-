@@ -172,11 +172,13 @@ async function run({ log = console.log, settings = {} } = {}) {
                     /* Advance promise_date first, while billing_cycle still has its old value.
                        This also handles customers whose promise_date is empty. */
                     const promiseSet = promiseCol
-                        ? `\`${promiseCol}\` = CASE
-                               WHEN \`${promiseCol}\` IS NOT NULL AND \`${promiseCol}\` > '1000-01-01'
-                               THEN DATE_ADD(\`${promiseCol}\`, INTERVAL 1 MONTH)
-                               ${billingCol ? `WHEN \`${billingCol}\` IS NOT NULL AND \`${billingCol}\` > '1000-01-01' THEN DATE_ADD(\`${billingCol}\`, INTERVAL 1 MONTH)` : ""}
-                               ELSE \`${promiseCol}\` END`
+                        ? `\`\${promiseCol}\` = CASE
+                               /* A manual promise extension is temporary. On renewal,
+                                  return to the next billing-cycle date, not extension + 1 month. */
+                               ${billingCol ? `WHEN \`\${billingCol}\` IS NOT NULL AND \`\${billingCol}\` > '1000-01-01' THEN DATE_ADD(\`\${billingCol}\`, INTERVAL 1 MONTH)` : ""}
+                               WHEN \`\${promiseCol}\` IS NOT NULL AND \`\${promiseCol}\` > '1000-01-01'
+                               THEN DATE_ADD(\`\${promiseCol}\`, INTERVAL 1 MONTH)
+                               ELSE \`\${promiseCol}\` END`
                         : "";
                     const cycleSet = billingCol
                         ? `, \`${billingCol}\` = CASE WHEN \`${billingCol}\` > '1000-01-01'
