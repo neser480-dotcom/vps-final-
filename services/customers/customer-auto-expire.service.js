@@ -205,7 +205,7 @@ async function run({ companyId, log = console.log, settings = {} } = {}) {
                          WHERE id = ? AND company_id = ? AND monthly_bill > 0 AND balance >= monthly_bill
                            AND ${expired}
                          LIMIT 1`,
-                        [cid, cid]
+                        [cid, companyId]
                     );
 
                     if (renew.affectedRows) {
@@ -233,7 +233,7 @@ async function run({ companyId, log = console.log, settings = {} } = {}) {
                        AND ${common} LOWER(status) = 'active'
                        AND ${expired} ${billingCovered} ${keepActive}
                      LIMIT 1`,
-                    [cid, cid]
+                    [cid, companyId]
                 );
 
                 if (!latestRows.length) {
@@ -317,7 +317,7 @@ async function run({ companyId, log = console.log, settings = {} } = {}) {
 
                     await db.query(
                         "UPDATE customers SET status = 'Active' WHERE id = ? AND company_id = ? LIMIT 1",
-                        [cid, cid]
+                        [cid, companyId]
                     );
 
                     await activity(c, "auto_reactivate", `Auto reactivated: ${c.name} | Date: ${c.promise}`);
