@@ -2,6 +2,7 @@
 
 const db = require("../../config/database");
 const { RouterOSAPI } = require("../mikrotik/routeros-client");
+const { withRouterMutationLock } = require("../mikrotik/router-mutation-lock");
 
 /*
 |--------------------------------------------------------------------------
@@ -1298,29 +1299,28 @@ async function pingHost({ user, routerId, address }) {
 }
 
 async function removeConnection({ user, routerId, activeId }) {
-    if (!/^\*[0-9A-Fa-f]+$/.test(activeId)) {
+    if (!/^\\*[0-9A-Fa-f]+$/.test(activeId)) {
         throw new Error("Invalid connection id.");
     }
 
     const router = await getRouter(user, routerId);
-
     if (!router) {
         throw new Error("MikroTik router not found.");
     }
 
-    let API = null;
-
-    try {
-        API = await connectRouter(router);
-
-        await API.write("/ppp/active/remove", [
-            `=.id=${activeId}`
-        ]);
-    } finally {
-        if (API) {
-            try { await API.close(); } catch (e) { /* ignore */ }
+    return withRouterMutationLock(router.id, async () => {
+        let API = null;
+        try {
+            API = await connectRouter(router);
+            await API.write("/ppp/active/remove", [
+                `=.id=${activeId}`
+            ]);
+        } finally {
+            if (API) {
+                try { await API.close(); } catch (e) { /* ignore */ }
+            }
         }
-    }
+    });
 }
 
 /*
