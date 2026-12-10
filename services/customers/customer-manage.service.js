@@ -612,6 +612,33 @@ function secretChanges(customer, next) {
     return { params, statusChanged };
 }
 
+/**
+ * Apply customer PPP secret edits atomically with respect to other writers
+ * on the same physical router. Disabling a secret does not terminate an
+ * already-established PPPoE session, so explicitly kick that session while
+ * still holding the shared router mutation lock.
+ */
+async function applySecretChanges({
+    api, routerId, pppoe, params, status,
+    withLock = ppp.withRouterMutationLock,
+    findSecret = ppp.findSecret,
+    kick = ppp.kick
+}) {
+    return withLock(routerId, async () => {
+        const freshSecret = await findSecret(api, pppoe);
+        if (!freshSecret) {
+            throw new Error("MikroTik PPPoE secret disappeared before update.");
+        }
+        await api.write("/ppp/secret/set", [
+            `=.id=${freshSecret[".id"]}`,
+            ...params
+        ]);
+        if (status === "Inactive") {
+            await kick(api, pppoe);
+        }
+    });
+}
+
 /* -----------------------------------------------------------------------
    UPDATE CUSTOMER / MIKROTIK
 ------------------------------------------------------------------------ */
@@ -936,15 +963,12 @@ for (const field of ["reference_name", "reference_mobile"]) {
             }
 
             try {
-                await ppp.withRouterMutationLock(newRouterId, async () => {
-                    const freshSecret = await ppp.findSecret(api, newName || oldName);
-                    if (!freshSecret) {
-                        throw new Error("MikroTik PPPoE secret disappeared before update.");
-                    }
-                    await api.write("/ppp/secret/set", [
-                        `=.id=${freshSecret[".id"]}`,
-                        ...changes.params
-                    ]);
+                await applySecretChanges({
+                    api,
+                    routerId: newRouterId,
+                    pppoe: newName || oldName,
+                    params: changes.params,
+                    status: newStatus
                 });
 
                 if (newStatus === "Expired" && changes.statusChanged) {
@@ -1719,6 +1743,7 @@ async function profileFragment({ user, id }) {
 ------------------------------------------------------------------------ */
 
 module.exports = {
+    applySecretChanges,
     secretChanges,
     editedMonthlyBill,
     ManageError,
