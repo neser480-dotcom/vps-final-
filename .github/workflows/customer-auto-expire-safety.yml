@@ -11,6 +11,7 @@ on:
       - "services/ppp.service.js"
       - "database/migrations/20261210_customer_auto_expire_safety.sql"
       - "tests/customer-auto-expire-safety.test.js"
+      - "test/mobile-auth.test.js"
       - "package.json"
       - "package-lock.json"
 
