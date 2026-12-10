@@ -186,20 +186,54 @@
             input.focus();
         }
     }
-    async function start() {
+    let widgetMounted = false;
+    let statusCheckRunning = false;
+
+    function removeWidget() {
+        if (panel) panel.remove();
+        const launcher = document.querySelector(".ab-ai-launcher");
+        if (launcher) launcher.remove();
+        panel = null;
+        messages = null;
+        input = null;
+        sendButton = null;
+        statusText = null;
+        widgetMounted = false;
+    }
+
+    async function syncGlobalAvailability() {
+        if (statusCheckRunning) return;
+        statusCheckRunning = true;
         try {
             const status = await request("/status");
-            if (!status.enabled || !status.configured) return;
+            if (!status.enabled || !status.configured) {
+                // Remove an already-rendered launcher and open chat immediately
+                // after the next status check when Super Admin switches AI OFF.
+                removeWidget();
+                return;
+            }
+            if (widgetMounted) return;
+
             conversationId = safeStorageGet(STORAGE_KEY);
             if (!/^[0-9a-f-]{36}$/i.test(conversationId)) {
                 conversationId = makeId();
                 safeStorageSet(STORAGE_KEY, conversationId);
             }
             render();
+            widgetMounted = true;
             await loadHistory();
         } catch (_) {
-            // Keep the application usable if AI is disabled or unavailable.
+            // A temporary status/network failure must not remove a working widget.
+        } finally {
+            statusCheckRunning = false;
         }
+    }
+
+    function start() {
+        syncGlobalAvailability();
+        // Keep already-open ISP Admin sessions in sync with the Super Admin
+        // global switch; the server remains authoritative for every chat request.
+        window.setInterval(syncGlobalAvailability, 15000);
     }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
     else start();
