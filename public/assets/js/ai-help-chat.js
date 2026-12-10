@@ -14,6 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const voiceStatus = document.getElementById("aiVoiceStatus");
     const voiceOrb = document.getElementById("aiVoiceOrb");
     const voiceLanguage = document.getElementById("aiVoiceLanguage");
+    const providerSelect = document.getElementById("aiProviderSelect");
 
     if (!chatMessages || !chatForm || !chatQuestion || !sendButton) return;
 
@@ -89,6 +90,23 @@ document.addEventListener("DOMContentLoaded", () => {
     async function checkStatus() {
         const data = await apiGet("/api/ai-help/status");
         if (!data.enabled) throw new Error("AI Help is currently unavailable. Please contact your Admin.");
+
+        if (providerSelect) {
+            providerSelect.replaceChildren();
+            const automatic = document.createElement("option");
+            automatic.value = "auto";
+            automatic.textContent = "Auto (Automatic fallback)";
+            providerSelect.appendChild(automatic);
+
+            (Array.isArray(data.providers) ? data.providers : []).forEach(provider => {
+                if (!provider || !provider.id || !provider.label) return;
+                const option = document.createElement("option");
+                option.value = provider.id;
+                option.textContent = provider.label;
+                providerSelect.appendChild(option);
+            });
+            providerSelect.value = "auto";
+        }
     }
 
     async function loadConversations() {
@@ -159,7 +177,11 @@ document.addEventListener("DOMContentLoaded", () => {
             method: "POST",
             credentials: "same-origin",
             headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
-            body: JSON.stringify({ message, conversation_id: conversationId })
+            body: JSON.stringify({
+                message,
+                conversation_id: conversationId,
+                provider: providerSelect?.value || "auto"
+            })
         });
         const data = await response.json().catch(() => ({}));
         if (!response.ok || !data.success) throw new Error(data.message || "AI response failed.");
