@@ -99,9 +99,9 @@ document.addEventListener("DOMContentLoaded", () => {
             check: false,
             cols: [
                 ["#", "#"],
-                ["name", "Name"],
-                ["package", "Package"],
-                ["last_logged_out", "Last Logged Out"]
+                ["pppoe_username", "PPPoE Username"],
+                ["status", "Status"],
+                ["payment_status", "Payment Status"]
             ]
         }
     };
@@ -220,7 +220,7 @@ document.addEventListener("DOMContentLoaded", () => {
         totalEl.textContent = 0;
 
         renderHead();
-        bodyEl.innerHTML = `<tr><td colspan="${cfg.cols.length + 2}" class="mk-nodata"><i class="fa fa-spinner fa-spin"></i> Loading...</td></tr>`;
+        bodyEl.innerHTML = `<tr><td colspan="${cfg.cols.length + 1 + (cfg.check ? 1 : 0)}" class="mk-nodata"><i class="fa fa-spinner fa-spin"></i> Loading...</td></tr>`;
 
         try {
             const data = await request(cfg.url);
@@ -228,7 +228,7 @@ document.addEventListener("DOMContentLoaded", () => {
             loaded = true;
             render();
         } catch (error) {
-            bodyEl.innerHTML = `<tr><td colspan="${cfg.cols.length + 2}" class="text-center text-danger">${esc(error.message)}</td></tr>`;
+            bodyEl.innerHTML = `<tr><td colspan="${cfg.cols.length + 1 + (cfg.check ? 1 : 0)}" class="text-center text-danger">${esc(error.message)}</td></tr>`;
         }
     }
 
