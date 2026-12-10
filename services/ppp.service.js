@@ -16,51 +16,12 @@
 |--------------------------------------------------------------------------
 */
 
-const crypto = require("crypto");
 const db = require("../config/database");
 const { RouterOSAPI } = require("./mikrotik/routeros-client");
+const { withRouterMutationLock } = require("./mikrotik/router-mutation-lock");
 
 const DEFAULT_BLOCK_PROFILE = "Block";
 const apiRouterIds = new WeakMap();
-
-async function withRouterMutationLock(routerId, work) {
-    const rid = Number(routerId);
-    if (!Number.isSafeInteger(rid) || rid <= 0) {
-        throw new Error("A valid MikroTik router is required for PPP mutation.");
-    }
-
-    const [rows] = await db.query(
-        "SELECT ip, port FROM mikrotik_servers WHERE id = ? LIMIT 1",
-        [rid]
-    );
-    const router = rows[0];
-    if (!router) throw new Error("MikroTik server not found.");
-
-    const host = String(router.ip || "").trim().toLowerCase();
-    const port = Number(router.port) > 0 ? Number(router.port) : 8728;
-    if (!host) throw new Error("MikroTik endpoint is invalid.");
-
-    // Lock by physical endpoint, not tenant/router row ID. ISPs sharing the
-    // same host:port therefore serialize PPP profile changes.
-    const endpoint = `${host}:${port}`;
-    const lockName = "ppp_mut_" +
-        crypto.createHash("sha256").update(endpoint).digest("hex").slice(0, 48);
-
-    const conn = await db.getConnection();
-    let acquired = false;
-    try {
-        const [[row]] = await conn.query("SELECT GET_LOCK(?, 30) AS ok", [lockName]);
-        acquired = Number(row?.ok) === 1;
-        if (!acquired) throw new Error("MikroTik is busy with another PPP operation. Please retry.");
-        return await work();
-    } finally {
-        if (acquired) {
-            try { await conn.query("SELECT RELEASE_LOCK(?)", [lockName]); } catch (_) {}
-        }
-        conn.release();
-    }
-}
-
 
 /*
 |--------------------------------------------------------------------------
@@ -543,5 +504,6 @@ module.exports = {
     kick,
     blockCustomer,
     restoreCustomer,
-    unblockCustomer
+    unblockCustomer,
+    withRouterMutationLock
 };
