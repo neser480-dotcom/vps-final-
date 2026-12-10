@@ -138,3 +138,25 @@ test("unpaid customer is still offered December", () => {
     const from = _test.firstUnpaidMonth(today, { payment_status: "unpaid", balance: 0, billing_cycle: "2027-01-03" });
     assert.equal(from.getMonth(), 11);
 });
+
+test("existing customer daily recharge extends from saved billing date", () => {
+    const end = _test.dailyRechargeEndDate(
+        new Date(2026, 11, 10),
+        "2026-11-10",
+        31
+    );
+    assert.equal(end.getFullYear(), 2026);
+    assert.equal(end.getMonth(), 11);
+    assert.equal(end.getDate(), 11);
+});
+
+test("new customer daily recharge starts from today when no billing date exists", () => {
+    const end = _test.dailyRechargeEndDate(
+        new Date(2026, 11, 10),
+        null,
+        31
+    );
+    assert.equal(end.getFullYear(), 2027);
+    assert.equal(end.getMonth(), 0);
+    assert.equal(end.getDate(), 10);
+});
