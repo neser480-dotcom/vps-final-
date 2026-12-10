@@ -1,6 +1,7 @@
 ﻿'use strict';
 
 const { RouterOSAPI } = require('./routeros-client');
+const { withEndpointMutationLock } = require('./router-mutation-lock');
 
 function makeClient(router) {
     const useSsl =
@@ -86,7 +87,12 @@ async function addPppoeSecret(
     }
 ) {
 
-    return withRouter(router, async (api) => {
+    const configuredPort = Number(router.port || 0);
+    const useSsl = Number(router.use_ssl) === 1 || router.use_ssl === true;
+    const port = configuredPort > 0 ? configuredPort : (useSsl ? 8729 : 8728);
+
+    return withEndpointMutationLock({ host: router.ip, port }, async () =>
+        withRouter(router, async (api) => {
 
         const command = [
             '/ppp/secret/add',
@@ -124,7 +130,7 @@ async function addPppoeSecret(
         );
 
         return api.write(command);
-    });
+    }));
 }
 
 
