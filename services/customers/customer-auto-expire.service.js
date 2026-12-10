@@ -47,6 +47,20 @@ function emptyExpr(col) {
     return `(\`${col}\` IS NULL OR \`${col}\` <= '1000-01-01')`;
 }
 
+/*
+ * A manually extended promise_date is temporary. When wallet renewal occurs,
+ * the next promise date must follow the next billing-cycle date.
+ */
+function monthlyRenewalPromiseSql(promiseCol, billingCol) {
+    const promise = `\`\${promiseCol}\``;
+    const billing = billingCol ? `\`\${billingCol}\`` : null;
+    return `CASE
+        ${billing ? `WHEN ${billing} IS NOT NULL AND ${billing} > '1000-01-01' THEN DATE_ADD(${billing}, INTERVAL 1 MONTH)` : ""}
+        WHEN ${promise} IS NOT NULL AND ${promise} > '1000-01-01'
+        THEN DATE_ADD(${promise}, INTERVAL 1 MONTH)
+        ELSE ${promise} END`;
+}
+
 async function firstColumn(table, candidates) {
 
     const [cols] = await db.query("SHOW COLUMNS FROM ??", [table]);
@@ -172,13 +186,7 @@ async function run({ log = console.log, settings = {} } = {}) {
                     /* Advance promise_date first, while billing_cycle still has its old value.
                        This also handles customers whose promise_date is empty. */
                     const promiseSet = promiseCol
-                        ? `\`\${promiseCol}\` = CASE
-                               /* A manual promise extension is temporary. On renewal,
-                                  return to the next billing-cycle date, not extension + 1 month. */
-                               ${billingCol ? `WHEN \`\${billingCol}\` IS NOT NULL AND \`\${billingCol}\` > '1000-01-01' THEN DATE_ADD(\`\${billingCol}\`, INTERVAL 1 MONTH)` : ""}
-                               WHEN \`\${promiseCol}\` IS NOT NULL AND \`\${promiseCol}\` > '1000-01-01'
-                               THEN DATE_ADD(\`\${promiseCol}\`, INTERVAL 1 MONTH)
-                               ELSE \`\${promiseCol}\` END`
+                        ? `\`\${promiseCol}\` = ${monthlyRenewalPromiseSql(promiseCol, billingCol)}`
                         : "";
                     const cycleSet = billingCol
                         ? `, \`${billingCol}\` = CASE WHEN \`${billingCol}\` > '1000-01-01'
@@ -335,4 +343,4 @@ async function run({ log = console.log, settings = {} } = {}) {
 }
 
 
-module.exports = { SETTINGS, run, _test: { expiredExpr, emptyExpr, nowInZone } };
+module.exports = { SETTINGS, run, _test: { expiredExpr, emptyExpr, nowInZone, monthlyRenewalPromiseSql } };
