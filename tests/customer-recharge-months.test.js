@@ -160,3 +160,17 @@ test("new customer daily recharge starts from today when no billing date exists"
     assert.equal(end.getMonth(), 0);
     assert.equal(end.getDate(), 10);
 });
+
+
+test("monthly wallet renewal derives next promise date from billing_cycle, not manual promise extension", () => {
+    const { monthlyRenewalPromiseSql } = require("../services/customers/customer-auto-expire.service")._test;
+    const sql = monthlyRenewalPromiseSql("promise_date", "billing_cycle");
+    assert.match(sql, /DATE_ADD\(`billing_cycle`, INTERVAL 1 MONTH\)/);
+    assert.ok(sql.indexOf("`billing_cycle`") < sql.indexOf("`promise_date`"));
+});
+
+test("monthly wallet renewal falls back to promise_date only when billing_cycle is unavailable", () => {
+    const { monthlyRenewalPromiseSql } = require("../services/customers/customer-auto-expire.service")._test;
+    const sql = monthlyRenewalPromiseSql("promise_date", null);
+    assert.match(sql, /DATE_ADD\(`promise_date`, INTERVAL 1 MONTH\)/);
+});
