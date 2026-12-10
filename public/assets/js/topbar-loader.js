@@ -907,7 +907,7 @@
         if (!document.getElementById("ab-ai-widget-js")) {
             const script = document.createElement("script");
             script.id = "ab-ai-widget-js";
-            script.src = "/assets/js/ai-help-widget.js?v=20261209-floating-ai";
+            script.src = "/assets/js/ai-help-widget.js?v=20261210-global-off-sync";
             script.async = true;
             document.body.appendChild(script);
         }
