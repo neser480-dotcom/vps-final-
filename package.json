@@ -15,7 +15,8 @@
     "test:payment-refunds": "node --test --test-concurrency=1 tests/payment-refund-adapters.test.js",
     "test:payment-sslcommerz-ipn": "node --test --test-concurrency=1 tests/payment-sslcommerz-ipn.test.js",
     "test:payment": "npm run check:payment && npm run test:payment-sms && npm run test:payment-refunds && npm run test:payment-sslcommerz-ipn",
-    "migrate:payment": "node scripts/migrate-payment.js"
+    "migrate:payment": "node scripts/migrate-payment.js",
+    "test:customer-auto-expire": "node --test tests/customer-auto-expire-safety.test.js"
   },
   "keywords": [],
   "author": "",

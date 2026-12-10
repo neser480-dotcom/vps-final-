@@ -16,10 +16,50 @@
 |--------------------------------------------------------------------------
 */
 
+const crypto = require("crypto");
 const db = require("../config/database");
 const { RouterOSAPI } = require("./mikrotik/routeros-client");
 
 const DEFAULT_BLOCK_PROFILE = "Block";
+const apiRouterIds = new WeakMap();
+
+async function withRouterMutationLock(routerId, work) {
+    const rid = Number(routerId);
+    if (!Number.isSafeInteger(rid) || rid <= 0) {
+        throw new Error("A valid MikroTik router is required for PPP mutation.");
+    }
+
+    const [rows] = await db.query(
+        "SELECT ip, port FROM mikrotik_servers WHERE id = ? LIMIT 1",
+        [rid]
+    );
+    const router = rows[0];
+    if (!router) throw new Error("MikroTik server not found.");
+
+    const host = String(router.ip || "").trim().toLowerCase();
+    const port = Number(router.port) > 0 ? Number(router.port) : 8728;
+    if (!host) throw new Error("MikroTik endpoint is invalid.");
+
+    // Lock by physical endpoint, not tenant/router row ID. ISPs sharing the
+    // same host:port therefore serialize PPP profile changes.
+    const endpoint = `${host}:${port}`;
+    const lockName = "ppp_mut_" +
+        crypto.createHash("sha256").update(endpoint).digest("hex").slice(0, 48);
+
+    const conn = await db.getConnection();
+    let acquired = false;
+    try {
+        const [[row]] = await conn.query("SELECT GET_LOCK(?, 30) AS ok", [lockName]);
+        acquired = Number(row?.ok) === 1;
+        if (!acquired) throw new Error("MikroTik is busy with another PPP operation. Please retry.");
+        return await work();
+    } finally {
+        if (acquired) {
+            try { await conn.query("SELECT RELEASE_LOCK(?)", [lockName]); } catch (_) {}
+        }
+        conn.release();
+    }
+}
 
 
 /*
@@ -77,6 +117,7 @@ function createSession({ companyId = 0, isSuper = false } = {}) {
             throw new Error("Could not connect to MikroTik.");
         }
 
+        apiRouterIds.set(client, routerId);
         apis.set(routerId, client);
 
         return client;
@@ -375,34 +416,36 @@ async function kick(api, pppoe) {
 */
 
 async function blockCustomer(api, { pppoe, blockProfileName, customerId }) {
+    const routerId = apiRouterIds.get(api);
+    return withRouterMutationLock(routerId, async () => {
+        const secret = await findSecret(api, pppoe);
 
-    const secret = await findSecret(api, pppoe);
+        if (!secret) {
+            throw new Error(`PPPoE not found on MikroTik: ${pppoe}`);
+        }
 
-    if (!secret) {
-        throw new Error(`PPPoE not found on MikroTik: ${pppoe}`);
-    }
+        const current = String(secret.profile || "");
 
-    const current = String(secret.profile || "");
+        if (current.toLowerCase() === String(blockProfileName).toLowerCase()) {
+            return; // already blocked
+        }
 
-    if (current.toLowerCase() === String(blockProfileName).toLowerCase()) {
-        return; // already blocked
-    }
+        await backupSave(customerId, current);
 
-    await backupSave(customerId, current);
+        try {
+            await api.write("/ppp/secret/set", [
+                `=.id=${secret[".id"]}`,
+                `=profile=${blockProfileName}`,
+                "=disabled=no"
+            ]);
+        } catch (e) {
+            throw new Error(
+                `Block profile "${blockProfileName}" failed: ${e.message}`
+            );
+        }
 
-    try {
-        await api.write("/ppp/secret/set", [
-            `=.id=${secret[".id"]}`,
-            `=profile=${blockProfileName}`,
-            "=disabled=no"
-        ]);
-    } catch (e) {
-        throw new Error(
-            `Block profile "${blockProfileName}" failed: ${e.message}`
-        );
-    }
-
-    await kick(api, pppoe);
+        await kick(api, pppoe);
+    });
 }
 
 
@@ -412,7 +455,7 @@ async function blockCustomer(api, { pppoe, blockProfileName, customerId }) {
 |--------------------------------------------------------------------------
 */
 
-async function restoreCustomer(api, { secret, routerId, customerId, forceKick = false }) {
+async function restoreCustomerUnlocked(api, { secret, routerId, customerId, forceKick = false }) {
 
     const name = String(secret.name || "");
     const block = await blockProfile(routerId);
@@ -462,6 +505,12 @@ async function restoreCustomer(api, { secret, routerId, customerId, forceKick = 
     if (name && (restored || wasDisabled || forceKick)) {
         await kick(api, name);
     }
+}
+
+async function restoreCustomer(api, args) {
+    return withRouterMutationLock(args?.routerId, () =>
+        restoreCustomerUnlocked(api, args)
+    );
 }
 
 async function unblockCustomer(api, { pppoe, routerId, customerId }) {

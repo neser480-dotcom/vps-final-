@@ -31,15 +31,21 @@ async function runCompany(companyId) {
         acquired = Number(lock.ok) === 1;
         if (!acquired) return;
 
+        let monthResult;
         try {
-            await monthStart.run({
+            monthResult = await monthStart.run({
                 companyId: cid,
                 log: msg => console.log(`[monthStart][company:${cid}]`, msg)
             });
         } catch (e) {
             console.error(`[monthStart][company:${cid}] error:`, e.message);
-            // Do not let one tenant's month-start failure stop its expire pass
-            // or any other tenant.
+            // Never expire customers using a stale monthly billing baseline.
+            return;
+        }
+
+        if (monthResult?.skipped && monthResult.reason !== "already ran this month") {
+            console.log(`[autoExpire][company:${cid}] skipped: Month Start did not complete.`);
+            return;
         }
 
         await expireService.run({
