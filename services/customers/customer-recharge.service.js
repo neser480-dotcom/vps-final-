@@ -259,6 +259,15 @@ function addDays(date, days) {
     return result;
 }
 
+/*
+ * Existing customers keep their original billing-cycle anchor on daily
+ * recharge. New customers without an anchor start from today.
+ */
+function dailyRechargeEndDate(todayDate, billingCycle, days) {
+    const savedCycle = parseDate(dateString(billingCycle));
+    return addDays(savedCycle || todayDate, days);
+}
+
 function money(value) {
     const number = Number(value);
 
@@ -1052,7 +1061,7 @@ async function rechargeCustomer({
             )
             : (
                 opts.billingType === "Daily"
-                    ? addDays(todayDate, opts.selectedDays)
+                    ? dailyRechargeEndDate(todayDate, customer.billing_cycle, opts.selectedDays)
                     : addMonthsClamped(
                         selectedRunningMonthDate || base,
                         selectedRunningMonthDate ? 1 : opts.rechargeMonth
@@ -1934,6 +1943,7 @@ module.exports = {
         rechargeMonthStart,
         firstUnpaidMonth,
         addDays,
+        dailyRechargeEndDate,
         daysInMonth,
         formatDate,
         dateString,
