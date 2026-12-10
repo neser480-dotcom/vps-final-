@@ -1,15 +1,11 @@
 "use strict";
 
 /*
-| Runs every 10 minutes:
-|   1) customer-month-start.service.js  (acts only on the 1st of the month)
-|   2) customer-auto-expire.service.js
-|
-| Put this file in the SAME folder as both services.
-|
-| - start() is safe to call twice (second call does nothing)
-| - a run never overlaps with the previous one
-| - GET_LOCK stops two app instances from running it together
+| Tenant-isolated scheduler:
+| - each ISP has its own advisory lock
+| - Month Start runs before that ISP's Auto Expire
+| - one ISP failure never prevents the next ISP from running
+| - Auto Expire enforces company_id in every customer query/update
 */
 
 const db = require("../../config/database");
@@ -17,64 +13,79 @@ const expireService = require("./customer-auto-expire.service");
 const monthStart = require("./customer-month-start.service");
 
 const EVERY_MS = 10 * 60 * 1000;
+const TENANT_CONCURRENCY = 3;
 
 let started = false;
 let running = false;
+
+async function runCompany(companyId) {
+    const cid = Number(companyId);
+    if (!Number.isSafeInteger(cid) || cid <= 0) return;
+
+    const conn = await db.getConnection();
+    const lockName = `netfee_auto_expire_${cid}`;
+    let acquired = false;
+
+    try {
+        const [[lock]] = await conn.query("SELECT GET_LOCK(?, 0) AS ok", [lockName]);
+        acquired = Number(lock.ok) === 1;
+        if (!acquired) return;
+
+        try {
+            await monthStart.run({
+                companyId: cid,
+                log: msg => console.log(`[monthStart][company:${cid}]`, msg)
+            });
+        } catch (e) {
+            console.error(`[monthStart][company:${cid}] error:`, e.message);
+            // Do not let one tenant's month-start failure stop its expire pass
+            // or any other tenant.
+        }
+
+        await expireService.run({
+            companyId: cid,
+            log: msg => {
+                if (msg !== "Nothing to expire.") {
+                    console.log(`[autoExpire][company:${cid}]`, msg);
+                }
+            }
+        });
+    } catch (e) {
+        console.error(`[autoExpire][company:${cid}] error:`, e.message);
+    } finally {
+        if (acquired) {
+            try { await conn.query("SELECT RELEASE_LOCK(?)", [lockName]); }
+            catch (e) { console.error(`[autoExpire][company:${cid}] lock release error:`, e.message); }
+        }
+        conn.release();
+    }
+}
+
+async function runBounded(items, limit, worker) {
+    let next = 0;
+    const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+        while (next < items.length) {
+            const item = items[next++];
+            await worker(item);
+        }
+    });
+    await Promise.all(workers);
+}
 
 async function tick() {
     if (running) return;
     running = true;
 
-    let conn = null;
-
     try {
-        conn = await db.getConnection();
+        const [companies] = await db.query(
+            "SELECT DISTINCT company_id FROM customers WHERE company_id IS NOT NULL AND company_id > 0 ORDER BY company_id ASC"
+        );
 
-        const [[lock]] = await conn.query("SELECT GET_LOCK('netfee_auto_expire', 0) AS ok");
-
-        if (Number(lock.ok) !== 1) return;
-
-        try {
-
-            /* month start FIRST, so old promise dates never expire anyone on the 1st */
-            try {
-                const [companies] = await conn.query(
-                    "SELECT DISTINCT company_id FROM customers WHERE company_id IS NOT NULL AND company_id > 0"
-                );
-
-                for (const row of companies) {
-                    const companyId = Number(row.company_id);
-
-                    try {
-                        await monthStart.run({
-                            companyId,
-                            log: msg => console.log(`[monthStart][company:${companyId}]`, msg)
-                        });
-                    } catch (e) {
-                        console.error(
-                            `[monthStart][company:${companyId}] error:`,
-                            e.message
-                        );
-                        // Continue with the next company.
-                    }
-                }
-            } catch (e) {
-                console.error("[monthStart] error:", e.message);
-            }
-
-            await expireService.run({
-                log: msg => {
-                    if (msg !== "Nothing to expire.") console.log("[autoExpire]", msg);
-                }
-            });
-
-        } finally {
-            await conn.query("SELECT RELEASE_LOCK('netfee_auto_expire')");
-        }
+        const ids = companies.map(row => Number(row.company_id)).filter(id => Number.isSafeInteger(id) && id > 0);
+        await runBounded(ids, TENANT_CONCURRENCY, runCompany);
     } catch (e) {
-        console.error("[autoExpire] error:", e.message);
+        console.error("[autoExpire] scheduler error:", e.message);
     } finally {
-        if (conn) conn.release();
         running = false;
     }
 }
@@ -87,4 +98,4 @@ function start() {
     setInterval(tick, EVERY_MS).unref();
 }
 
-module.exports = { start, tick };
+module.exports = { start, tick, runCompany, _test: { runBounded } };
