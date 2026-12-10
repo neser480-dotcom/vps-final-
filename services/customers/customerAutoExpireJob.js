@@ -18,11 +18,15 @@ const TENANT_CONCURRENCY = 3;
 let started = false;
 let running = false;
 
-async function runCompany(companyId) {
+async function runCompany(companyId, dependencies = {}) {
+    const database = dependencies.db || db;
+    const expire = dependencies.expireService || expireService;
+    const start = dependencies.monthStart || monthStart;
+    const logger = dependencies.logger || console;
     const cid = Number(companyId);
     if (!Number.isSafeInteger(cid) || cid <= 0) return;
 
-    const conn = await db.getConnection();
+    const conn = await database.getConnection();
     const lockName = `netfee_auto_expire_${cid}`;
     let acquired = false;
 
@@ -33,35 +37,35 @@ async function runCompany(companyId) {
 
         let monthResult;
         try {
-            monthResult = await monthStart.run({
+            monthResult = await start.run({
                 companyId: cid,
-                log: msg => console.log(`[monthStart][company:${cid}]`, msg)
+                log: msg => logger.log(`[monthStart][company:${cid}]`, msg)
             });
         } catch (e) {
-            console.error(`[monthStart][company:${cid}] error:`, e.message);
+            logger.error(`[monthStart][company:${cid}] error:`, e.message);
             // Never expire customers using a stale monthly billing baseline.
             return;
         }
 
         if (monthResult?.skipped && monthResult.reason !== "already ran this month") {
-            console.log(`[autoExpire][company:${cid}] skipped: Month Start did not complete.`);
+            logger.log(`[autoExpire][company:${cid}] skipped: Month Start did not complete.`);
             return;
         }
 
-        await expireService.run({
+        await expire.run({
             companyId: cid,
             log: msg => {
                 if (msg !== "Nothing to expire.") {
-                    console.log(`[autoExpire][company:${cid}]`, msg);
+                    logger.log(`[autoExpire][company:${cid}]`, msg);
                 }
             }
         });
     } catch (e) {
-        console.error(`[autoExpire][company:${cid}] error:`, e.message);
+        logger.error(`[autoExpire][company:${cid}] error:`, e.message);
     } finally {
         if (acquired) {
             try { await conn.query("SELECT RELEASE_LOCK(?)", [lockName]); }
-            catch (e) { console.error(`[autoExpire][company:${cid}] lock release error:`, e.message); }
+            catch (e) { logger.error(`[autoExpire][company:${cid}] lock release error:`, e.message); }
         }
         conn.release();
     }

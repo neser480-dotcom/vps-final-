@@ -58,6 +58,46 @@ test("cursor advances to the final selected customer ID", async () => {
     }
 });
 
+test("a Month Start failure prevents that ISP's Auto Expire pass and releases its lock", async () => {
+    let expireCalled = false;
+    let released = false;
+    const fakeDb = {
+        getConnection: async () => ({
+            query: async sql => {
+                if (sql.includes("GET_LOCK")) return [[{ ok: 1 }], []];
+                if (sql.includes("RELEASE_LOCK")) { released = true; return [[{ ok: 1 }], []]; }
+                throw new Error("Unexpected lock SQL: " + sql);
+            },
+            release: () => {}
+        })
+    };
+    await job.runCompany(33, {
+        db: fakeDb,
+        monthStart: { run: async () => { throw new Error("schema not ready"); } },
+        expireService: { run: async () => { expireCalled = true; } },
+        logger: { log() {}, error() {} }
+    });
+    assert.equal(expireCalled, false);
+    assert.equal(released, true);
+});
+
+test("an already-completed Month Start permits the tenant's Auto Expire pass", async () => {
+    let expireCalled = false;
+    const fakeDb = {
+        getConnection: async () => ({
+            query: async sql => [[{ ok: 1 }], []],
+            release: () => {}
+        })
+    };
+    await job.runCompany(44, {
+        db: fakeDb,
+        monthStart: { run: async () => ({ skipped: true, reason: "already ran this month" }) },
+        expireService: { run: async args => { expireCalled = args.companyId === 44; } },
+        logger: { log() {}, error() {} }
+    });
+    assert.equal(expireCalled, true);
+});
+
 test("wallet renewal promise calculation preserves billing-cycle anchor", () => {
     const sql = service._test.monthlyRenewalPromiseSql("promise_date", "billing_cycle");
     assert.match(sql, /DATE_ADD\(`billing_cycle`, INTERVAL 1 MONTH\)/);

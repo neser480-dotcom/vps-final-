@@ -28,9 +28,11 @@ SET @runs_pk = (
       AND TABLE_NAME = 'monthly_billing_runs'
       AND INDEX_NAME = 'PRIMARY'
 );
-SET @ddl = IF(COALESCE(@runs_pk, '') = 'company_id,period',
-    'SELECT 1',
-    'ALTER TABLE monthly_billing_runs DROP PRIMARY KEY, ADD PRIMARY KEY (company_id, period)');
+SET @ddl = CASE
+    WHEN COALESCE(@runs_pk, '') = 'company_id,period' THEN 'SELECT 1'
+    WHEN COALESCE(@runs_pk, '') = '' THEN 'ALTER TABLE monthly_billing_runs ADD PRIMARY KEY (company_id, period)'
+    ELSE 'ALTER TABLE monthly_billing_runs DROP PRIMARY KEY, ADD PRIMARY KEY (company_id, period)'
+END;
 PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 CREATE TABLE IF NOT EXISTS monthly_billing_snapshots (
