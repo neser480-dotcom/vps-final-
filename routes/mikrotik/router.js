@@ -160,6 +160,27 @@ router.get(
     "/:id/customers/sync-preview",
     crossController.syncPreview
 );
+
+/*
+|--------------------------------------------------------------------------
+| CROSS CUSTOMER - NETFEE USERS MISSING FROM MIKROTIK
+|--------------------------------------------------------------------------
+*/
+
+router.get(
+    "/:id/customers/extra-netfee",
+    crossController.extraNetfee
+);
+
+router.delete(
+    "/:id/customers/extra-netfee/:customerId",
+    crossController.removeExtraNetfee
+);
+
+router.delete(
+    "/:id/customers/mikrotik/:username",
+    crossController.removeExtraMikrotik
+);
 /*
 |--------------------------------------------------------------------------
 | CUSTOMER SYNC
