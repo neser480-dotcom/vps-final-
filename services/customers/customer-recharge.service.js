@@ -1094,7 +1094,8 @@ async function rechargeCustomer({
                 customerId: customerDbId,
                 status: customer.status,
                 balance: newBalance,
-                monthlyBill
+                monthlyBill,
+                billingCycle: customer.billing_cycle
             })
             : null;
 
