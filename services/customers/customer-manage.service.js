@@ -605,7 +605,9 @@ function secretChanges(customer, next) {
         params.push(`=profile=${next.profile}`);
     }
     if (!same(customer.comments, next.comment)) params.push(`=comment=${next.comment}`);
-    if (statusChanged) {
+    // Re-assert disabled=yes on every save while the customer remains
+    // Inactive. This also repairs secrets left enabled by an earlier save.
+    if (statusChanged || next.status === "Inactive") {
         params.push(`=disabled=${next.status === "Inactive" ? "yes" : "no"}`);
     }
 
