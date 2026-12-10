@@ -79,7 +79,7 @@ function createRouterMutationLock({ db: database }) {
             throw new Error("MikroTik server not found.");
         }
 
-        return withEndpointMutationLock(router, work);
+        return withEndpointMutationLock({ host: router.ip, port: router.port }, work);
     }
 
     return { withEndpointMutationLock, withRouterMutationLock };
