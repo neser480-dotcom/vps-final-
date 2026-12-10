@@ -893,8 +893,29 @@
         });
     }
 
+    function loadAiHelpWidget() {
+        if (!document.body) return;
+
+        if (!document.getElementById("ab-ai-widget-css")) {
+            const link = document.createElement("link");
+            link.id = "ab-ai-widget-css";
+            link.rel = "stylesheet";
+            link.href = "/assets/css/ai-help-widget.css?v=20261209-floating-ai";
+            document.head.appendChild(link);
+        }
+
+        if (!document.getElementById("ab-ai-widget-js")) {
+            const script = document.createElement("script");
+            script.id = "ab-ai-widget-js";
+            script.src = "/assets/js/ai-help-widget.js?v=20261209-floating-ai";
+            script.async = true;
+            document.body.appendChild(script);
+        }
+    }
+
     async function initialize() {
         installSessionResumeGuard();
+        loadAiHelpWidget();
         await loadAppToast();
 
         installToastOnlyNotifications();
