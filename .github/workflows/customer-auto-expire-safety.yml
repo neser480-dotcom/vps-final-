@@ -17,6 +17,8 @@ on:
       - "database/migrations/20261210_customer_auto_expire_safety.sql"
       - "tests/customer-auto-expire-safety.test.js"
       - "tests/mikrotik-router-mutation-lock.test.js"
+      - "tests/cross-customer-contract.test.js"
+      - "public/assets/js/cross-customer.js"
       - "test/mobile-auth.test.js"
       - "package.json"
       - "package-lock.json"
@@ -46,10 +48,14 @@ jobs:
           node --check services/customers/customer-manage.service.js
           node --check services/customers/customer-bulk.service.js
           node --check controllers/mikrotik/router-cross.controller.js
+          node --check public/assets/js/cross-customer.js
+          node --check tests/cross-customer-contract.test.js
           node --check tests/customer-auto-expire-safety.test.js
       - name: Auto Expire safety tests
         run: npm run test:customer-auto-expire
       - name: Shared MikroTik mutation lock tests
         run: npm run test:mikrotik-router-lock
+      - name: Cross Customer API and UI contract tests
+        run: node --test tests/cross-customer-contract.test.js
       - name: Existing project regression tests
         run: npm test
