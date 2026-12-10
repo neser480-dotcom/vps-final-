@@ -1324,3 +1324,84 @@ body.dark-mode .ai-voice-controls .ai-voice-output.is-enabled {
         flex-shrink: 0;
     }
 }
+
+
+/* Global AI Help enable switch: isolate it from generic form input styles. */
+.ai-settings-page .ai-global-toggle {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    margin: 18px 0 20px !important;
+    padding: 16px;
+    border: 1px solid var(--border-color, #dbe3ee);
+    border-radius: 12px;
+    background: var(--theme-primary-soft, #f4f7ff);
+}
+
+.ai-settings-page .ai-global-toggle > .form-check-input {
+    display: inline-block;
+    float: none;
+    position: relative;
+    width: 3.15em;
+    min-width: 3.15em;
+    height: 1.7em;
+    min-height: 1.7em;
+    padding: 0;
+    margin: 0;
+    border: 1px solid #94a3b8;
+    border-radius: 2em;
+    background-color: #cbd5e1;
+    background-image: none;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: background-color .18s ease, border-color .18s ease;
+}
+
+.ai-settings-page .ai-global-toggle > .form-check-input::before {
+    content: "";
+    position: absolute;
+    top: .18em;
+    left: .18em;
+    width: 1.2em;
+    height: 1.2em;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .22);
+    transition: transform .18s ease;
+}
+
+.ai-settings-page .ai-global-toggle > .form-check-input:checked {
+    border-color: #15803d;
+    background-color: #16a34a;
+}
+
+.ai-settings-page .ai-global-toggle > .form-check-input:checked::before {
+    transform: translateX(1.45em);
+}
+
+.ai-settings-page .ai-global-toggle > .form-check-input:focus-visible {
+    outline: 3px solid var(--theme-primary, #2563eb);
+    outline-offset: 3px;
+    box-shadow: none;
+}
+
+.ai-settings-page .ai-global-toggle .form-check-label {
+    display: block;
+    margin: 2px 0 0;
+    color: var(--text-color, #1f2937);
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.ai-settings-page .ai-global-toggle .form-text {
+    margin: 0;
+    color: var(--muted-text, #64748b);
+    line-height: 1.5;
+}
+
+body.dark-mode .ai-settings-page .ai-global-toggle {
+    background: var(--theme-primary-soft, #1e293b);
+    border-color: var(--border-color, #374151);
+}
