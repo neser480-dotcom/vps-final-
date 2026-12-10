@@ -26,8 +26,31 @@ function plusOneMonth(stamp) {
     return `${next.toISOString().slice(0, 10)} ${time}`;
 }
 
+/*
+ * First activation follows the customer's saved monthly billing-cycle day.
+ * If that date has passed, advance it by one clamped calendar month. If it is
+ * still ahead, keep it. Only customers without a valid cycle start from today.
+ */
+function monthlyActivationUntil(billingCycle, now = new Date()) {
+    const nowStamp = dhakaNow(now);
+    const today = nowStamp.slice(0, 10);
+    const rawCycle = billingCycle instanceof Date
+        ? dhakaNow(billingCycle)
+        : String(billingCycle || "").trim();
+    const match = /^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}:\d{2}))?/.exec(rawCycle);
+
+    if (match) {
+        const cycleDate = match[1];
+        const cycleTime = match[2] || nowStamp.slice(11);
+        const cycleStamp = `${cycleDate} ${cycleTime}`;
+        return cycleDate <= today ? plusOneMonth(cycleStamp) : cycleStamp;
+    }
+
+    return plusOneMonth(nowStamp);
+}
+
 /* call BEFORE the new payment row is inserted, inside the same transaction */
-async function firstActivation(conn, { customerId, status, balance, monthlyBill }) {
+async function firstActivation(conn, { customerId, status, balance, monthlyBill, billingCycle }) {
     if (String(status || "").toLowerCase() !== "expired") return null;
     if (!(monthlyBill > 0) || balance < monthlyBill) return null;
 
@@ -42,8 +65,8 @@ async function firstActivation(conn, { customerId, status, balance, monthlyBill 
 
     return {
         balance: Math.round((balance - monthlyBill) * 100) / 100,
-        until: plusOneMonth(dhakaNow())
+        until: monthlyActivationUntil(billingCycle)
     };
 }
 
-module.exports = { dhakaNow, plusOneMonth, firstActivation };
+module.exports = { dhakaNow, plusOneMonth, monthlyActivationUntil, firstActivation };
