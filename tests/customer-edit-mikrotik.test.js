@@ -30,6 +30,11 @@ test("status change updates profile and disabled flag", () => {
     assert.deepEqual(params(customer, { ...same, status: "Inactive" }), ["=profile=10M", "=disabled=yes"]);
 });
 
+test("saving an already inactive customer reasserts disabled=yes", () => {
+    const inactive = { ...customer, status: "Inactive" };
+    assert.deepEqual(params(inactive, { ...same, status: "Inactive" }), ["=disabled=yes"]);
+});
+
 
 test("special monthly rate survives an edit", () => {
     assert.equal(editedMonthlyBill(customer, { monthly_bill: "450" }, 3, 500), 450);
