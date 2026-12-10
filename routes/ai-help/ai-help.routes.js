@@ -290,6 +290,10 @@ router.get("/status", async (req, res) => {
             enabled: settings.enabled,
             configured: settings.configured,
             available: settings.enabled && settings.configured,
+            providers: settings.providers.map(p => ({
+                id: p.id,
+                label: AI_PROVIDERS.find(item => item.id === p.id)?.label || p.id
+            })),
             can_manage: canManage(req)
         });
 
@@ -424,6 +428,16 @@ router.post("/chat", async (req, res) => {
         if (!settings.providers.length) {
             return res.status(403).json({success:false,message:"AI Help has no active API Provider configured."});
         }
+        const requestedProvider = String(req.body?.provider || "auto").trim().toLowerCase();
+        if (requestedProvider !== "auto" && !settings.providers.some(p => p.id === requestedProvider)) {
+            return res.status(400).json({success:false,message:"নির্বাচিত AI Provider সক্রিয় বা কনফিগার করা নেই।"});
+        }
+        const providerOrder = requestedProvider === "auto"
+            ? settings.providers
+            : [
+                ...settings.providers.filter(p => p.id === requestedProvider),
+                ...settings.providers.filter(p => p.id !== requestedProvider)
+            ];
         let conversationId=String(req.body?.conversation_id||"");
         if(!/^[0-9a-f-]{36}$/i.test(conversationId))conversationId=crypto.randomUUID();
         const [history]=await db.query(`SELECT question,answer FROM ai_help_messages WHERE company_id=? AND user_id=? AND conversation_id=? ORDER BY id DESC LIMIT 8`,[id,userId,conversationId]);
@@ -448,7 +462,7 @@ router.post("/chat", async (req, res) => {
         history.reverse().forEach(x=>{messages.push({role:"user",content:x.question});messages.push({role:"assistant",content:x.answer});});
         messages.push({role:"user",content:question});
         let successfulResult=null,answer="";const failures=[];
-        for(const p of settings.providers){
+        for(const p of providerOrder){
             const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);
             try{
                 const response=await fetch(p.endpoint,{method:"POST",headers:{Authorization:"Bearer "+p.apiKey,"Content-Type":"application/json",
