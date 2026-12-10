@@ -605,11 +605,40 @@ function secretChanges(customer, next) {
         params.push(`=profile=${next.profile}`);
     }
     if (!same(customer.comments, next.comment)) params.push(`=comment=${next.comment}`);
-    if (statusChanged) {
+    // Re-assert disabled=yes on every save while the customer remains
+    // Inactive. This also repairs secrets left enabled by an earlier save.
+    if (statusChanged || next.status === "Inactive") {
         params.push(`=disabled=${next.status === "Inactive" ? "yes" : "no"}`);
     }
 
     return { params, statusChanged };
+}
+
+/**
+ * Apply customer PPP secret edits atomically with respect to other writers
+ * on the same physical router. Disabling a secret does not terminate an
+ * already-established PPPoE session, so explicitly kick that session while
+ * still holding the shared router mutation lock.
+ */
+async function applySecretChanges({
+    api, routerId, pppoe, params, status,
+    withLock = ppp.withRouterMutationLock,
+    findSecret = ppp.findSecret,
+    kick = ppp.kick
+}) {
+    return withLock(routerId, async () => {
+        const freshSecret = await findSecret(api, pppoe);
+        if (!freshSecret) {
+            throw new Error("MikroTik PPPoE secret disappeared before update.");
+        }
+        await api.write("/ppp/secret/set", [
+            `=.id=${freshSecret[".id"]}`,
+            ...params
+        ]);
+        if (status === "Inactive") {
+            await kick(api, pppoe);
+        }
+    });
 }
 
 /* -----------------------------------------------------------------------
@@ -936,10 +965,13 @@ for (const field of ["reference_name", "reference_mobile"]) {
             }
 
             try {
-                await api.write("/ppp/secret/set", [
-                    `=.id=${secret[".id"]}`,
-                    ...changes.params
-                ]);
+                await applySecretChanges({
+                    api,
+                    routerId: newRouterId,
+                    pppoe: newName || oldName,
+                    params: changes.params,
+                    status: newStatus
+                });
 
                 if (newStatus === "Expired" && changes.statusChanged) {
                     const blockProfile = await ppp.blockProfile(newRouterId);
@@ -972,14 +1004,19 @@ for (const field of ["reference_name", "reference_mobile"]) {
             }
 
             try {
-                await newApi.write("/ppp/secret/add", [
-                    `=name=${newName}`,
-                    `=password=${newPassword}`,
-                    "=service=pppoe",
-                    `=profile=${profile}`,
-                    `=comment=${newComment}`,
-                    `=disabled=${newStatus === "Inactive" ? "yes" : "no"}`
-                ]);
+                await ppp.withRouterMutationLock(newRouterId, async () => {
+                    if (await ppp.findSecret(newApi, newName)) {
+                        throw new Error("This PPPoE username already exists on the new MikroTik server.");
+                    }
+                    await newApi.write("/ppp/secret/add", [
+                        `=name=${newName}`,
+                        `=password=${newPassword}`,
+                        "=service=pppoe",
+                        `=profile=${profile}`,
+                        `=comment=${newComment}`,
+                        `=disabled=${newStatus === "Inactive" ? "yes" : "no"}`
+                    ]);
+                });
 
                 if (newStatus === "Expired") {
                     const blockProfile = await ppp.blockProfile(newRouterId);
@@ -1001,11 +1038,15 @@ for (const field of ["reference_name", "reference_mobile"]) {
                     const oldSecret = await ppp.findSecret(oldApi, oldName);
 
                     if (oldSecret) {
-                        await oldApi.write("/ppp/secret/remove", [
-                            `=.id=${oldSecret[".id"]}`
-                        ]);
-
-                        await ppp.kick(oldApi, oldName);
+                        await ppp.withRouterMutationLock(oldRouterId, async () => {
+                            const freshSecret = await ppp.findSecret(oldApi, oldName);
+                            if (freshSecret) {
+                                await oldApi.write("/ppp/secret/remove", [
+                                    `=.id=${freshSecret[".id"]}`
+                                ]);
+                                await ppp.kick(oldApi, oldName);
+                            }
+                        });
                     }
                 } catch (error) {
                     console.error(
@@ -1342,15 +1383,15 @@ async function deleteCustomer({ user, id, deleteMikrotik }) {
 
         try {
             const api = await session.api(mikrotikId);
-            const secret = await ppp.findSecret(api, pppoe);
-
-            if (secret) {
-                await api.write("/ppp/secret/remove", [
-                    `=.id=${secret[".id"]}`
-                ]);
-
-                await ppp.kick(api, pppoe);
-            }
+            await ppp.withRouterMutationLock(mikrotikId, async () => {
+                const secret = await ppp.findSecret(api, pppoe);
+                if (secret) {
+                    await api.write("/ppp/secret/remove", [
+                        `=.id=${secret[".id"]}`
+                    ]);
+                    await ppp.kick(api, pppoe);
+                }
+            });
         } catch (error) {
             console.error(
                 `Delete MikroTik warning [${id}]:`,
@@ -1704,6 +1745,7 @@ async function profileFragment({ user, id }) {
 ------------------------------------------------------------------------ */
 
 module.exports = {
+    applySecretChanges,
     secretChanges,
     editedMonthlyBill,
     ManageError,

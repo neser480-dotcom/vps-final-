@@ -59,43 +59,30 @@ async function hasColumn(table, name) {
 }
 
 async function ensureTables() {
-
-    await db.query(
-        `CREATE TABLE IF NOT EXISTS monthly_billing_runs (
-            company_id BIGINT NOT NULL,
-            period CHAR(7) NOT NULL,
-            ran_at DATETIME NOT NULL,
-            affected INT NOT NULL DEFAULT 0,
-            PRIMARY KEY (company_id, period)
-         )`
-    );
-
-    if (!(await hasColumn("monthly_billing_runs", "company_id"))) {
-        await db.query("ALTER TABLE monthly_billing_runs ADD COLUMN company_id BIGINT NOT NULL DEFAULT 0 FIRST");
+    // Schema changes are delivered by an explicit migration, never by a
+    // tenant scheduler. This avoids concurrent ALTER TABLE operations when
+    // several ISPs reach Month Start together.
+    const runsHasCompany = await hasColumn("monthly_billing_runs", "company_id");
+    const snapshotsHaveCompany = await hasColumn("monthly_billing_snapshots", "company_id");
+    if (!runsHasCompany || !snapshotsHaveCompany) {
+        throw new Error("Month Start schema migration is required before billing can run.");
     }
 
-    const [runIndexes] = await db.query("SHOW INDEX FROM monthly_billing_runs WHERE Key_name = 'PRIMARY'");
+    const [runIndexes] = await db.query(
+        "SHOW INDEX FROM monthly_billing_runs WHERE Key_name = 'PRIMARY'"
+    );
     const primaryColumns = runIndexes
         .sort((a, b) => Number(a.Seq_in_index) - Number(b.Seq_in_index))
         .map(x => x.Column_name);
-
     if (primaryColumns.join(",") !== "company_id,period") {
-        await db.query("ALTER TABLE monthly_billing_runs DROP PRIMARY KEY, ADD PRIMARY KEY (company_id, period)");
+        throw new Error("monthly_billing_runs must use PRIMARY KEY (company_id, period). Apply the Month Start migration.");
     }
 
-    await db.query(
-        `CREATE TABLE IF NOT EXISTS monthly_billing_snapshots (
-            id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-            period CHAR(7) NOT NULL,
-            customer_id BIGINT NOT NULL,
-            company_id BIGINT NULL,
-            balance DECIMAL(12,2) NULL,
-            payment_status VARCHAR(20) NULL,
-            promise_date DATETIME NULL,
-            KEY idx_period (period),
-            KEY idx_customer (customer_id)
-         )`
-    );
+    const [cursorColumns] = await db.query("SHOW COLUMNS FROM customer_auto_expire_cursors");
+    const cursorNames = new Set(cursorColumns.map(column => column.Field));
+    if (!["company_id", "action", "last_customer_id", "updated_at"].every(name => cursorNames.has(name))) {
+        throw new Error("customer_auto_expire_cursors schema is incomplete.");
+    }
 }
 
 async function run({ companyId, log = console.log, settings = {}, force = false, dryRun = false } = {}) {

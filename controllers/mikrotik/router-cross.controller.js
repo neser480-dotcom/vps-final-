@@ -20,6 +20,7 @@
 
 const db = require("../../config/database");
 const { RouterOSAPI } = require("../../services/mikrotik/routeros-client");
+const ppp = require("../../services/ppp.service");
 
 const DELETE_ROLES = ["super_admin", "admin", "manager"];
 
@@ -350,14 +351,16 @@ async function removeExtraMikrotik(req, res) {
             return fail(res, 409, "This user exists in NetFee. Cannot delete.");
         }
 
-        await withApi(router, async api => {
-            const found = await api.write("/ppp/secret/print", [`?name=${username}`]);
+        await ppp.withRouterMutationLock(id, async () => {
+            await withApi(router, async api => {
+                const found = await api.write("/ppp/secret/print", [`?name=${username}`]);
 
-            if (!Array.isArray(found) || !found.length) {
-                throw new Error("User not found on MikroTik.");
-            }
+                if (!Array.isArray(found) || !found.length) {
+                    throw new Error("User not found on MikroTik.");
+                }
 
-            await api.write("/ppp/secret/remove", [`=.id=${found[0][".id"]}`]);
+                await api.write("/ppp/secret/remove", [`=.id=${found[0][".id"]}`]);
+            });
         });
 
         return res.json({ status: true, success: true, message: "MikroTik user deleted." });

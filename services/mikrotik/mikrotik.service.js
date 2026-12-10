@@ -12,6 +12,7 @@ try {
 
 const db =
     require("../../config/database");
+const { withRouterMutationLock } = require("./router-mutation-lock");
 
 
 /*
@@ -413,56 +414,28 @@ async function resolveProfileName(
 |--------------------------------------------------------------------------
 */
 
-async function setCustomerConnection(
-    customer,
-    on
-) {
-    const r =
-        await router(
-            customer.mikrotik_id
-        );
+async function setCustomerConnection(customer, on) {
+    const r = await router(customer.mikrotik_id);
 
-    const api =
-        await connect(r);
+    return withRouterMutationLock(r.id, async () => {
+        const api = await connect(r);
+        try {
+            const secret = await findSecret(api, customer.pppoe_username);
+            const secretId = secret[".id"];
+            if (!secretId) {
+                throw new Error("MikroTik PPP secret ID was not found.");
+            }
 
-    try {
-        const secret =
-            await findSecret(
-                api,
-                customer.pppoe_username
-            );
-
-        const secretId =
-            secret[".id"];
-
-        if (!secretId) {
-            throw new Error(
-                "MikroTik PPP secret ID was not found."
-            );
+            await api.write("/ppp/secret/set", [
+                "=.id=" + secretId,
+                "=disabled=" + (on ? "no" : "yes")
+            ]);
+            return true;
+        } finally {
+            await close(api);
         }
-
-        await api.write(
-            "/ppp/secret/set",
-            [
-                "=.id=" +
-                    secretId,
-
-                "=disabled=" +
-                    (
-                        on
-                            ? "no"
-                            : "yes"
-                    )
-            ]
-        );
-
-        return true;
-
-    } finally {
-        await close(api);
-    }
+    });
 }
-
 
 /*
 |--------------------------------------------------------------------------
@@ -470,122 +443,47 @@ async function setCustomerConnection(
 |--------------------------------------------------------------------------
 */
 
-async function syncCustomer(
-    customer,
-    body = {}
-) {
-    const r =
-        await router(
-            customer.mikrotik_id
-        );
+async function syncCustomer(customer, body = {}) {
+    const r = await router(customer.mikrotik_id);
 
-    const api =
-        await connect(r);
-
-    try {
-        const username =
-            String(
-                body.pppoe_username ||
-                customer.pppoe_username ||
-                ""
+    return withRouterMutationLock(r.id, async () => {
+        const api = await connect(r);
+        try {
+            const username = String(
+                body.pppoe_username || customer.pppoe_username || ""
             ).trim();
+            const secret = await findSecret(api, username);
+            const secretId = secret[".id"];
+            if (!secretId) {
+                throw new Error("MikroTik PPP secret ID was not found.");
+            }
 
-        const secret =
-            await findSecret(
-                api,
-                username
-            );
+            const commands = ["=.id=" + secretId];
 
-        const secretId =
-            secret[".id"];
+            if (body.pppoe_password !== undefined &&
+                body.pppoe_password !== null &&
+                String(body.pppoe_password) !== "") {
+                commands.push("=password=" + String(body.pppoe_password));
+            }
 
-        if (!secretId) {
-            throw new Error(
-                "MikroTik PPP secret ID was not found."
-            );
+            if (body.comment !== undefined && body.comment !== null) {
+                commands.push("=comment=" + String(body.comment));
+            }
+
+            if (body.profile_id !== undefined &&
+                body.profile_id !== null &&
+                String(body.profile_id).trim()) {
+                const profileName = await resolveProfileName(api, body.profile_id);
+                commands.push("=profile=" + profileName);
+            }
+
+            await api.write("/ppp/secret/set", commands);
+            return true;
+        } finally {
+            await close(api);
         }
-
-        const commands = [
-            "=.id=" +
-                secretId
-        ];
-
-        /*
-        |--------------------------------------------------------------------------
-        | PASSWORD
-        |--------------------------------------------------------------------------
-        */
-
-        if (
-            body.pppoe_password !== undefined &&
-            body.pppoe_password !== null &&
-            String(
-                body.pppoe_password
-            ) !== ""
-        ) {
-            commands.push(
-                "=password=" +
-                String(
-                    body.pppoe_password
-                )
-            );
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | COMMENT
-        |--------------------------------------------------------------------------
-        */
-
-        if (
-            body.comment !== undefined &&
-            body.comment !== null
-        ) {
-            commands.push(
-                "=comment=" +
-                String(
-                    body.comment
-                )
-            );
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | PROFILE
-        |--------------------------------------------------------------------------
-        */
-
-        if (
-            body.profile_id !== undefined &&
-            body.profile_id !== null &&
-            String(
-                body.profile_id
-            ).trim()
-        ) {
-            const profileName =
-                await resolveProfileName(
-                    api,
-                    body.profile_id
-                );
-
-            commands.push(
-                "=profile=" +
-                profileName
-            );
-        }
-
-        await api.write(
-            "/ppp/secret/set",
-            commands
-        );
-
-        return true;
-
-    } finally {
-        await close(api);
-    }
+    });
 }
-
 
 /*
 |--------------------------------------------------------------------------
@@ -593,48 +491,25 @@ async function syncCustomer(
 |--------------------------------------------------------------------------
 */
 
-async function deleteCustomer(
-    customer
-) {
-    const r =
-        await router(
-            customer.mikrotik_id
-        );
+async function deleteCustomer(customer) {
+    const r = await router(customer.mikrotik_id);
 
-    const api =
-        await connect(r);
+    return withRouterMutationLock(r.id, async () => {
+        const api = await connect(r);
+        try {
+            const secret = await findSecret(api, customer.pppoe_username);
+            const secretId = secret[".id"];
+            if (!secretId) {
+                throw new Error("MikroTik PPP secret ID was not found.");
+            }
 
-    try {
-        const secret =
-            await findSecret(
-                api,
-                customer.pppoe_username
-            );
-
-        const secretId =
-            secret[".id"];
-
-        if (!secretId) {
-            throw new Error(
-                "MikroTik PPP secret ID was not found."
-            );
+            await api.write("/ppp/secret/remove", ["=.id=" + secretId]);
+            return true;
+        } finally {
+            await close(api);
         }
-
-        await api.write(
-            "/ppp/secret/remove",
-            [
-                "=.id=" +
-                    secretId
-            ]
-        );
-
-        return true;
-
-    } finally {
-        await close(api);
-    }
+    });
 }
-
 
 /*
 |--------------------------------------------------------------------------

@@ -18,9 +18,10 @@
 
 const db = require("../config/database");
 const { RouterOSAPI } = require("./mikrotik/routeros-client");
+const { withRouterMutationLock } = require("./mikrotik/router-mutation-lock");
 
 const DEFAULT_BLOCK_PROFILE = "Block";
-
+const apiRouterIds = new WeakMap();
 
 /*
 |--------------------------------------------------------------------------
@@ -77,6 +78,7 @@ function createSession({ companyId = 0, isSuper = false } = {}) {
             throw new Error("Could not connect to MikroTik.");
         }
 
+        apiRouterIds.set(client, routerId);
         apis.set(routerId, client);
 
         return client;
@@ -375,34 +377,36 @@ async function kick(api, pppoe) {
 */
 
 async function blockCustomer(api, { pppoe, blockProfileName, customerId }) {
+    const routerId = apiRouterIds.get(api);
+    return withRouterMutationLock(routerId, async () => {
+        const secret = await findSecret(api, pppoe);
 
-    const secret = await findSecret(api, pppoe);
+        if (!secret) {
+            throw new Error(`PPPoE not found on MikroTik: ${pppoe}`);
+        }
 
-    if (!secret) {
-        throw new Error(`PPPoE not found on MikroTik: ${pppoe}`);
-    }
+        const current = String(secret.profile || "");
 
-    const current = String(secret.profile || "");
+        if (current.toLowerCase() === String(blockProfileName).toLowerCase()) {
+            return; // already blocked
+        }
 
-    if (current.toLowerCase() === String(blockProfileName).toLowerCase()) {
-        return; // already blocked
-    }
+        await backupSave(customerId, current);
 
-    await backupSave(customerId, current);
+        try {
+            await api.write("/ppp/secret/set", [
+                `=.id=${secret[".id"]}`,
+                `=profile=${blockProfileName}`,
+                "=disabled=no"
+            ]);
+        } catch (e) {
+            throw new Error(
+                `Block profile "${blockProfileName}" failed: ${e.message}`
+            );
+        }
 
-    try {
-        await api.write("/ppp/secret/set", [
-            `=.id=${secret[".id"]}`,
-            `=profile=${blockProfileName}`,
-            "=disabled=no"
-        ]);
-    } catch (e) {
-        throw new Error(
-            `Block profile "${blockProfileName}" failed: ${e.message}`
-        );
-    }
-
-    await kick(api, pppoe);
+        await kick(api, pppoe);
+    });
 }
 
 
@@ -412,7 +416,7 @@ async function blockCustomer(api, { pppoe, blockProfileName, customerId }) {
 |--------------------------------------------------------------------------
 */
 
-async function restoreCustomer(api, { secret, routerId, customerId, forceKick = false }) {
+async function restoreCustomerUnlocked(api, { secret, routerId, customerId, forceKick = false }) {
 
     const name = String(secret.name || "");
     const block = await blockProfile(routerId);
@@ -464,6 +468,16 @@ async function restoreCustomer(api, { secret, routerId, customerId, forceKick = 
     }
 }
 
+async function restoreCustomer(api, args) {
+    return withRouterMutationLock(args?.routerId, async () => {
+        const pppoe = String(args?.secret?.name || "").trim();
+        if (!pppoe) throw new Error("PPPoE username is required to restore a customer.");
+        const freshSecret = await findSecret(api, pppoe);
+        if (!freshSecret) throw new Error(`PPPoE not found on MikroTik: ${pppoe}`);
+        return restoreCustomerUnlocked(api, { ...args, secret: freshSecret });
+    });
+}
+
 async function unblockCustomer(api, { pppoe, routerId, customerId }) {
 
     const secret = await findSecret(api, pppoe);
@@ -490,5 +504,6 @@ module.exports = {
     kick,
     blockCustomer,
     restoreCustomer,
-    unblockCustomer
+    unblockCustomer,
+    withRouterMutationLock
 };

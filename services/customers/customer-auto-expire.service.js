@@ -70,6 +70,39 @@ async function firstColumn(table, candidates) {
     return candidates.find(c => have.has(c)) || null;
 }
 
+async function selectCursorBatch(companyId, action, baseSql, params, limit) {
+    await db.query(
+        "INSERT IGNORE INTO customer_auto_expire_cursors (company_id, action, last_customer_id) VALUES (?, ?, 0)",
+        [companyId, action]
+    );
+    const [[cursor]] = await db.query(
+        "SELECT last_customer_id FROM customer_auto_expire_cursors WHERE company_id = ? AND action = ?",
+        [companyId, action]
+    );
+    const lastId = Number(cursor?.last_customer_id || 0);
+
+    let [rows] = await db.query(
+        `${baseSql} AND id > ? ORDER BY id ASC LIMIT ?`,
+        [...params, lastId, limit]
+    );
+    if (!rows.length && lastId > 0) {
+        [rows] = await db.query(
+            `${baseSql} ORDER BY id ASC LIMIT ?`,
+            [...params, limit]
+        );
+    }
+    return rows;
+}
+
+async function advanceCursor(companyId, action, rows) {
+    if (!rows.length) return;
+    const lastId = Number(rows[rows.length - 1].id);
+    await db.query(
+        "UPDATE customer_auto_expire_cursors SET last_customer_id = ?, updated_at = NOW() WHERE company_id = ? AND action = ?",
+        [lastId, companyId, action]
+    );
+}
+
 async function activity(c, action, text) {
 
     try {
@@ -91,7 +124,10 @@ async function activity(c, action, text) {
 |--------------------------------------------------------------------------
 */
 
-async function run({ log = console.log, settings = {} } = {}) {
+async function run({ companyId, log = console.log, settings = {} } = {}) {
+
+    const cid = Number(companyId);
+    if (!Number.isSafeInteger(cid) || cid <= 0) throw new Error("A valid companyId is required for Auto Expire");
 
     const cfg = { ...SETTINGS, ...settings };
 
@@ -152,19 +188,20 @@ async function run({ log = console.log, settings = {} } = {}) {
     const counts = { expired: 0, renewed: 0, reactivated: 0, skipped: 0, failed: 0 };
 
     /* customers belong to many companies - one super session serves all routers */
-    const session = ppp.createSession({ isSuper: true });
+    const session = ppp.createSession({ companyId: cid });
 
     try {
 
         /* ---------- 1) EXPIRE ---------- */
-        const [toExpire] = await db.query(
+        const toExpire = await selectCursorBatch(
+            cid,
+            "expire",
             `SELECT id, company_id, name, mikrotik_id, monthly_bill, balance,
                     \`${userCol}\` AS pppoe, \`${promiseCol}\` AS promise
              FROM customers
-             WHERE ${common} LOWER(status) = 'active' AND ${expired} ${billingCovered} ${keepActive}
-             ORDER BY id ASC
-             LIMIT ?`,
-            [cfg.MAX_PER_RUN]
+             WHERE company_id = ? AND ${common} LOWER(status) = 'active' AND ${expired} ${billingCovered} ${keepActive}`,
+            [cid],
+            cfg.MAX_PER_RUN
         );
 
         for (const c of toExpire) {
@@ -199,10 +236,11 @@ async function run({ log = console.log, settings = {} } = {}) {
                          SET ${promiseSet},
                              balance = balance - monthly_bill,
                              \`${payCol}\` = 'paid'${cycleSet}
-                         WHERE id = ? AND monthly_bill > 0 AND balance >= monthly_bill
-                           AND ${expired}
+                         WHERE id = ? AND company_id = ? AND LOWER(status) = 'active'
+                           AND ${common} monthly_bill > 0 AND balance >= monthly_bill
+                           AND ${expired} ${billingCovered} ${keepActive}
                          LIMIT 1`,
-                        [cid]
+                        [cid, companyId]
                     );
 
                     if (renew.affectedRows) {
@@ -222,54 +260,95 @@ async function run({ log = console.log, settings = {} } = {}) {
                     continue;
                 }
 
-                /* Recheck current DB state immediately before any MikroTik block. */
-                const [latestRows] = await db.query(
-                    `SELECT id, balance, monthly_bill, payment_status
-                     FROM customers
-                     WHERE id = ?
-                       AND ${common} LOWER(status) = 'active'
-                       AND ${expired} ${billingCovered} ${keepActive}
-                     LIMIT 1`,
-                    [cid]
-                );
+                /*
+                 * Serialize against Recharge by holding the customer row lock
+                 * from the final eligibility check through the MikroTik block
+                 * and the status update. Recharge uses SELECT ... FOR UPDATE
+                 * on the same row, so a successful payment cannot be overwritten
+                 * by a stale expire decision.
+                 */
+                const lockConn = await db.getConnection();
+                try {
+                    await lockConn.beginTransaction();
+                    const [latestRows] = await lockConn.query(
+                        `SELECT id, balance, monthly_bill, payment_status, mikrotik_id
+                         FROM customers
+                         WHERE id = ? AND company_id = ?
+                           AND ${common} LOWER(status) = 'active'
+                           AND ${expired} ${billingCovered} ${keepActive}
+                         LIMIT 1 FOR UPDATE`,
+                        [cid, companyId]
+                    );
 
-                if (!latestRows.length) {
-                    counts.skipped++;
-                    log(`SKIP ${label}: customer is no longer eligible for expiration.`);
-                    continue;
+                    if (!latestRows.length) {
+                        await lockConn.rollback();
+                        counts.skipped++;
+                        log(`SKIP ${label}: customer is no longer eligible for expiration.`);
+                        continue;
+                    }
+
+                    const latest = latestRows[0];
+                    if (Number(latest.monthly_bill) > 0 &&
+                        Number(latest.balance) >= Number(latest.monthly_bill)) {
+                        await lockConn.rollback();
+                        counts.skipped++;
+                        log(`SKIP ${label}: current balance covers the bill; renewal will retry next run.`);
+                        continue;
+                    }
+
+                    if (!pppoe) {
+                        await lockConn.rollback();
+                        counts.skipped++;
+                        log(`SKIP  ${label}: PPPoE username is missing.`);
+                        continue;
+                    }
+
+                    const routerId = await ppp.resolveRouter(session, {
+                        customerId: cid,
+                        mikrotikId: Number(latest.mikrotik_id || c.mikrotik_id || 0),
+                        pppoe,
+                        persist: false
+                    });
+
+                    if (routerId <= 0) {
+                        await lockConn.rollback();
+                        counts.skipped++;
+                        log(`SKIP  ${label}: no MikroTik router linked.`);
+                        continue;
+                    }
+
+                    if (!Number(latest.mikrotik_id || 0)) {
+                        await lockConn.query(
+                            "UPDATE customers SET mikrotik_id = ? WHERE id = ? AND company_id = ? AND (mikrotik_id IS NULL OR mikrotik_id = 0)",
+                            [routerId, cid, companyId]
+                        );
+                    }
+
+                    const api = await session.api(routerId);
+                    await ppp.blockCustomer(api, {
+                        pppoe,
+                        blockProfileName: await ppp.blockProfile(routerId),
+                        customerId: cid
+                    });
+
+                    const [statusUpdate] = await lockConn.query(
+                        `UPDATE customers SET status = 'Expired'
+                         WHERE id = ? AND company_id = ? AND LOWER(status) = 'active'
+                           AND ${common} ${expired} ${billingCovered} ${keepActive}
+                         LIMIT 1`,
+                        [cid, companyId]
+                    );
+                    if (Number(statusUpdate.affectedRows) !== 1) {
+                        throw new Error("Customer state changed before expiration could be committed.");
+                    }
+
+                    await lockConn.commit();
+                } catch (e) {
+                    try { await lockConn.rollback(); } catch (_) {}
+                    throw e;
+                } finally {
+                    lockConn.release();
                 }
-
-                const latest = latestRows[0];
-
-                if (Number(latest.monthly_bill) > 0 &&
-                    Number(latest.balance) >= Number(latest.monthly_bill)) {
-                    counts.skipped++;
-                    log(`SKIP ${label}: current balance covers the bill; renewal will retry next run.`);
-                    continue;
-                }
-
-                const routerId = await ppp.resolveRouter(session, {
-                    customerId: cid, mikrotikId: Number(c.mikrotik_id || 0), pppoe
-                });
-
-                if (routerId <= 0 || !pppoe) {
-                    counts.skipped++;
-                    log(`SKIP  ${label}: no MikroTik router / PPPoE username linked.`);
-                    continue;
-                }
-
-                const api = await session.api(routerId);
-
-                await ppp.blockCustomer(api, {
-                    pppoe,
-                    blockProfileName: await ppp.blockProfile(routerId),
-                    customerId: cid
-                });
-
-                await db.query(
-                    "UPDATE customers SET status = 'Expired' WHERE id = ? LIMIT 1",
-                    [cid]
-                );
 
                 await activity(c, "auto_expire", `Auto expired: ${c.name} | Date: ${c.promise}`);
 
@@ -282,16 +361,19 @@ async function run({ log = console.log, settings = {} } = {}) {
             }
         }
 
+        await advanceCursor(cid, "expire", toExpire);
+
         /* ---------- 2) OPTIONAL: reactivate ---------- */
         if (cfg.AUTO_REACTIVATE) {
 
-            const [toActivate] = await db.query(
+            const toActivate = await selectCursorBatch(
+                cid,
+                "reactivate",
                 `SELECT id, company_id, name, mikrotik_id, \`${userCol}\` AS pppoe, \`${promiseCol}\` AS promise
                  FROM customers
-                 WHERE ${common} LOWER(status) = 'expired' AND ${hasPromise} AND NOT ${promiseExpired}
-                 ORDER BY id ASC
-                 LIMIT ?`,
-                [cfg.MAX_PER_RUN]
+                 WHERE company_id = ? AND ${common} LOWER(status) = 'expired' AND ${hasPromise} AND NOT ${promiseExpired}`,
+                [cid],
+                cfg.MAX_PER_RUN
             );
 
             for (const c of toActivate) {
@@ -302,20 +384,64 @@ async function run({ log = console.log, settings = {} } = {}) {
 
                 try {
 
-                    const routerId = await ppp.resolveRouter(session, {
-                        customerId: cid, mikrotikId: Number(c.mikrotik_id || 0), pppoe
-                    });
+                    if (!pppoe) continue;
 
-                    if (routerId <= 0 || !pppoe) continue;
+                    const lockConn = await db.getConnection();
+                    try {
+                        await lockConn.beginTransaction();
+                        const [latestRows] = await lockConn.query(
+                            `SELECT id, mikrotik_id
+                             FROM customers
+                             WHERE id = ? AND company_id = ? AND ${common}
+                               LOWER(status) = 'expired' AND ${hasPromise} AND NOT ${promiseExpired}
+                             LIMIT 1 FOR UPDATE`,
+                            [cid, companyId]
+                        );
+                        if (!latestRows.length) {
+                            await lockConn.rollback();
+                            counts.skipped++;
+                            continue;
+                        }
 
-                    const api = await session.api(routerId);
+                        const routerId = await ppp.resolveRouter(session, {
+                            customerId: cid,
+                            mikrotikId: Number(latestRows[0].mikrotik_id || c.mikrotik_id || 0),
+                            pppoe,
+                            persist: false
+                        });
+                        if (routerId <= 0) {
+                            await lockConn.rollback();
+                            counts.skipped++;
+                            continue;
+                        }
 
-                    await ppp.unblockCustomer(api, { pppoe, routerId, customerId: cid });
+                        if (!Number(latestRows[0].mikrotik_id || 0)) {
+                            await lockConn.query(
+                                "UPDATE customers SET mikrotik_id = ? WHERE id = ? AND company_id = ? AND (mikrotik_id IS NULL OR mikrotik_id = 0)",
+                                [routerId, cid, companyId]
+                            );
+                        }
 
-                    await db.query(
-                        "UPDATE customers SET status = 'Active' WHERE id = ? LIMIT 1",
-                        [cid]
-                    );
+                        const api = await session.api(routerId);
+                        await ppp.unblockCustomer(api, { pppoe, routerId, customerId: cid });
+
+                        const [activated] = await lockConn.query(
+                            `UPDATE customers SET status = 'Active'
+                             WHERE id = ? AND company_id = ? AND ${common}
+                               LOWER(status) = 'expired' AND ${hasPromise} AND NOT ${promiseExpired}
+                             LIMIT 1`,
+                            [cid, companyId]
+                        );
+                        if (Number(activated.affectedRows) !== 1) {
+                            throw new Error("Customer state changed before reactivation could be committed.");
+                        }
+                        await lockConn.commit();
+                    } catch (e) {
+                        try { await lockConn.rollback(); } catch (_) {}
+                        throw e;
+                    } finally {
+                        lockConn.release();
+                    }
 
                     await activity(c, "auto_reactivate", `Auto reactivated: ${c.name} | Date: ${c.promise}`);
 
@@ -327,6 +453,8 @@ async function run({ log = console.log, settings = {} } = {}) {
                     log(`FAIL  ${label}: ${e.message}`);
                 }
             }
+
+            await advanceCursor(cid, "reactivate", toActivate);
         }
 
     } finally {
@@ -343,4 +471,15 @@ async function run({ log = console.log, settings = {} } = {}) {
 }
 
 
-module.exports = { SETTINGS, run, _test: { expiredExpr, emptyExpr, nowInZone, monthlyRenewalPromiseSql } };
+module.exports = {
+    SETTINGS,
+    run,
+    _test: {
+        expiredExpr,
+        emptyExpr,
+        nowInZone,
+        monthlyRenewalPromiseSql,
+        selectCursorBatch,
+        advanceCursor
+    }
+};

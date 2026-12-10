@@ -2663,34 +2663,19 @@ actions.delete = {
                                 routerId
                             );
 
-                        const secret =
-                            await ppp.findSecret(
-                                api,
-                                pppoe
-                            );
-
-                        if (secret) {
-
-                            try {
-
-                                await api.write(
-                                    "/ppp/secret/remove",
-                                    [
-                                        `=.id=${secret[".id"]}`
-                                    ]
-                                );
-
-                            } catch (error) {
-
-                                throw new Error(
-                                    "MikroTik could not remove PPPoE: " +
-                                    error.message
-                                );
-                            }
-
-                            await ppp.kick(
-                                api,
-                                pppoe
+                        try {
+                            await ppp.withRouterMutationLock(routerId, async () => {
+                                const freshSecret = await ppp.findSecret(api, pppoe);
+                                if (freshSecret) {
+                                    await api.write("/ppp/secret/remove", [
+                                        `=.id=${freshSecret[".id"]}`
+                                    ]);
+                                    await ppp.kick(api, pppoe);
+                                }
+                            });
+                        } catch (error) {
+                            throw new Error(
+                                "MikroTik could not remove PPPoE: " + error.message
                             );
                         }
 
@@ -3381,14 +3366,16 @@ const packageAction = {
                     */
 
                     try {
-
-                        await api.write(
-                            "/ppp/secret/set",
-                            [
-                                `=.id=${secret[".id"]}`,
+                        await ppp.withRouterMutationLock(routerId, async () => {
+                            const freshSecret = await ppp.findSecret(api, pppoe);
+                            if (!freshSecret) {
+                                throw new Error("PPPoE secret disappeared before profile update.");
+                            }
+                            await api.write("/ppp/secret/set", [
+                                `=.id=${freshSecret[".id"]}`,
                                 `=profile=${profile}`
-                            ]
-                        );
+                            ]);
+                        });
 
                     } catch (error) {
 
