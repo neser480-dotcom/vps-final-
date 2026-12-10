@@ -41,6 +41,7 @@ async function exec(sql, p = []) {
     if (sql.startsWith("SELECT id, company_id, role, status, username, fullname FROM users")) {
         return [users[p[0]] ? [users[p[0]]] : []];
     }
+    if (sql.includes("FROM software_billing_notifications")) return [[]];
     if (sql.startsWith("SELECT allowed FROM user_permissions")) {
         return [perms.filter(x => x.user_id === p[0] && x.company_id === p[1] && x.permission_key === p[2])];
     }

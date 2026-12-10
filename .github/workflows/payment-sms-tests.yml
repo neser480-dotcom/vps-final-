@@ -36,6 +36,13 @@ on:
       - "scripts/migrate-payment.js"
       - "package.json"
       - "package-lock.json"
+      - "services/customers/customer-auto-expire.service.js"
+      - "services/customers/customerAutoExpireJob.js"
+      - "services/customers/customer-month-start.service.js"
+      - "services/ppp.service.js"
+      - "database/migrations/20261210_customer_auto_expire_safety.sql"
+      - "tests/customer-auto-expire-safety.test.js"
+      - "test/mobile-auth.test.js"
       - ".github/workflows/payment-sms-tests.yml"
   push:
     branches: [main]
@@ -65,6 +72,13 @@ on:
       - "scripts/migrate-payment.js"
       - "package.json"
       - "package-lock.json"
+      - "services/customers/customer-auto-expire.service.js"
+      - "services/customers/customerAutoExpireJob.js"
+      - "services/customers/customer-month-start.service.js"
+      - "services/ppp.service.js"
+      - "database/migrations/20261210_customer_auto_expire_safety.sql"
+      - "tests/customer-auto-expire-safety.test.js"
+      - "test/mobile-auth.test.js"
       - ".github/workflows/payment-sms-tests.yml"
 
 jobs:
@@ -88,5 +102,14 @@ jobs:
         run: npm run test:payment-refunds
       - name: SSLCommerz IPN test
         run: npm run test:payment-sslcommerz-ipn
+      - name: Auto Expire syntax checks
+        run: |
+          node --check services/customers/customer-auto-expire.service.js
+          node --check services/customers/customerAutoExpireJob.js
+          node --check services/customers/customer-month-start.service.js
+          node --check services/ppp.service.js
+          node --check tests/customer-auto-expire-safety.test.js
+      - name: Auto Expire safety tests
+        run: npm run test:customer-auto-expire
       - name: Full project regression tests
         run: npm test

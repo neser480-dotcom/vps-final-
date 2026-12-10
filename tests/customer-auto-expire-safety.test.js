@@ -2,6 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const db = require("../config/database");
 const service = require("../services/customers/customer-auto-expire.service");
 const job = require("../services/customers/customerAutoExpireJob");
 
@@ -20,9 +21,41 @@ test("bounded tenant worker never exceeds its configured concurrency", async () 
     assert.deepEqual(seen.sort(), [1, 2, 3, 4, 5, 6]);
 });
 
-test("cursor advances to the final selected customer ID", () => {
-    const rows = [{ id: 301 }, { id: 302 }, { id: 303 }];
-    assert.equal(rows[rows.length - 1].id, 303);
+test("cursor batch wraps to the first page when there are no IDs after the saved cursor", async () => {
+    const originalQuery = db.query;
+    const calls = [];
+    db.query = async (sql, params = []) => {
+        calls.push({ sql, params });
+        if (sql.startsWith("INSERT IGNORE INTO customer_auto_expire_cursors")) return [{ affectedRows: 0 }, []];
+        if (sql.startsWith("SELECT last_customer_id")) return [[{ last_customer_id: 900 }], []];
+        if (sql.includes("AND id > ?")) return [[], []];
+        if (sql.includes("ORDER BY id ASC LIMIT ?")) return [[{ id: 12 }, { id: 13 }], []];
+        throw new Error("Unexpected SQL in cursor test: " + sql);
+    };
+    try {
+        const rows = await service._test.selectCursorBatch(
+            33, "expire", "SELECT id FROM customers WHERE company_id = ?", [33], 300
+        );
+        assert.deepEqual(rows.map(row => row.id), [12, 13]);
+        assert.equal(calls.filter(call => call.sql.includes("ORDER BY id ASC LIMIT ?")).length, 2);
+        assert.deepEqual(calls[2].params, [33, 900, 300]);
+        assert.deepEqual(calls[3].params, [33, 300]);
+    } finally {
+        db.query = originalQuery;
+    }
+});
+
+test("cursor advances to the final selected customer ID", async () => {
+    const originalQuery = db.query;
+    let seen;
+    db.query = async (sql, params) => { seen = { sql, params }; return [{ affectedRows: 1 }, []]; };
+    try {
+        await service._test.advanceCursor(33, "expire", [{ id: 301 }, { id: 302 }, { id: 303 }]);
+        assert.match(seen.sql, /UPDATE customer_auto_expire_cursors/);
+        assert.deepEqual(seen.params, [303, 33, "expire"]);
+    } finally {
+        db.query = originalQuery;
+    }
 });
 
 test("wallet renewal promise calculation preserves billing-cycle anchor", () => {

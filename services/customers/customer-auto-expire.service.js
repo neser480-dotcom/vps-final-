@@ -384,20 +384,64 @@ async function run({ companyId, log = console.log, settings = {} } = {}) {
 
                 try {
 
-                    const routerId = await ppp.resolveRouter(session, {
-                        customerId: cid, mikrotikId: Number(c.mikrotik_id || 0), pppoe
-                    });
+                    if (!pppoe) continue;
 
-                    if (routerId <= 0 || !pppoe) continue;
+                    const lockConn = await db.getConnection();
+                    try {
+                        await lockConn.beginTransaction();
+                        const [latestRows] = await lockConn.query(
+                            `SELECT id, mikrotik_id
+                             FROM customers
+                             WHERE id = ? AND company_id = ? AND ${common}
+                               LOWER(status) = 'expired' AND ${hasPromise} AND NOT ${promiseExpired}
+                             LIMIT 1 FOR UPDATE`,
+                            [cid, companyId]
+                        );
+                        if (!latestRows.length) {
+                            await lockConn.rollback();
+                            counts.skipped++;
+                            continue;
+                        }
 
-                    const api = await session.api(routerId);
+                        const routerId = await ppp.resolveRouter(session, {
+                            customerId: cid,
+                            mikrotikId: Number(latestRows[0].mikrotik_id || c.mikrotik_id || 0),
+                            pppoe,
+                            persist: false
+                        });
+                        if (routerId <= 0) {
+                            await lockConn.rollback();
+                            counts.skipped++;
+                            continue;
+                        }
 
-                    await ppp.unblockCustomer(api, { pppoe, routerId, customerId: cid });
+                        if (!Number(latestRows[0].mikrotik_id || 0)) {
+                            await lockConn.query(
+                                "UPDATE customers SET mikrotik_id = ? WHERE id = ? AND company_id = ? AND (mikrotik_id IS NULL OR mikrotik_id = 0)",
+                                [routerId, cid, companyId]
+                            );
+                        }
 
-                    await db.query(
-                        "UPDATE customers SET status = 'Active' WHERE id = ? AND company_id = ? LIMIT 1",
-                        [cid, companyId]
-                    );
+                        const api = await session.api(routerId);
+                        await ppp.unblockCustomer(api, { pppoe, routerId, customerId: cid });
+
+                        const [activated] = await lockConn.query(
+                            `UPDATE customers SET status = 'Active'
+                             WHERE id = ? AND company_id = ? AND ${common}
+                               LOWER(status) = 'expired' AND ${hasPromise} AND NOT ${promiseExpired}
+                             LIMIT 1`,
+                            [cid, companyId]
+                        );
+                        if (Number(activated.affectedRows) !== 1) {
+                            throw new Error("Customer state changed before reactivation could be committed.");
+                        }
+                        await lockConn.commit();
+                    } catch (e) {
+                        try { await lockConn.rollback(); } catch (_) {}
+                        throw e;
+                    } finally {
+                        lockConn.release();
+                    }
 
                     await activity(c, "auto_reactivate", `Auto reactivated: ${c.name} | Date: ${c.promise}`);
 
