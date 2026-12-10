@@ -91,7 +91,10 @@ async function activity(c, action, text) {
 |--------------------------------------------------------------------------
 */
 
-async function run({ log = console.log, settings = {} } = {}) {
+async function run({ companyId, log = console.log, settings = {} } = {}) {
+
+    const cid = Number(companyId);
+    if (!Number.isSafeInteger(cid) || cid <= 0) throw new Error("A valid companyId is required for Auto Expire");
 
     const cfg = { ...SETTINGS, ...settings };
 
@@ -152,7 +155,7 @@ async function run({ log = console.log, settings = {} } = {}) {
     const counts = { expired: 0, renewed: 0, reactivated: 0, skipped: 0, failed: 0 };
 
     /* customers belong to many companies - one super session serves all routers */
-    const session = ppp.createSession({ isSuper: true });
+    const session = ppp.createSession({ companyId: cid });
 
     try {
 
@@ -161,10 +164,10 @@ async function run({ log = console.log, settings = {} } = {}) {
             `SELECT id, company_id, name, mikrotik_id, monthly_bill, balance,
                     \`${userCol}\` AS pppoe, \`${promiseCol}\` AS promise
              FROM customers
-             WHERE ${common} LOWER(status) = 'active' AND ${expired} ${billingCovered} ${keepActive}
+             WHERE company_id = ? AND ${common} LOWER(status) = 'active' AND ${expired} ${billingCovered} ${keepActive}
              ORDER BY id ASC
              LIMIT ?`,
-            [cfg.MAX_PER_RUN]
+            [cid, cfg.MAX_PER_RUN]
         );
 
         for (const c of toExpire) {
@@ -199,10 +202,10 @@ async function run({ log = console.log, settings = {} } = {}) {
                          SET ${promiseSet},
                              balance = balance - monthly_bill,
                              \`${payCol}\` = 'paid'${cycleSet}
-                         WHERE id = ? AND monthly_bill > 0 AND balance >= monthly_bill
+                         WHERE id = ? AND company_id = ? AND monthly_bill > 0 AND balance >= monthly_bill
                            AND ${expired}
                          LIMIT 1`,
-                        [cid]
+                        [cid, cid]
                     );
 
                     if (renew.affectedRows) {
@@ -226,11 +229,11 @@ async function run({ log = console.log, settings = {} } = {}) {
                 const [latestRows] = await db.query(
                     `SELECT id, balance, monthly_bill, payment_status
                      FROM customers
-                     WHERE id = ?
+                     WHERE id = ? AND company_id = ?
                        AND ${common} LOWER(status) = 'active'
                        AND ${expired} ${billingCovered} ${keepActive}
                      LIMIT 1`,
-                    [cid]
+                    [cid, cid]
                 );
 
                 if (!latestRows.length) {
@@ -267,8 +270,8 @@ async function run({ log = console.log, settings = {} } = {}) {
                 });
 
                 await db.query(
-                    "UPDATE customers SET status = 'Expired' WHERE id = ? LIMIT 1",
-                    [cid]
+                    "UPDATE customers SET status = 'Expired' WHERE id = ? AND company_id = ? LIMIT 1",
+                    [cid, cid]
                 );
 
                 await activity(c, "auto_expire", `Auto expired: ${c.name} | Date: ${c.promise}`);
@@ -288,10 +291,10 @@ async function run({ log = console.log, settings = {} } = {}) {
             const [toActivate] = await db.query(
                 `SELECT id, company_id, name, mikrotik_id, \`${userCol}\` AS pppoe, \`${promiseCol}\` AS promise
                  FROM customers
-                 WHERE ${common} LOWER(status) = 'expired' AND ${hasPromise} AND NOT ${promiseExpired}
+                 WHERE company_id = ? AND ${common} LOWER(status) = 'expired' AND ${hasPromise} AND NOT ${promiseExpired}
                  ORDER BY id ASC
                  LIMIT ?`,
-                [cfg.MAX_PER_RUN]
+                [cid, cfg.MAX_PER_RUN]
             );
 
             for (const c of toActivate) {
@@ -313,8 +316,8 @@ async function run({ log = console.log, settings = {} } = {}) {
                     await ppp.unblockCustomer(api, { pppoe, routerId, customerId: cid });
 
                     await db.query(
-                        "UPDATE customers SET status = 'Active' WHERE id = ? LIMIT 1",
-                        [cid]
+                        "UPDATE customers SET status = 'Active' WHERE id = ? AND company_id = ? LIMIT 1",
+                        [cid, cid]
                     );
 
                     await activity(c, "auto_reactivate", `Auto reactivated: ${c.name} | Date: ${c.promise}`);
