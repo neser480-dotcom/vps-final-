@@ -52,8 +52,8 @@ function emptyExpr(col) {
  * the next promise date must follow the next billing-cycle date.
  */
 function monthlyRenewalPromiseSql(promiseCol, billingCol) {
-    const promise = `\`\${promiseCol}\``;
-    const billing = billingCol ? `\`\${billingCol}\`` : null;
+    const promise = `\`${promiseCol}\``;
+    const billing = billingCol ? `\`${billingCol}\`` : null;
     return `CASE
         ${billing ? `WHEN ${billing} IS NOT NULL AND ${billing} > '1000-01-01' THEN DATE_ADD(${billing}, INTERVAL 1 MONTH)` : ""}
         WHEN ${promise} IS NOT NULL AND ${promise} > '1000-01-01'
@@ -186,7 +186,7 @@ async function run({ log = console.log, settings = {} } = {}) {
                     /* Advance promise_date first, while billing_cycle still has its old value.
                        This also handles customers whose promise_date is empty. */
                     const promiseSet = promiseCol
-                        ? `\`\${promiseCol}\` = ${monthlyRenewalPromiseSql(promiseCol, billingCol)}`
+                        ? `\`${promiseCol}\` = ${monthlyRenewalPromiseSql(promiseCol, billingCol)}`
                         : "";
                     const cycleSet = billingCol
                         ? `, \`${billingCol}\` = CASE WHEN \`${billingCol}\` > '1000-01-01'
