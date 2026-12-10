@@ -508,9 +508,13 @@ async function restoreCustomerUnlocked(api, { secret, routerId, customerId, forc
 }
 
 async function restoreCustomer(api, args) {
-    return withRouterMutationLock(args?.routerId, () =>
-        restoreCustomerUnlocked(api, args)
-    );
+    return withRouterMutationLock(args?.routerId, async () => {
+        const pppoe = String(args?.secret?.name || "").trim();
+        if (!pppoe) throw new Error("PPPoE username is required to restore a customer.");
+        const freshSecret = await findSecret(api, pppoe);
+        if (!freshSecret) throw new Error(`PPPoE not found on MikroTik: ${pppoe}`);
+        return restoreCustomerUnlocked(api, { ...args, secret: freshSecret });
+    });
 }
 
 async function unblockCustomer(api, { pppoe, routerId, customerId }) {

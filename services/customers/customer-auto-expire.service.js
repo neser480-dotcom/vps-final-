@@ -237,7 +237,7 @@ async function run({ companyId, log = console.log, settings = {} } = {}) {
                              balance = balance - monthly_bill,
                              \`${payCol}\` = 'paid'${cycleSet}
                          WHERE id = ? AND company_id = ? AND LOWER(status) = 'active'
-                           AND ${common} AND monthly_bill > 0 AND balance >= monthly_bill
+                           AND ${common} monthly_bill > 0 AND balance >= monthly_bill
                            AND ${expired} ${billingCovered} ${keepActive}
                          LIMIT 1`,
                         [cid, companyId]
