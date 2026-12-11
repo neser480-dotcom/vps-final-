@@ -397,7 +397,7 @@ function dateTimeDisplay(value) {
                 break;
 
             case "expired":
-                statusClass = "cl-unpaid";
+                statusClass = "cl-expired";
                 break;
 
             case "suspended":
