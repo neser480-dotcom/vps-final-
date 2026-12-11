@@ -244,6 +244,10 @@ function monthInRange(monthDate, startDate, endDate) {
     return monthIndex >= startIndex && monthIndex <= endIndex;
 }
 
+function isCurrentMonthSelected(todayDate, startDate, endDate) {
+    return !!endDate && monthInRange(todayDate, startDate, endDate);
+}
+
 function addDays(date, days) {
     if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
         throw new RechargeError("Invalid billing-cycle date.");
@@ -1052,10 +1056,13 @@ async function rechargeCustomer({
             );
         }
 
-        if (monthlySettlement) {
-            const currentMonthSelected = !!selectedRunningMonthDate &&
-                monthInRange(todayDate, keyDate, selectedRunningMonthDate);
+        const currentMonthSelected = isCurrentMonthSelected(
+            todayDate,
+            keyDate,
+            selectedRunningMonthDate
+        );
 
+        if (monthlySettlement) {
             monthlySettlement.paid =
                 monthlyBill > 0 &&
                 (
@@ -1976,6 +1983,7 @@ module.exports = {
         calculateMonthlySettlement,
         shouldAdvanceMonthlyCycleAfterSettlement,
         monthlyRechargePaymentStatus,
-        monthInRange
+        monthInRange,
+        isCurrentMonthSelected
     }
 };
