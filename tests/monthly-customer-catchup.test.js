@@ -40,7 +40,7 @@ test("catch-up arguments are parsed without accepting implicit apply", () => {
 
 test("month start only deducts an Auto Connection OFF bill backed by its period ledger row", () => {
     const sql = monthStart._test.monthlyAutoOffBalanceSetSql("auto_connection", "2026-12");
-    assert.match(sql, /COALESCE\(\`auto_connection\`, 1\) = 0/);
+    assert.ok(sql.includes("COALESCE(`auto_connection`, 1) = 0"));
     assert.match(sql, /monthly_customer_billing_charges/);
     assert.match(sql, /charge\.company_id = customers\.company_id/);
     assert.match(sql, /charge\.customer_id = customers\.id/);
