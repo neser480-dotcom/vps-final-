@@ -155,8 +155,9 @@ test("wallet renewal promise calculation preserves billing-cycle anchor", () => 
 
 test("Auto Connection OFF customers accrue one monthly bill as negative balance", () => {
     const monthStart = require("../services/customers/customer-month-start.service");
-    const sql = monthStart._test.monthlyAutoOffBalanceSetSql("auto_connection");
+    const sql = monthStart._test.monthlyAutoOffBalanceSetSql("auto_connection", "promise_date > computed_promise");
     assert.match(sql, /COALESCE\(`auto_connection`, 1\) = 0/);
     assert.match(sql, /COALESCE\(balance, 0\) - monthly_bill/);
     assert.match(sql, /monthly_bill > 0/);
+    assert.match(sql, /AND NOT promise_date > computed_promise/);
 });
