@@ -89,8 +89,8 @@ async function main(argv = process.argv.slice(2)) {
              LEFT JOIN (
                     SELECT customer_id, SUM(amount) AS period_payment_total
                     FROM payments
-                    WHERE company_id = 33 AND deleted_at IS NULL AND payment_cancelled_at IS NULL
-                      AND billing_month = 12 AND billing_year = 2026
+                    WHERE company_id = ${companyId} AND deleted_at IS NULL AND payment_cancelled_at IS NULL
+                      AND billing_month = ${Number(period.slice(5, 7))} AND billing_year = ${Number(period.slice(0, 4))}
                     GROUP BY customer_id
              ) pp ON pp.customer_id = c.id
              LEFT JOIN monthly_customer_billing_charges l
