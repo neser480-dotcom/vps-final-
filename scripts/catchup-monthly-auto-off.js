@@ -54,6 +54,7 @@ async function main(argv = process.argv.slice(2)) {
                     COALESCE(p.same_run_day_payments, 0) AS same_run_day_payments,
                     l.customer_id AS ledger_customer_id,
                     CASE
+                      WHEN l.customer_id IS NOT NULL THEN 'ALREADY_LEDGERED'
                       WHEN s.customer_id IS NULL THEN 'REVIEW_NO_SNAPSHOT'
                       WHEN COALESCE(p.same_run_day_payments, 0) > 0 THEN 'REVIEW_PAYMENT_ON_RUN_DAY'
                       WHEN ROUND(c.balance, 2) = ROUND(s.balance + COALESCE(p.payment_delta, 0), 2)
