@@ -55,3 +55,12 @@ test("catch-up source writes a real newline to manifests and evaluates payment s
     assert.match(source, /JSON\.stringify\(safeManifest, null, 2\) \+ "\\n"/);
     assert.match(source, /SET payment_status = CASE WHEN COALESCE\(balance, 0\) >= \? THEN 'paid' ELSE 'unpaid' END,\s+balance = COALESCE\(balance, 0\) - \?/);
 });
+
+test("catch-up excludes customers whose valid payment is allocated to the target billing month", () => {
+    const fs = require("node:fs");
+    const source = fs.readFileSync(require.resolve("../scripts/catchup-monthly-auto-off"), "utf8");
+    assert.match(source, /REVIEW_PERIOD_ALREADY_PAID/);
+    assert.match(source, /billing_month = \$\{Number\(period\.slice\(5, 7\)\)\}/);
+    assert.match(source, /billing_year = \$\{Number\(period\.slice\(0, 4\)\)\}/);
+    assert.match(source, /if \(Number\(periodPayment\.period_payment_total\) >= Number\(customer\.monthly_bill\)\) continue/);
+});
