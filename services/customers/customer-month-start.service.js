@@ -39,12 +39,14 @@ function monthlyAutoOffBalanceSetSql(autoCol, period) {
                           WHERE charge.company_id = customers.company_id
                             AND charge.customer_id = customers.id
                             AND charge.period = '${period}'
+                            AND charge.source <> 'catchup_reversed'
                       )
                  THEN COALESCE(balance, 0) - (
                      SELECT charge.amount FROM monthly_customer_billing_charges charge
                      WHERE charge.company_id = customers.company_id
                        AND charge.customer_id = customers.id
                        AND charge.period = '${period}'
+                       AND charge.source <> 'catchup_reversed'
                      LIMIT 1
                  )
                  ELSE balance
