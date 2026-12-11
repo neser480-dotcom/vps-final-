@@ -30,11 +30,16 @@
 
 const db = require("../../config/database");
 
-function monthlyAutoOffBalanceSetSql(autoCol) {
-    if (!autoCol) return "";
+function monthlyAutoOffBalanceSetSql(autoCol, period) {
+    if (!autoCol || !/^\\d{4}-(0[1-9]|1[0-2])$/.test(String(period || ""))) return "";
     return `balance = CASE
                  WHEN COALESCE(\`${autoCol}\`, 1) = 0
-                      AND COALESCE(monthly_bill, 0) > 0
+                      AND EXISTS (
+                          SELECT 1 FROM monthly_customer_billing_charges charge
+                          WHERE charge.company_id = customers.company_id
+                            AND charge.customer_id = customers.id
+                            AND charge.period = '${period}'
+                      )
                  THEN COALESCE(balance, 0) - monthly_bill
                  ELSE balance
              END,`;
@@ -86,6 +91,12 @@ async function ensureTables() {
         .map(x => x.Column_name);
     if (primaryColumns.join(",") !== "company_id,period") {
         throw new Error("monthly_billing_runs must use PRIMARY KEY (company_id, period). Apply the Month Start migration.");
+    }
+
+    const [chargeColumns] = await db.query("SHOW COLUMNS FROM monthly_customer_billing_charges");
+    const chargeNames = new Set(chargeColumns.map(column => column.Field));
+    if (!["company_id", "customer_id", "period", "amount", "source"].every(name => chargeNames.has(name))) {
+        throw new Error("monthly_customer_billing_charges schema is incomplete. Apply the monthly customer charge ledger migration.");
     }
 
     const [cursorColumns] = await db.query("SHOW COLUMNS FROM customer_auto_expire_cursors");
@@ -162,7 +173,7 @@ async function run({ companyId, log = console.log, settings = {}, force = false,
 
     const balanceSet = cfg.RESET_BALANCE
         ? `balance = CASE WHEN ${keepsExtension} THEN balance ELSE 0 END,`
-        : monthlyAutoOffBalanceSetSql(autoCol);
+        : monthlyAutoOffBalanceSetSql(autoCol, period);
 
     /*
      * DRY RUN: only counts, changes nothing.
@@ -212,6 +223,25 @@ async function run({ companyId, log = console.log, settings = {}, force = false,
              WHERE company_id = ? AND ${notDeleted}`,
             [period, cid]
         );
+
+        /*
+         * Record every Auto Connection OFF monthly charge before changing
+         * balances. The unique (company, customer, period) key makes retries
+         * and reviewed catch-up runs idempotent.
+         */
+        if (autoCol) {
+            await conn.query(
+                `INSERT IGNORE INTO monthly_customer_billing_charges
+                    (company_id, customer_id, period, amount, source)
+                 SELECT company_id, id, ?, monthly_bill, 'month_start'
+                 FROM customers
+                 WHERE company_id = ? AND ${notDeleted}
+                   AND COALESCE(\`${autoCol}\`, 1) = 0
+                   AND COALESCE(monthly_bill, 0) > 0
+                   AND ${dueThisMonth}`,
+                [period, cid]
+            );
+        }
 
         /* balance is assigned BEFORE promise_date so it still sees the old promise_date */
         const [upd] = await conn.query(
