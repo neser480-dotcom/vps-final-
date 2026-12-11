@@ -19,7 +19,8 @@
 |   - Existing billing_cycle remains the date anchor,
 |     even when that date has passed.
 |   - If billing_cycle is missing/invalid, use today.
-|   - promise_date is independent and is never overwritten.
+|   - promise_date normally remains independent; it follows billing_cycle
+|     when a Monthly Bill recharge clears the current month's full due.
 |   - Month-end dates are clamped (Jan 31 + 1 month = Feb 28/29).
 |--------------------------------------------------------------------------
 */
@@ -306,6 +307,18 @@ function shouldAdvanceMonthlyCycleAfterSettlement({
         Number(previousDue) > 0 &&
         Number(dueLeft) <= 0.009 &&
         currentMonthSelected === true;
+}
+
+function monthlyRechargePromiseDate({
+    advanceMonthlyCycle,
+    existingPromiseDate,
+    newBillingCycle,
+    isDeposit
+} = {}) {
+    if (!isDeposit && advanceMonthlyCycle) {
+        return newBillingCycle ?? existingPromiseDate ?? null;
+    }
+    return existingPromiseDate ?? null;
 }
 
 function calculateMonthlySettlement(currentBalance, paymentAmount, monthlyBill, currentMonthSelected = false) {
@@ -1115,9 +1128,14 @@ async function rechargeCustomer({
          */
         const existingPromiseDate =
             customer.promise_date ?? null;
-        const newPromiseDate = (alreadyPaid || monthlyWalletMode)
-            ? existingPromiseDate
-            : newBillingCycle;
+        const newPromiseDate = monthlyWalletMode
+            ? monthlyRechargePromiseDate({
+                advanceMonthlyCycle,
+                existingPromiseDate,
+                newBillingCycle,
+                isDeposit
+            })
+            : (alreadyPaid ? existingPromiseDate : newBillingCycle);
         const activation = (monthlyWalletMode && !isDeposit)
             ? await firstActivation(conn, {
                 customerId: customerDbId,
@@ -1982,6 +2000,7 @@ module.exports = {
         parseDate,
         calculateMonthlySettlement,
         shouldAdvanceMonthlyCycleAfterSettlement,
+        monthlyRechargePromiseDate,
         monthlyRechargePaymentStatus,
         monthInRange,
         isCurrentMonthSelected
