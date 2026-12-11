@@ -49,29 +49,70 @@ async function main(argv = process.argv.slice(2)) {
         const [rows] = await db.query(
             `SELECT c.id AS customer_id, c.name, c.monthly_bill, c.balance,
                     c.payment_status, c.promise_date, c.billing_cycle,
-                    EXISTS(SELECT 1 FROM monthly_customer_billing_charges l
-                           WHERE l.company_id = c.company_id AND l.customer_id = c.id AND l.period = ?) AS already_charged,
-                    (SELECT COUNT(*) FROM monthly_billing_snapshots s
-                     WHERE s.company_id = c.company_id AND s.customer_id = c.id AND s.period = ?) AS snapshot_count
+                    s.balance AS snapshot_balance,
+                    COALESCE(p.payment_delta, 0) AS payment_delta,
+                    COALESCE(p.same_run_day_payments, 0) AS same_run_day_payments,
+                    l.customer_id AS ledger_customer_id,
+                    CASE
+                      WHEN s.customer_id IS NULL THEN 'REVIEW_NO_SNAPSHOT'
+                      WHEN COALESCE(p.same_run_day_payments, 0) > 0 THEN 'REVIEW_PAYMENT_ON_RUN_DAY'
+                      WHEN ROUND(c.balance, 2) = ROUND(s.balance + COALESCE(p.payment_delta, 0), 2)
+                        THEN 'SAFE_NOT_CHARGED'
+                      WHEN ROUND(c.balance, 2) = ROUND(s.balance + COALESCE(p.payment_delta, 0) - c.monthly_bill, 2)
+                        THEN 'ALREADY_CHARGED'
+                      ELSE 'REVIEW_BALANCE_MISMATCH'
+                    END AS reconciliation
              FROM customers c
+             JOIN monthly_billing_runs r
+               ON r.company_id = c.company_id AND r.period = ?
+             LEFT JOIN monthly_billing_snapshots s
+               ON s.company_id = c.company_id AND s.customer_id = c.id AND s.period = ?
+              AND s.id = (
+                    SELECT MAX(s2.id) FROM monthly_billing_snapshots s2
+                    WHERE s2.company_id = c.company_id AND s2.customer_id = c.id AND s2.period = ?
+              )
+             LEFT JOIN (
+                    SELECT customer_id,
+                           SUM(COALESCE(balance_after, 0) - COALESCE(balance_before, 0)) AS payment_delta,
+                           SUM(CASE WHEN payment_date = DATE((SELECT ran_at FROM monthly_billing_runs
+                               WHERE company_id = ? AND period = ?)) THEN 1 ELSE 0 END) AS same_run_day_payments
+                    FROM payments
+                    WHERE company_id = ? AND deleted_at IS NULL AND payment_cancelled_at IS NULL
+                      AND payment_date > DATE((SELECT ran_at FROM monthly_billing_runs
+                          WHERE company_id = ? AND period = ?))
+                    GROUP BY customer_id
+             ) p ON p.customer_id = c.id
+             LEFT JOIN monthly_customer_billing_charges l
+               ON l.company_id = c.company_id AND l.customer_id = c.id AND l.period = ?
              WHERE c.company_id = ? AND c.deleted_at IS NULL
                AND COALESCE(c.auto_connection, 1) = 0
                AND COALESCE(c.monthly_bill, 0) > 0
                AND (c.billing_cycle IS NULL OR c.billing_cycle <= '1000-01-01'
                     OR c.billing_cycle < DATE_ADD(CONCAT(?, '-01'), INTERVAL 1 MONTH))
              ORDER BY c.id`,
-            [period, period, companyId, period]
+            [period, period, period, companyId, period, companyId, companyId, period, period, companyId, period]
         );
+        const safeManifest = rows
+            .filter(row => row.reconciliation === "SAFE_NOT_CHARGED" && !row.ledger_customer_id)
+            .map(row => ({
+                customer_id: row.customer_id,
+                amount: Number(row.monthly_bill).toFixed(2),
+                expected_balance: Number(row.balance).toFixed(2)
+            }));
+        if (args["write-manifest"]) {
+            fs.writeFileSync(args["write-manifest"], JSON.stringify(safeManifest, null, 2) + "\\n", { mode: 0o600 });
+        }
         console.log(JSON.stringify({
             mode: "DRY_RUN_ONLY",
             company_id: companyId,
             period,
-            note: "No balances changed. Review snapshots/payment history. Build a manifest only for charges independently verified as not previously applied.",
+            safe_manifest_file: args["write-manifest"] || null,
+            note: "No balances changed. SAFE_NOT_CHARGED requires the latest month snapshot plus all later non-cancelled payment balance deltas to reconcile exactly. Same-run-day payments and any mismatch are review-only.",
+            safe_manifest: safeManifest,
             customers: rows
         }, null, 2));
         return;
     }
-
     const raw = JSON.parse(fs.readFileSync(args.manifest, "utf8"));
     const manifest = validateManifest(raw, companyId, period);
     if (!args.apply) {
