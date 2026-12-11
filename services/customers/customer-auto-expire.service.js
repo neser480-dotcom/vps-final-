@@ -269,9 +269,9 @@ async function run({ companyId, log = console.log, settings = {} } = {}) {
         if (dueWhere) {
             const [dueUpdate] = await db.query(
                 `UPDATE customers
-                 SET \`\${payCol}\` = 'unpaid'
+                 SET \`${payCol}\` = 'unpaid'
                  WHERE company_id = ? AND ${dueWhere}
-                   AND LOWER(\`\${payCol}\`) <> 'unpaid'`,
+                   AND LOWER(\`${payCol}\`) <> 'unpaid'`,
                 [cid]
             );
             counts.dueMarked = Number(dueUpdate.affectedRows || 0);
