@@ -31,7 +31,7 @@
 const db = require("../../config/database");
 
 function monthlyAutoOffBalanceSetSql(autoCol, period) {
-    if (!autoCol || !/^\\d{4}-(0[1-9]|1[0-2])$/.test(String(period || ""))) return "";
+    if (!autoCol || !/^\d{4}-(0[1-9]|1[0-2])$/.test(String(period || ""))) return "";
     return `balance = CASE
                  WHEN COALESCE(\`${autoCol}\`, 1) = 0
                       AND EXISTS (
