@@ -174,3 +174,33 @@ test("monthly wallet renewal falls back to promise_date only when billing_cycle 
     const sql = monthlyRenewalPromiseSql("promise_date", null);
     assert.match(sql, /DATE_ADD\(`promise_date`, INTERVAL 1 MONTH\)/);
 });
+
+test("clearing this month's negative due advances billing cycle to next month", () => {
+    assert.equal(_test.shouldAdvanceMonthlyCycleAfterSettlement({
+        isDeposit: false,
+        billingType: "Monthly",
+        previousDue: 500,
+        dueLeft: 0,
+        currentMonthSelected: true
+    }), true);
+});
+
+test("partial due payment does not advance billing cycle", () => {
+    assert.equal(_test.shouldAdvanceMonthlyCycleAfterSettlement({
+        isDeposit: false,
+        billingType: "Monthly",
+        previousDue: 500,
+        dueLeft: 200,
+        currentMonthSelected: true
+    }), false);
+});
+
+test("Advance deposit does not advance billing cycle", () => {
+    assert.equal(_test.shouldAdvanceMonthlyCycleAfterSettlement({
+        isDeposit: true,
+        billingType: "Monthly",
+        previousDue: 500,
+        dueLeft: 0,
+        currentMonthSelected: true
+    }), false);
+});
