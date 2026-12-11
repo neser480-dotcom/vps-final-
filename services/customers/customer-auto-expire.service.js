@@ -94,12 +94,18 @@ async function selectCursorBatch(companyId, action, baseSql, params, limit) {
     return rows;
 }
 
-async function advanceCursor(companyId, action, rows) {
-    if (!rows.length) return;
-    const lastId = Number(rows[rows.length - 1].id);
+function cursorCheckpoint(rows, failedIds = []) {
+    if (!rows.length) return null;
+    const failed = failedIds.map(Number).filter(id => Number.isSafeInteger(id) && id > 0);
+    return failed.length ? Math.min(...failed) - 1 : Number(rows[rows.length - 1].id);
+}
+
+async function advanceCursor(companyId, action, rows, failedIds = []) {
+    const checkpoint = cursorCheckpoint(rows, failedIds);
+    if (checkpoint === null) return;
     await db.query(
         "UPDATE customer_auto_expire_cursors SET last_customer_id = ?, updated_at = NOW() WHERE company_id = ? AND action = ?",
-        [lastId, companyId, action]
+        [checkpoint, companyId, action]
     );
 }
 
@@ -203,6 +209,8 @@ async function run({ companyId, log = console.log, settings = {} } = {}) {
             [cid],
             cfg.MAX_PER_RUN
         );
+
+        const failedExpireIds = [];
 
         for (const c of toExpire) {
 
@@ -357,11 +365,12 @@ async function run({ companyId, log = console.log, settings = {} } = {}) {
 
             } catch (e) {
                 counts.failed++;
-                log(`FAIL  ${label}: ${e.message} - will retry in 10 minutes.`);
+                failedExpireIds.push(cid);
+                log(`FAIL  ${label}: ${e.message} - retained for retry on the next scheduler pass.`);
             }
         }
 
-        await advanceCursor(cid, "expire", toExpire);
+        await advanceCursor(cid, "expire", toExpire, failedExpireIds);
 
         /* ---------- 2) OPTIONAL: reactivate ---------- */
         if (cfg.AUTO_REACTIVATE) {
@@ -375,6 +384,8 @@ async function run({ companyId, log = console.log, settings = {} } = {}) {
                 [cid],
                 cfg.MAX_PER_RUN
             );
+
+            const failedReactivateIds = [];
 
             for (const c of toActivate) {
 
@@ -450,11 +461,12 @@ async function run({ companyId, log = console.log, settings = {} } = {}) {
 
                 } catch (e) {
                     counts.failed++;
-                    log(`FAIL  ${label}: ${e.message}`);
+                    failedReactivateIds.push(cid);
+                    log(`FAIL  ${label}: ${e.message} - retained for retry on the next scheduler pass.`);
                 }
             }
 
-            await advanceCursor(cid, "reactivate", toActivate);
+            await advanceCursor(cid, "reactivate", toActivate, failedReactivateIds);
         }
 
     } finally {
@@ -480,6 +492,7 @@ module.exports = {
         nowInZone,
         monthlyRenewalPromiseSql,
         selectCursorBatch,
-        advanceCursor
+        advanceCursor,
+        cursorCheckpoint
     }
 };
