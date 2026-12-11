@@ -38,7 +38,7 @@ async function main(argv = process.argv.slice(2)) {
     const companyId = Number(args.company);
     const period = String(args.period || "");
     if (!Number.isSafeInteger(companyId) || companyId <= 0) throw new Error("--company=<positive id> is required");
-    if (!/^\\d{4}-(0[1-9]|1[0-2])$/.test(period)) throw new Error("--period=YYYY-MM is required");
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period)) throw new Error("--period=YYYY-MM is required");
     const [runRows] = await db.query(
         "SELECT company_id, period FROM monthly_billing_runs WHERE company_id = ? AND period = ?",
         [companyId, period]
