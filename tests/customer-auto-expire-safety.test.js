@@ -58,6 +58,13 @@ test("cursor advances to the final selected customer ID", async () => {
     }
 });
 
+test("failed customers hold the cursor immediately before the first failure for prompt retry", () => {
+    const rows = [{ id: 301 }, { id: 302 }, { id: 303 }, { id: 304 }];
+    assert.equal(service._test.cursorCheckpoint(rows, [303]), 302);
+    assert.equal(service._test.cursorCheckpoint(rows, [301, 304]), 300);
+    assert.equal(service._test.cursorCheckpoint(rows, []), 304);
+});
+
 test("a Month Start failure prevents that ISP's Auto Expire pass and releases its lock", async () => {
     let expireCalled = false;
     let released = false;
