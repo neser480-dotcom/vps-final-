@@ -40,7 +40,13 @@ function monthlyAutoOffBalanceSetSql(autoCol, period) {
                             AND charge.customer_id = customers.id
                             AND charge.period = '${period}'
                       )
-                 THEN COALESCE(balance, 0) - monthly_bill
+                 THEN COALESCE(balance, 0) - (
+                     SELECT charge.amount FROM monthly_customer_billing_charges charge
+                     WHERE charge.company_id = customers.company_id
+                       AND charge.customer_id = customers.id
+                       AND charge.period = '${period}'
+                     LIMIT 1
+                 )
                  ELSE balance
              END,`;
 }
