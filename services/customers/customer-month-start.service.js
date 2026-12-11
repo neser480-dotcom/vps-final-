@@ -13,8 +13,8 @@
 |                       new month. Billing day 3 -> promise 3rd of this month.
 |                       Day 31 in a 30-day month -> last day of the month.
 |                       No valid billing_cycle -> promise_date cleared (NULL).
-|                       A promise_date that is already LATER is kept, and that
-|                       customer's balance is kept too (day left unchanged).
+|                       A promise_date that is already LATER is kept (day left unchanged).
+|                       Auto Connection OFF customers still accrue their monthly bill.
 |
 | NOT touched:
 |   - billing_cycle  (stays on the same day)
@@ -33,7 +33,7 @@ const db = require("../../config/database");
 function monthlyAutoOffBalanceSetSql(autoCol) {
     if (!autoCol) return "";
     return `balance = CASE
-                 WHEN COALESCE(`${autoCol}`, 1) = 0
+                 WHEN COALESCE(\`${autoCol}\`, 1) = 0
                       AND COALESCE(monthly_bill, 0) > 0
                  THEN COALESCE(balance, 0) - monthly_bill
                  ELSE balance
@@ -137,7 +137,7 @@ async function run({ companyId, log = console.log, settings = {}, force = false,
 
     /*
      * A customer whose promise_date is already LATER than the new one keeps
-     * promise_date AND balance untouched (day left stays the same).
+     * that promise_date. Auto Connection OFF billing still accrues independently.
      */
     const keepsExtension =
         `(promise_date IS NOT NULL AND promise_date > COALESCE(${computed}, NOW()))`;
