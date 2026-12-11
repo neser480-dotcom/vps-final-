@@ -30,12 +30,11 @@
 
 const db = require("../../config/database");
 
-function monthlyAutoOffBalanceSetSql(autoCol, keepsExtension) {
+function monthlyAutoOffBalanceSetSql(autoCol) {
     if (!autoCol) return "";
     return `balance = CASE
-                 WHEN COALESCE(\`${autoCol}\`, 1) = 0
+                 WHEN COALESCE(`${autoCol}`, 1) = 0
                       AND COALESCE(monthly_bill, 0) > 0
-                      AND NOT ${keepsExtension}
                  THEN COALESCE(balance, 0) - monthly_bill
                  ELSE balance
              END,`;
@@ -163,7 +162,7 @@ async function run({ companyId, log = console.log, settings = {}, force = false,
 
     const balanceSet = cfg.RESET_BALANCE
         ? `balance = CASE WHEN ${keepsExtension} THEN balance ELSE 0 END,`
-        : monthlyAutoOffBalanceSetSql(autoCol, keepsExtension);
+        : monthlyAutoOffBalanceSetSql(autoCol);
 
     /*
      * DRY RUN: only counts, changes nothing.
