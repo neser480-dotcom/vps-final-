@@ -8,7 +8,7 @@
 |
 | For every customer (not deleted, all companies):
 |   - payment_status -> 'paid' if the balance covers one month, else 'unpaid'
-|   - balance        -> NOT touched (it is the customer's real money / advance)
+|   - balance        -> normal wallet is preserved; Auto Connection OFF customers accrue the monthly bill
 |   - promise_date   -> the customer's billing-cycle day (and time) in the
 |                       new month. Billing day 3 -> promise 3rd of this month.
 |                       Day 31 in a 30-day month -> last day of the month.
@@ -30,10 +30,12 @@
 
 const db = require("../../config/database");
 
-function monthlyAutoOffBalanceSetSql(autoCol) {
+function monthlyAutoOffBalanceSetSql(autoCol, keepsExtension) {
     if (!autoCol) return "";
     return `balance = CASE
-                 WHEN COALESCE(`${autoCol}`, 1) = 0 AND COALESCE(monthly_bill, 0) > 0
+                 WHEN COALESCE(`${autoCol}`, 1) = 0
+                      AND COALESCE(monthly_bill, 0) > 0
+                      AND NOT ${keepsExtension}
                  THEN COALESCE(balance, 0) - monthly_bill
                  ELSE balance
              END,`;
@@ -161,7 +163,7 @@ async function run({ companyId, log = console.log, settings = {}, force = false,
 
     const balanceSet = cfg.RESET_BALANCE
         ? `balance = CASE WHEN ${keepsExtension} THEN balance ELSE 0 END,`
-        : monthlyAutoOffBalanceSetSql(autoCol);
+        : monthlyAutoOffBalanceSetSql(autoCol, keepsExtension);
 
     /*
      * DRY RUN: only counts, changes nothing.
