@@ -92,7 +92,7 @@ async function main(argv = process.argv.slice(2)) {
                AND (c.billing_cycle IS NULL OR c.billing_cycle <= '1000-01-01'
                     OR c.billing_cycle < DATE_ADD(CONCAT(?, '-01'), INTERVAL 1 MONTH))
              ORDER BY c.id`,
-            [period, period, period, companyId, period, companyId, period, companyId, companyId, period, companyId, period]
+            [period, period, period, companyId, period, companyId, period, companyId, companyId, period, period, companyId, period]
         );
         const safeManifest = rows
             .filter(row => row.reconciliation === "SAFE_NOT_CHARGED" && !row.ledger_customer_id)
