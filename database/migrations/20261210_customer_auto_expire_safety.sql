@@ -66,3 +66,19 @@ CREATE TABLE IF NOT EXISTS customer_auto_expire_cursors (
         ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (company_id, action)
 ) ENGINE=InnoDB;
+
+-- Durable retry queue: transient MikroTik/database failures must not hold
+-- the main customer cursor or wait for a full cursor wrap.
+CREATE TABLE IF NOT EXISTS customer_auto_expire_retries (
+    company_id BIGINT NOT NULL,
+    action VARCHAR(16) NOT NULL,
+    customer_id BIGINT NOT NULL,
+    attempts INT NOT NULL DEFAULT 0,
+    next_attempt_at DATETIME NOT NULL,
+    last_error VARCHAR(1000) NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (company_id, action, customer_id),
+    KEY idx_auto_expire_retry_due (company_id, action, next_attempt_at)
+) ENGINE=InnoDB;
