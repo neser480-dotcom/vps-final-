@@ -55,6 +55,7 @@ async function main(argv = process.argv.slice(2)) {
                     l.customer_id AS ledger_customer_id,
                     CASE
                       WHEN l.customer_id IS NOT NULL THEN 'ALREADY_LEDGERED'
+                      WHEN COALESCE(pp.period_payment_total, 0) >= COALESCE(c.monthly_bill, 0) THEN 'REVIEW_PERIOD_ALREADY_PAID'
                       WHEN s.customer_id IS NULL THEN 'REVIEW_NO_SNAPSHOT'
                       WHEN COALESCE(p.same_run_day_payments, 0) > 0 THEN 'REVIEW_PAYMENT_ON_RUN_DAY'
                       WHEN ROUND(c.balance, 2) = ROUND(s.balance + COALESCE(p.payment_delta, 0), 2)
@@ -85,6 +86,13 @@ async function main(argv = process.argv.slice(2)) {
                           WHERE company_id = ? AND period = ?))
                     GROUP BY customer_id
              ) p ON p.customer_id = c.id
+             LEFT JOIN (
+                    SELECT customer_id, SUM(amount) AS period_payment_total
+                    FROM payments
+                    WHERE company_id = 33 AND deleted_at IS NULL AND payment_cancelled_at IS NULL
+                      AND billing_month = 12 AND billing_year = 2026
+                    GROUP BY customer_id
+             ) pp ON pp.customer_id = c.id
              LEFT JOIN monthly_customer_billing_charges l
                ON l.company_id = c.company_id AND l.customer_id = c.id AND l.period = ?
              WHERE c.company_id = ? AND c.deleted_at IS NULL
@@ -110,7 +118,7 @@ async function main(argv = process.argv.slice(2)) {
             company_id: companyId,
             period,
             safe_manifest_file: args["write-manifest"] || null,
-            note: "No balances changed. SAFE_NOT_CHARGED requires the latest month snapshot plus all later non-cancelled payment balance deltas to reconcile exactly. Same-run-day payments and any mismatch are review-only.",
+            note: "No balances changed. SAFE_NOT_CHARGED requires snapshot/payment-delta reconciliation and no valid payment allocated to the target billing month. Period-paid customers and any mismatch are review-only.",
             safe_manifest: safeManifest,
             customers: rows
         }, null, 2));
@@ -147,6 +155,15 @@ async function main(argv = process.argv.slice(2)) {
             if (!customer || customer.deleted_at || Number(customer.auto_connection) !== 0) {
                 throw new Error(`Customer ${item.customer_id} is missing, deleted, or Auto Connection is not OFF.`);
             }
+            const [[periodPayment]] = await conn.query(
+                `SELECT COALESCE(SUM(amount), 0) AS period_payment_total
+                 FROM payments
+                 WHERE company_id = ? AND customer_id = ?
+                   AND deleted_at IS NULL AND payment_cancelled_at IS NULL
+                   AND billing_month = ? AND billing_year = ?`,
+                [companyId, item.customer_id, Number(period.slice(5, 7)), Number(period.slice(0, 4))]
+            );
+            if (Number(periodPayment.period_payment_total) >= Number(customer.monthly_bill)) continue;
             const [[existingCharge]] = await conn.query(
                 `SELECT amount FROM monthly_customer_billing_charges
                  WHERE company_id = ? AND customer_id = ? AND period = ? FOR UPDATE`,
