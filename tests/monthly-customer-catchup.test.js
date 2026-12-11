@@ -47,3 +47,11 @@ test("month start only deducts an Auto Connection OFF bill backed by its period 
     assert.match(sql, /charge\.period = '2026-12'/);
     assert.equal(monthStart._test.monthlyAutoOffBalanceSetSql("auto_connection", "bad-period"), "");
 });
+
+
+test("catch-up source writes a real newline to manifests and evaluates payment status before debiting balance", () => {
+    const fs = require("node:fs");
+    const source = fs.readFileSync(require.resolve("../scripts/catchup-monthly-auto-off"), "utf8");
+    assert.match(source, /JSON\.stringify\(safeManifest, null, 2\) \+ "\\n"/);
+    assert.match(source, /SET payment_status = CASE WHEN COALESCE\(balance, 0\) >= \? THEN 'paid' ELSE 'unpaid' END,\s+balance = COALESCE\(balance, 0\) - \?/);
+});
