@@ -218,3 +218,29 @@ test("current-month selection helper safely handles an unset selected month", ()
         null
     ), false);
 });
+
+
+test("monthly bill settlement syncs promise date to the advanced billing cycle", () => {
+    assert.equal(_test.monthlyRechargePromiseDate({
+        advanceMonthlyCycle: true,
+        existingPromiseDate: "2026-12-10 23:13:00",
+        newBillingCycle: "2027-01-02 06:00:00"
+    }), "2027-01-02 06:00:00");
+});
+
+test("monthly recharge without cycle advancement preserves promise date", () => {
+    assert.equal(_test.monthlyRechargePromiseDate({
+        advanceMonthlyCycle: false,
+        existingPromiseDate: "2026-12-10 23:13:00",
+        newBillingCycle: "2027-01-02 06:00:00"
+    }), "2026-12-10 23:13:00");
+});
+
+test("Advance deposit never changes promise date", () => {
+    assert.equal(_test.monthlyRechargePromiseDate({
+        advanceMonthlyCycle: false,
+        existingPromiseDate: "2026-12-10 23:13:00",
+        newBillingCycle: "2027-01-02 06:00:00",
+        isDeposit: true
+    }), "2026-12-10 23:13:00");
+});
