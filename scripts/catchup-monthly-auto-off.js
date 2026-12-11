@@ -91,7 +91,9 @@ async function main(argv = process.argv.slice(2)) {
         );
         if (!runLock.length) throw new Error("Month Start run disappeared; aborting.");
 
-        const endOfPeriod = `${period}-01`;
+        const [year, month] = period.split("-").map(Number);
+        const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+        const periodEnd = `${period}-${String(lastDay).padStart(2, "0")}`;
         for (const item of manifest) {
             const [[customer]] = await conn.query(
                 `SELECT id, company_id, auto_connection, monthly_bill, balance, billing_cycle, deleted_at
@@ -107,7 +109,7 @@ async function main(argv = process.argv.slice(2)) {
             if (Number(customer.balance).toFixed(2) !== item.expected_balance) {
                 throw new Error(`Customer ${item.customer_id} balance changed; rebuild manifest and review payments.`);
             }
-            if (customer.billing_cycle && String(customer.billing_cycle).slice(0, 10) > `${period}-${new Date(Date.UTC(Number(period.slice(0,4)), Number(period.slice(5,7)), 0)).getUTCDate().toString().padStart(2,"0")}`) {
+            if (customer.billing_cycle && String(customer.billing_cycle).slice(0, 10) > periodEnd) {
                 throw new Error(`Customer ${item.customer_id} billing cycle is after the target period.`);
             }
             const [insert] = await conn.query(
@@ -118,10 +120,11 @@ async function main(argv = process.argv.slice(2)) {
             );
             if (insert.affectedRows === 1) {
                 const [update] = await conn.query(
-                    `UPDATE customers SET balance = COALESCE(balance, 0) - ?, payment_status = 'unpaid'
+                    `UPDATE customers SET balance = COALESCE(balance, 0) - ?,
+                         payment_status = CASE WHEN COALESCE(balance, 0) >= ? THEN 'paid' ELSE 'unpaid' END
                      WHERE id = ? AND company_id = ? AND COALESCE(auto_connection, 1) = 0
                        AND deleted_at IS NULL AND balance = ?`,
-                    [item.amount, item.customer_id, companyId, item.expected_balance]
+                    [item.amount, item.amount, item.customer_id, companyId, item.expected_balance]
                 );
                 if (update.affectedRows !== 1) throw new Error(`Customer ${item.customer_id} changed during catch-up; transaction aborted.`);
             }
