@@ -156,7 +156,7 @@ test("wallet renewal promise calculation preserves billing-cycle anchor", () => 
 test("Auto Connection OFF monthly charges require an idempotent customer-period ledger entry", () => {
     const monthStart = require("../services/customers/customer-month-start.service");
     const sql = monthStart._test.monthlyAutoOffBalanceSetSql("auto_connection", "2026-12");
-    assert.match(sql, /COALESCE(\`auto_connection\`, 1\) = 0/);
+    assert.ok(sql.includes("COALESCE(`auto_connection`, 1) = 0"));
     assert.match(sql, /monthly_customer_billing_charges/);
     assert.match(sql, /charge\.amount/);
     assert.match(sql, /charge\.period = '2026-12'/);
