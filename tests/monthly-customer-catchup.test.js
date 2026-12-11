@@ -3,6 +3,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { parseArgs, validateManifest } = require("../scripts/catchup-monthly-auto-off");
+const monthStart = require("../services/customers/customer-month-start.service");
 
 test("catch-up manifest binds every charge to one company and period", () => {
     const rows = validateManifest([
@@ -35,4 +36,14 @@ test("catch-up arguments are parsed without accepting implicit apply", () => {
     assert.equal(args.company, "33");
     assert.equal(args.period, "2026-12");
     assert.equal(args.apply, undefined);
+});
+
+test("month start only deducts an Auto Connection OFF bill backed by its period ledger row", () => {
+    const sql = monthStart._test.monthlyAutoOffBalanceSetSql("auto_connection", "2026-12");
+    assert.match(sql, /COALESCE\(\`auto_connection\`, 1\) = 0/);
+    assert.match(sql, /monthly_customer_billing_charges/);
+    assert.match(sql, /charge\.company_id = customers\.company_id/);
+    assert.match(sql, /charge\.customer_id = customers\.id/);
+    assert.match(sql, /charge\.period = '2026-12'/);
+    assert.equal(monthStart._test.monthlyAutoOffBalanceSetSql("auto_connection", "bad-period"), "");
 });
