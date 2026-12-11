@@ -15,6 +15,9 @@ on:
       - "services/customers/customer-bulk.service.js"
       - "controllers/mikrotik/router-cross.controller.js"
       - "database/migrations/20261210_customer_auto_expire_safety.sql"
+      - "database/migrations/20261211_monthly_customer_charge_ledger.sql"
+      - "scripts/catchup-monthly-auto-off.js"
+      - "tests/monthly-customer-catchup.test.js"
       - "tests/customer-auto-expire-safety.test.js"
       - "tests/mikrotik-router-mutation-lock.test.js"
       - "tests/cross-customer-contract.test.js"
@@ -72,8 +75,12 @@ jobs:
           node --check public/assets/js/cross-customer.js
           node --check tests/cross-customer-contract.test.js
           node --check tests/customer-auto-expire-safety.test.js
+          node --check scripts/catchup-monthly-auto-off.js
+          node --check tests/monthly-customer-catchup.test.js
       - name: Auto Expire safety tests
         run: npm run test:customer-auto-expire
+      - name: Monthly customer catch-up tests
+        run: npm run test:monthly-customer-catchup
       - name: Shared MikroTik mutation lock tests
         run: npm run test:mikrotik-router-lock
       - name: Cross Customer API and UI contract tests
