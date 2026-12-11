@@ -204,3 +204,17 @@ test("Advance deposit does not advance billing cycle", () => {
         currentMonthSelected: true
     }), false);
 });
+
+
+test("current-month selection helper safely handles an unset selected month", () => {
+    assert.equal(_test.isCurrentMonthSelected(
+        new Date(2026, 11, 11),
+        new Date(2026, 11, 1),
+        new Date(2026, 11, 31)
+    ), true);
+    assert.equal(_test.isCurrentMonthSelected(
+        new Date(2026, 11, 11),
+        new Date(2026, 10, 1),
+        null
+    ), false);
+});
