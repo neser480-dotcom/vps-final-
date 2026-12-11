@@ -30,6 +30,15 @@
 
 const db = require("../../config/database");
 
+function monthlyAutoOffBalanceSetSql(autoCol) {
+    if (!autoCol) return "";
+    return `balance = CASE
+                 WHEN COALESCE(`${autoCol}`, 1) = 0 AND COALESCE(monthly_bill, 0) > 0
+                 THEN COALESCE(balance, 0) - monthly_bill
+                 ELSE balance
+             END,`;
+}
+
 const SETTINGS = {
     TIMEZONE: "Asia/Dhaka",
     RUN_ON_DAY: 1,            /* earliest day of month the first scheduler pass may run it */
@@ -143,9 +152,16 @@ async function run({ companyId, log = console.log, settings = {}, force = false,
         `(billing_cycle IS NULL OR billing_cycle <= '1000-01-01'
           OR billing_cycle < DATE_ADD('${period}-01', INTERVAL 1 MONTH))`;
 
+    const autoCol = await (async () => {
+        const candidates = ["auto_connection", "automatic_connection", "connection_enabled", "auto_connect", "connection_on"];
+        const [cols] = await db.query("SHOW COLUMNS FROM customers");
+        const have = new Set(cols.map(column => column.Field));
+        return candidates.find(column => have.has(column)) || null;
+    })();
+
     const balanceSet = cfg.RESET_BALANCE
         ? `balance = CASE WHEN ${keepsExtension} THEN balance ELSE 0 END,`
-        : "";
+        : monthlyAutoOffBalanceSetSql(autoCol);
 
     /*
      * DRY RUN: only counts, changes nothing.
@@ -245,4 +261,4 @@ async function run({ companyId, log = console.log, settings = {}, force = false,
     }
 }
 
-module.exports = { SETTINGS, run };
+module.exports = { SETTINGS, run, _test: { monthlyAutoOffBalanceSetSql } };
