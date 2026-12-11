@@ -46,8 +46,8 @@ function expiredExpr(col, now, today) {
 function autoOffOverdueWhereSql(autoCol, expired, billingCovered = "", deletedCol = null) {
     if (!autoCol || !expired) return "";
     return [
-        deletedCol ? `\`\${deletedCol}\` IS NULL` : "",
-        `COALESCE(\`\${autoCol}\`, 1) = 0`,
+        deletedCol ? "`" + deletedCol + "` IS NULL" : "",
+        "COALESCE(`" + autoCol + "`, 1) = 0",
         "LOWER(status) = 'active'",
         expired,
         billingCovered
