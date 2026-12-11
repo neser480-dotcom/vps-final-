@@ -50,7 +50,7 @@ function autoOffOverdueWhereSql(autoCol, expired, billingCovered = "", deletedCo
         "COALESCE(`" + autoCol + "`, 1) = 0",
         "LOWER(status) = 'active'",
         expired,
-        billingCovered ? billingCovered.replace(/^\\s*AND\\s+/i, "") : ""
+        billingCovered ? billingCovered.replace(/^\s*AND\s+/i, "") : ""
     ].filter(Boolean).join(" AND ");
 }
 
