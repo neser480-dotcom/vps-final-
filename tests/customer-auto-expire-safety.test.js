@@ -161,3 +161,18 @@ test("Auto Connection OFF customers accrue one monthly bill as negative balance"
     assert.match(sql, /monthly_bill, 0\) > 0/);
     assert.doesNotMatch(sql, /promise_date|keepsExtension|AND NOT/);
 });
+
+test("overdue Auto Connection OFF customers are marked unpaid without changing connection state", () => {
+    const where = service._test.autoOffOverdueWhereSql(
+        "auto_connection",
+        "(promise_date IS NOT NULL AND promise_date < NOW())",
+        "AND NOT (billing_cycle > NOW())",
+        "deleted_at"
+    );
+    assert.match(where, /\`deleted_at\` IS NULL/);
+    assert.match(where, /COALESCE\(\`auto_connection\`, 1\) = 0/);
+    assert.match(where, /LOWER\(status\) = 'active'/);
+    assert.match(where, /promise_date IS NOT NULL AND promise_date < NOW\(\)/);
+    assert.match(where, /AND NOT \(billing_cycle > NOW\(\)\)/);
+    assert.doesNotMatch(where, /status = 'Expired'|mikrotik/i);
+});
