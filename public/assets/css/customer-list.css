@@ -566,3 +566,7 @@ button.cl-back { border: 0; background: none; color: #fff; font-size: 18px; padd
     background: #dc3545 !important; color: #fff !important; border: 2px solid #dc3545 !important;
 }
 body.dark-mode .customer-page .cm-table .cl-dayleft:not(.cl-dayleft-over) { color: #cfd6e2 !important; }
+
+
+/* Expired customer status: red badge, distinct from the yellow unpaid badge. */
+.customer-page .cl-badge.cl-expired { background: #dc3545 !important; color: #fff !important; }
