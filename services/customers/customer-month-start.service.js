@@ -33,7 +33,7 @@ const db = require("../../config/database");
 function monthlyAutoOffBalanceSetSql(autoCol, keepsExtension) {
     if (!autoCol) return "";
     return `balance = CASE
-                 WHEN COALESCE(`${autoCol}`, 1) = 0
+                 WHEN COALESCE(\`${autoCol}\`, 1) = 0
                       AND COALESCE(monthly_bill, 0) > 0
                       AND NOT ${keepsExtension}
                  THEN COALESCE(balance, 0) - monthly_bill
