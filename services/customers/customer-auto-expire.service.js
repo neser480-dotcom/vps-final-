@@ -43,6 +43,13 @@ function expiredExpr(col, now, today) {
     return `(\`${col}\` > '1000-01-01' AND ((\`${col}\` <= '${now}' AND TIME(\`${col}\`) <> '00:00:00') OR DATE(\`${col}\`) < '${today}'))`;
 }
 
+/* billing_cycle is a DATE column: compare calendar dates only.
+ * Calling TIME() on a DATE value causes MySQL error 1292 and blocks renewal.
+ */
+function expiredDateExpr(col, today) {
+    return `(\`${col}\` > '1000-01-01' AND DATE(\`${col}\`) < '${today}')`;
+}
+
 function autoOffOverdueWhereSql(autoCol, expired, billingCovered = "", deletedCol = null) {
     if (!autoCol || !expired) return "";
     return [
@@ -226,7 +233,7 @@ async function run({ companyId, log = console.log, settings = {} } = {}) {
     let expired = promiseExpired;
 
     if (billingCol) {
-        expired = `(${promiseExpired} OR (${emptyExpr(promiseCol)} AND ${expiredExpr(billingCol, now, today)}))`;
+        expired = `(${promiseExpired} OR (${emptyExpr(promiseCol)} AND ${expiredDateExpr(billingCol, today)}))`;
     }
 
     const hasPromise = `(\`${promiseCol}\` > '1000-01-01')`;
@@ -253,7 +260,7 @@ async function run({ companyId, log = console.log, settings = {} } = {}) {
        even if an old promise_date has passed - so nothing is expired or
        deducted for them. Once billing_cycle passes, the normal rules apply. */
     const billingCovered = billingCol
-        ? `AND NOT (\`${billingCol}\` > '1000-01-01' AND NOT ${expiredExpr(billingCol, now, today)})`
+        ? `AND NOT (\`${billingCol}\` > '1000-01-01' AND NOT ${expiredDateExpr(billingCol, today)})`
         : "";
 
     const counts = { expired: 0, renewed: 0, reactivated: 0, skipped: 0, failed: 0, dueMarked: 0 };
@@ -594,6 +601,7 @@ module.exports = {
     run,
     _test: {
         expiredExpr,
+        expiredDateExpr,
         autoOffOverdueWhereSql,
         emptyExpr,
         nowInZone,
