@@ -153,15 +153,15 @@ test("wallet renewal promise calculation preserves billing-cycle anchor", () => 
 });
 
 
-test("Auto Connection OFF customers accrue one monthly bill as negative balance", () => {
+test("Auto Connection OFF monthly charges require an idempotent customer-period ledger entry", () => {
     const monthStart = require("../services/customers/customer-month-start.service");
-    const sql = monthStart._test.monthlyAutoOffBalanceSetSql("auto_connection");
-    assert.match(sql, /COALESCE\(`auto_connection`, 1\) = 0/);
-    assert.match(sql, /COALESCE\(balance, 0\) - monthly_bill/);
-    assert.match(sql, /monthly_bill, 0\) > 0/);
-    assert.doesNotMatch(sql, /promise_date|keepsExtension|AND NOT/);
+    const sql = monthStart._test.monthlyAutoOffBalanceSetSql("auto_connection", "2026-12");
+    assert.match(sql, /COALESCE(\`auto_connection\`, 1\) = 0/);
+    assert.match(sql, /monthly_customer_billing_charges/);
+    assert.match(sql, /charge\.amount/);
+    assert.match(sql, /charge\.period = '2026-12'/);
+    assert.equal(monthStart._test.monthlyAutoOffBalanceSetSql("auto_connection", "bad-period"), "");
 });
-
 test("overdue Auto Connection OFF customers are marked unpaid without changing connection state", () => {
     const where = service._test.autoOffOverdueWhereSql(
         "auto_connection",
