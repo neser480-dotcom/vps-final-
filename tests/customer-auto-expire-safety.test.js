@@ -176,3 +176,19 @@ test("overdue Auto Connection OFF customers are marked unpaid without changing c
     assert.match(where, /AND NOT \(billing_cycle > NOW\(\)\)/);
     assert.doesNotMatch(where, /status = 'Expired'|mikrotik/i);
 });
+
+
+test("DATE billing_cycle expiry uses calendar dates and never TIME()", () => {
+    const sql = service._test.expiredDateExpr("billing_cycle", "2026-12-11");
+    assert.match(sql, /DATE\(\`billing_cycle\`\) < '2026-12-11'/);
+    assert.doesNotMatch(sql, /TIME\(/);
+});
+
+test("DATETIME promise_date expiry retains time-of-day handling", () => {
+    const sql = service._test.expiredExpr(
+        "promise_date",
+        "2026-12-11 13:00:00",
+        "2026-12-11"
+    );
+    assert.match(sql, /TIME\(\`promise_date\`\) <> '00:00:00'/);
+});
