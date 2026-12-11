@@ -103,7 +103,7 @@ async function main(argv = process.argv.slice(2)) {
                 expected_balance: Number(row.balance).toFixed(2)
             }));
         if (args["write-manifest"]) {
-            fs.writeFileSync(args["write-manifest"], JSON.stringify(safeManifest, null, 2) + "\\n", { mode: 0o600 });
+            fs.writeFileSync(args["write-manifest"], JSON.stringify(safeManifest, null, 2) + "\n", { mode: 0o600 });
         }
         console.log(JSON.stringify({
             mode: "DRY_RUN_ONLY",
@@ -170,8 +170,8 @@ async function main(argv = process.argv.slice(2)) {
             );
             if (insert.affectedRows === 1) {
                 const [update] = await conn.query(
-                    `UPDATE customers SET balance = COALESCE(balance, 0) - ?,
-                         payment_status = CASE WHEN COALESCE(balance, 0) >= ? THEN 'paid' ELSE 'unpaid' END
+                    `UPDATE customers SET payment_status = CASE WHEN COALESCE(balance, 0) >= ? THEN 'paid' ELSE 'unpaid' END,
+                         balance = COALESCE(balance, 0) - ?
                      WHERE id = ? AND company_id = ? AND COALESCE(auto_connection, 1) = 0
                        AND deleted_at IS NULL AND balance = ?`,
                     [item.amount, item.amount, item.customer_id, companyId, item.expected_balance]
