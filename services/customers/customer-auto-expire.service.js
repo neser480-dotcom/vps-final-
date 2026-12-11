@@ -424,8 +424,8 @@ async function run({ companyId, log = console.log, settings = {} } = {}) {
                 log(`FAIL  ${label}: ${e.message} - queued for retry with backoff.`);
             } finally {
                 try {
-                    if (retryError) await scheduleRetry(cid, "expire", cid, retryError);
-                    else if (retryExpireIds.has(cid)) await clearRetry(cid, "expire", cid);
+                    if (retryError) await scheduleRetry(companyId, "expire", cid, retryError);
+                    else if (retryExpireIds.has(cid)) await clearRetry(companyId, "expire", cid);
                 } catch (queueError) {
                     counts.failed++;
                     log(`RETRY QUEUE FAIL #${cid}: ${queueError.message}`);
@@ -529,8 +529,8 @@ async function run({ companyId, log = console.log, settings = {} } = {}) {
                     log(`FAIL  ${label}: ${e.message} - queued for retry with backoff.`);
                 } finally {
                     try {
-                        if (retryError) await scheduleRetry(cid, "reactivate", cid, retryError);
-                        else if (retryReactivateIds.has(cid)) await clearRetry(cid, "reactivate", cid);
+                        if (retryError) await scheduleRetry(companyId, "reactivate", cid, retryError);
+                        else if (retryReactivateIds.has(cid)) await clearRetry(companyId, "reactivate", cid);
                     } catch (queueError) {
                         counts.failed++;
                         log(`RETRY QUEUE FAIL #${cid}: ${queueError.message}`);
