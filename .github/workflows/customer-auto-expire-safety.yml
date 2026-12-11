@@ -1,6 +1,27 @@
 name: Customer Auto Expire Safety
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/customer-auto-expire-safety.yml"
+      - "services/customers/customer-auto-expire.service.js"
+      - "services/customers/customerAutoExpireJob.js"
+      - "services/customers/customer-month-start.service.js"
+      - "services/ppp.service.js"
+      - "services/mikrotik/**"
+      - "services/customers/activeCustomerService.js"
+      - "services/customers/customer-manage.service.js"
+      - "services/customers/customer-bulk.service.js"
+      - "controllers/mikrotik/router-cross.controller.js"
+      - "database/migrations/20261210_customer_auto_expire_safety.sql"
+      - "tests/customer-auto-expire-safety.test.js"
+      - "tests/mikrotik-router-mutation-lock.test.js"
+      - "tests/cross-customer-contract.test.js"
+      - "public/assets/js/cross-customer.js"
+      - "test/mobile-auth.test.js"
+      - "package.json"
+      - "package-lock.json"
   workflow_dispatch:
   pull_request:
     branches: [main]
