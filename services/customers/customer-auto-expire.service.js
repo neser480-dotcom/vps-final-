@@ -43,6 +43,17 @@ function expiredExpr(col, now, today) {
     return `(\`${col}\` > '1000-01-01' AND ((\`${col}\` <= '${now}' AND TIME(\`${col}\`) <> '00:00:00') OR DATE(\`${col}\`) < '${today}'))`;
 }
 
+function autoOffOverdueWhereSql(autoCol, expired, billingCovered = "", deletedCol = null) {
+    if (!autoCol || !expired) return "";
+    return [
+        deletedCol ? `\`\${deletedCol}\` IS NULL` : "",
+        `COALESCE(\`\${autoCol}\`, 1) = 0`,
+        "LOWER(status) = 'active'",
+        expired,
+        billingCovered
+    ].filter(Boolean).join(" AND ");
+}
+
 function emptyExpr(col) {
     return `(\`${col}\` IS NULL OR \`${col}\` <= '1000-01-01')`;
 }
@@ -245,7 +256,30 @@ async function run({ companyId, log = console.log, settings = {} } = {}) {
         ? `AND NOT (\`${billingCol}\` > '1000-01-01' AND NOT ${expiredExpr(billingCol, now, today)})`
         : "";
 
-    const counts = { expired: 0, renewed: 0, reactivated: 0, skipped: 0, failed: 0 };
+    const counts = { expired: 0, renewed: 0, reactivated: 0, skipped: 0, failed: 0, dueMarked: 0 };
+
+    /*
+     * Auto Connection OFF means the ISP does not want automatic MikroTik
+     * connect/disconnect actions. It does NOT waive billing. Once the
+     * customer's promise/billing date passes, mark the account unpaid while
+     * leaving Internet status and router state untouched.
+     */
+    if (payCol && autoCol) {
+        const dueWhere = autoOffOverdueWhereSql(autoCol, expired, billingCovered, deletedCol);
+        if (dueWhere) {
+            const [dueUpdate] = await db.query(
+                `UPDATE customers
+                 SET \`\${payCol}\` = 'unpaid'
+                 WHERE company_id = ? AND ${dueWhere}
+                   AND LOWER(\`\${payCol}\`) <> 'unpaid'`,
+                [cid]
+            );
+            counts.dueMarked = Number(dueUpdate.affectedRows || 0);
+            if (counts.dueMarked) {
+                log(`Marked ${counts.dueMarked} overdue Auto Connection OFF customers as unpaid; connection state unchanged.`);
+            }
+        }
+    }
 
     /* customers belong to many companies - one super session serves all routers */
     const session = ppp.createSession({ companyId: cid });
@@ -545,8 +579,8 @@ async function run({ companyId, log = console.log, settings = {} } = {}) {
         await session.closeAll();
     }
 
-    if (counts.expired || counts.renewed || counts.failed || counts.skipped || counts.reactivated) {
-        log(`Finished: expired=${counts.expired}, renewed=${counts.renewed}, reactivated=${counts.reactivated}, skipped=${counts.skipped}, failed=${counts.failed}`);
+    if (counts.expired || counts.renewed || counts.failed || counts.skipped || counts.reactivated || counts.dueMarked) {
+        log(`Finished: due_marked=${counts.dueMarked}, expired=${counts.expired}, renewed=${counts.renewed}, reactivated=${counts.reactivated}, skipped=${counts.skipped}, failed=${counts.failed}`);
     } else {
         log("Nothing to expire.");
     }
@@ -560,6 +594,7 @@ module.exports = {
     run,
     _test: {
         expiredExpr,
+        autoOffOverdueWhereSql,
         emptyExpr,
         nowInZone,
         monthlyRenewalPromiseSql,
