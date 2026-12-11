@@ -290,6 +290,20 @@ function monthlyRechargePaymentStatus(customerStatus, currentPaymentStatus) {
     return "paid";
 }
 
+function shouldAdvanceMonthlyCycleAfterSettlement({
+    isDeposit,
+    billingType,
+    previousDue,
+    dueLeft,
+    currentMonthSelected
+} = {}) {
+    return !isDeposit &&
+        billingType === "Monthly" &&
+        Number(previousDue) > 0 &&
+        Number(dueLeft) <= 0.009 &&
+        currentMonthSelected === true;
+}
+
 function calculateMonthlySettlement(currentBalance, paymentAmount, monthlyBill, currentMonthSelected = false) {
     const balanceBefore = roundMoney(Number(currentBalance) || 0);
     const payment = roundMoney(Math.max(0, Number(paymentAmount) || 0));
@@ -1076,7 +1090,15 @@ async function rechargeCustomer({
                 ? `${formatDate(next)} ${cycleTime}`
                 : formatDate(next);
 
-        const newBillingCycle = (alreadyPaid || monthlyWalletMode)
+        const advanceMonthlyCycle = shouldAdvanceMonthlyCycleAfterSettlement({
+            isDeposit,
+            billingType: opts.billingType,
+            previousDue,
+            dueLeft,
+            currentMonthSelected
+        });
+
+        const newBillingCycle = (alreadyPaid || (monthlyWalletMode && !advanceMonthlyCycle))
             ? (customer.billing_cycle ?? formatDate(base))
             : nextCycleText;
 
@@ -1183,7 +1205,9 @@ async function rechargeCustomer({
                 monthlyBill,
                 /* Expired customers become paid on recharge; others retain status until promise-date deduction. */
                 monthlyWalletMode
-                    ? monthlyRechargePaymentStatus(customer.status, customer.payment_status)
+                    ? (alreadyPaid
+                        ? monthlyRechargePaymentStatus(customer.status, customer.payment_status)
+                        : (monthlySettlement && monthlySettlement.paid ? "paid" : "unpaid"))
                     : newBalance < 0
                         ? "unpaid"
                         : alreadyPaid
@@ -1195,7 +1219,7 @@ async function rechargeCustomer({
                             : "paid",
                 activation
                     ? activation.until
-                    : (monthlyWalletMode || alreadyPaid) ? customer.billing_cycle : newBillingCycle,
+                    : ((monthlyWalletMode && !advanceMonthlyCycle) || alreadyPaid) ? customer.billing_cycle : newBillingCycle,
                 finalPromise,
                 customerDbId,
                 companyId
@@ -1950,6 +1974,7 @@ module.exports = {
         dateString,
         parseDate,
         calculateMonthlySettlement,
+        shouldAdvanceMonthlyCycleAfterSettlement,
         monthlyRechargePaymentStatus,
         monthInRange
     }
