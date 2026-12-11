@@ -45,6 +45,7 @@ test("month start only deducts an Auto Connection OFF bill backed by its period 
     assert.match(sql, /charge\.company_id = customers\.company_id/);
     assert.match(sql, /charge\.customer_id = customers\.id/);
     assert.match(sql, /charge\.period = '2026-12'/);
+    assert.match(sql, /charge\.source <> 'catchup_reversed'/);
     assert.equal(monthStart._test.monthlyAutoOffBalanceSetSql("auto_connection", "bad-period"), "");
 });
 
