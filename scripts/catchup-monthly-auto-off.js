@@ -103,6 +103,12 @@ async function main(argv = process.argv.slice(2)) {
             if (!customer || customer.deleted_at || Number(customer.auto_connection) !== 0) {
                 throw new Error(`Customer ${item.customer_id} is missing, deleted, or Auto Connection is not OFF.`);
             }
+            const [[existingCharge]] = await conn.query(
+                `SELECT amount FROM monthly_customer_billing_charges
+                 WHERE company_id = ? AND customer_id = ? AND period = ? FOR UPDATE`,
+                [companyId, item.customer_id, period]
+            );
+            if (existingCharge) continue;
             if (Number(customer.monthly_bill).toFixed(2) !== item.amount) {
                 throw new Error(`Customer ${item.customer_id} monthly_bill changed; rebuild manifest.`);
             }
