@@ -73,12 +73,14 @@ async function main(argv = process.argv.slice(2)) {
               )
              LEFT JOIN (
                     SELECT customer_id,
-                           SUM(COALESCE(balance_after, 0) - COALESCE(balance_before, 0)) AS payment_delta,
+                           SUM(CASE WHEN payment_date > DATE((SELECT ran_at FROM monthly_billing_runs
+                               WHERE company_id = ? AND period = ?))
+                               THEN COALESCE(balance_after, 0) - COALESCE(balance_before, 0) ELSE 0 END) AS payment_delta,
                            SUM(CASE WHEN payment_date = DATE((SELECT ran_at FROM monthly_billing_runs
                                WHERE company_id = ? AND period = ?)) THEN 1 ELSE 0 END) AS same_run_day_payments
                     FROM payments
                     WHERE company_id = ? AND deleted_at IS NULL AND payment_cancelled_at IS NULL
-                      AND payment_date > DATE((SELECT ran_at FROM monthly_billing_runs
+                      AND payment_date >= DATE((SELECT ran_at FROM monthly_billing_runs
                           WHERE company_id = ? AND period = ?))
                     GROUP BY customer_id
              ) p ON p.customer_id = c.id
@@ -90,7 +92,7 @@ async function main(argv = process.argv.slice(2)) {
                AND (c.billing_cycle IS NULL OR c.billing_cycle <= '1000-01-01'
                     OR c.billing_cycle < DATE_ADD(CONCAT(?, '-01'), INTERVAL 1 MONTH))
              ORDER BY c.id`,
-            [period, period, period, companyId, period, companyId, companyId, period, period, companyId, period]
+            [period, period, period, companyId, period, companyId, period, companyId, companyId, period, companyId, period]
         );
         const safeManifest = rows
             .filter(row => row.reconciliation === "SAFE_NOT_CHARGED" && !row.ledger_customer_id)
