@@ -38,8 +38,9 @@ test("cursor batch wraps to the first page when there are no IDs after the saved
         );
         assert.deepEqual(rows.map(row => row.id), [12, 13]);
         assert.equal(calls.filter(call => call.sql.includes("ORDER BY id ASC LIMIT ?")).length, 2);
-        assert.deepEqual(calls[2].params, [33, 900, 300]);
-        assert.deepEqual(calls[3].params, [33, 300]);
+        assert.deepEqual(calls[2].params, [33, 33, "expire", 900, 300]);
+        assert.deepEqual(calls[3].params, [33, 33, "expire", 300]);
+        assert.match(calls[2].sql, /customer_auto_expire_retries/);
     } finally {
         db.query = originalQuery;
     }
@@ -62,6 +63,48 @@ test("cursor advances past failed customers so one failure cannot starve later b
     const rows = [{ id: 301 }, { id: 302 }, { id: 303 }, { id: 304 }];
     assert.equal(service._test.cursorCheckpoint(rows), 304);
 });
+
+test("retry batch selects only currently eligible queued customers and removes stale entries", async () => {
+    const originalQuery = db.query;
+    const calls = [];
+    db.query = async (sql, params = []) => {
+        calls.push({ sql, params });
+        if (sql.includes("SELECT customer_id")) return [[{ customer_id: 41 }, { customer_id: 42 }], []];
+        if (sql.includes("AND id IN (?)")) return [[{ id: 41, company_id: 33 }], []];
+        if (sql.startsWith("DELETE FROM customer_auto_expire_retries")) return [{ affectedRows: 1 }, []];
+        throw new Error("Unexpected SQL in retry batch test: " + sql);
+    };
+    try {
+        const rows = await service._test.selectRetryBatch(
+            33,
+            "expire",
+            "SELECT id, company_id FROM customers WHERE company_id = ? AND status = 'Active'",
+            [33],
+            10
+        );
+        assert.deepEqual(rows.map(row => row.id), [41]);
+        assert.deepEqual(calls[0].params, [33, "expire", 10]);
+        assert.deepEqual(calls[1].params, [33, [41, 42]]);
+        assert.deepEqual(calls[2].params, [33, "expire", [42]]);
+    } finally {
+        db.query = originalQuery;
+    }
+});
+
+test("retry scheduling uses bounded exponential backoff and tenant/action/customer identity", async () => {
+    const originalQuery = db.query;
+    let seen;
+    db.query = async (sql, params) => { seen = { sql, params }; return [{ affectedRows: 1 }, []]; };
+    try {
+        await service._test.scheduleRetry(33, "expire", 41, new Error("router timeout"));
+        assert.match(seen.sql, /ON DUPLICATE KEY UPDATE/);
+        assert.match(seen.sql, /LEAST\(POWER\(2, LEAST\(attempts, 6\)\), 60\)/);
+        assert.deepEqual(seen.params, [33, "expire", 41, "router timeout"]);
+    } finally {
+        db.query = originalQuery;
+    }
+});
+
 
 test("a Month Start failure prevents that ISP's Auto Expire pass and releases its lock", async () => {
     let expireCalled = false;
