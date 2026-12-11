@@ -71,6 +71,7 @@ async function firstColumn(table, candidates) {
 }
 
 async function selectCursorBatch(companyId, action, baseSql, params, limit) {
+    if (limit <= 0) return [];
     await db.query(
         "INSERT IGNORE INTO customer_auto_expire_cursors (company_id, action, last_customer_id) VALUES (?, ?, 0)",
         [companyId, action]
@@ -80,18 +81,72 @@ async function selectCursorBatch(companyId, action, baseSql, params, limit) {
         [companyId, action]
     );
     const lastId = Number(cursor?.last_customer_id || 0);
+    const retryExclusion =
+        " AND id NOT IN (SELECT customer_id FROM customer_auto_expire_retries WHERE company_id = ? AND action = ?)";
 
     let [rows] = await db.query(
-        `${baseSql} AND id > ? ORDER BY id ASC LIMIT ?`,
-        [...params, lastId, limit]
+        `${baseSql}${retryExclusion} AND id > ? ORDER BY id ASC LIMIT ?`,
+        [...params, companyId, action, lastId, limit]
     );
     if (!rows.length && lastId > 0) {
         [rows] = await db.query(
-            `${baseSql} ORDER BY id ASC LIMIT ?`,
-            [...params, limit]
+            `${baseSql}${retryExclusion} ORDER BY id ASC LIMIT ?`,
+            [...params, companyId, action, limit]
         );
     }
     return rows;
+}
+
+async function selectRetryBatch(companyId, action, baseSql, params, limit) {
+    if (limit <= 0) return [];
+    const [queued] = await db.query(
+        `SELECT customer_id
+         FROM customer_auto_expire_retries
+         WHERE company_id = ? AND action = ? AND next_attempt_at <= NOW()
+         ORDER BY next_attempt_at ASC, customer_id ASC
+         LIMIT ?`,
+        [companyId, action, limit]
+    );
+    const ids = queued.map(row => Number(row.customer_id)).filter(id => Number.isSafeInteger(id) && id > 0);
+    if (!ids.length) return [];
+
+    const [rows] = await db.query(
+        `${baseSql} AND id IN (?) ORDER BY id ASC`,
+        [...params, ids]
+    );
+    const found = new Set(rows.map(row => Number(row.id)));
+    const stale = ids.filter(id => !found.has(id));
+    if (stale.length) {
+        await db.query(
+            "DELETE FROM customer_auto_expire_retries WHERE company_id = ? AND action = ? AND customer_id IN (?)",
+            [companyId, action, stale]
+        );
+    }
+    return rows;
+}
+
+async function scheduleRetry(companyId, action, customerId, error) {
+    await db.query(
+        `INSERT INTO customer_auto_expire_retries
+            (company_id, action, customer_id, attempts, next_attempt_at, last_error)
+         VALUES (?, ?, ?, 1, DATE_ADD(NOW(), INTERVAL 1 MINUTE), ?)
+         ON DUPLICATE KEY UPDATE
+            attempts = LEAST(attempts + 1, 10),
+            next_attempt_at = DATE_ADD(
+                NOW(),
+                INTERVAL LEAST(POWER(2, LEAST(attempts, 6)), 60) MINUTE
+            ),
+            last_error = VALUES(last_error),
+            updated_at = NOW()`,
+        [companyId, action, customerId, String(error?.message || error || "Unknown error").slice(0, 1000)]
+    );
+}
+
+async function clearRetry(companyId, action, customerId) {
+    await db.query(
+        "DELETE FROM customer_auto_expire_retries WHERE company_id = ? AND action = ? AND customer_id = ?",
+        [companyId, action, customerId]
+    );
 }
 
 function cursorCheckpoint(rows) {
@@ -198,16 +253,17 @@ async function run({ companyId, log = console.log, settings = {} } = {}) {
     try {
 
         /* ---------- 1) EXPIRE ---------- */
-        const toExpire = await selectCursorBatch(
-            cid,
-            "expire",
+        const expireSql =
             `SELECT id, company_id, name, mikrotik_id, monthly_bill, balance,
                     \`${userCol}\` AS pppoe, \`${promiseCol}\` AS promise
              FROM customers
-             WHERE company_id = ? AND ${common} LOWER(status) = 'active' AND ${expired} ${billingCovered} ${keepActive}`,
-            [cid],
-            cfg.MAX_PER_RUN
-        );
+             WHERE company_id = ? AND ${common} LOWER(status) = 'active' AND ${expired} ${billingCovered} ${keepActive}`;
+        const retryExpireRows = await selectRetryBatch(cid, "expire", expireSql, [cid], cfg.MAX_PER_RUN);
+        const retryExpireIds = new Set(retryExpireRows.map(row => Number(row.id)));
+        const expireCursorRows = cfg.MAX_PER_RUN > retryExpireRows.length
+            ? await selectCursorBatch(cid, "expire", expireSql, [cid], cfg.MAX_PER_RUN - retryExpireRows.length)
+            : [];
+        const toExpire = [...retryExpireRows, ...expireCursorRows];
 
 
         for (const c of toExpire) {
@@ -215,6 +271,7 @@ async function run({ companyId, log = console.log, settings = {} } = {}) {
             const cid = Number(c.id);
             const pppoe = String(c.pppoe || "").trim();
             const label = `#${cid} ${c.name} (${pppoe})`;
+            let retryError = null;
 
             try {
 
@@ -363,24 +420,34 @@ async function run({ companyId, log = console.log, settings = {} } = {}) {
 
             } catch (e) {
                 counts.failed++;
-                log(`FAIL  ${label}: ${e.message} - will retry after this cursor pass completes.`);
+                retryError = e;
+                log(`FAIL  ${label}: ${e.message} - queued for retry with backoff.`);
+            } finally {
+                try {
+                    if (retryError) await scheduleRetry(cid, "expire", cid, retryError);
+                    else if (retryExpireIds.has(cid)) await clearRetry(cid, "expire", cid);
+                } catch (queueError) {
+                    counts.failed++;
+                    log(`RETRY QUEUE FAIL #${cid}: ${queueError.message}`);
+                }
             }
         }
 
-        await advanceCursor(cid, "expire", toExpire);
+        await advanceCursor(cid, "expire", expireCursorRows);
 
         /* ---------- 2) OPTIONAL: reactivate ---------- */
         if (cfg.AUTO_REACTIVATE) {
 
-            const toActivate = await selectCursorBatch(
-                cid,
-                "reactivate",
+            const reactivateSql =
                 `SELECT id, company_id, name, mikrotik_id, \`${userCol}\` AS pppoe, \`${promiseCol}\` AS promise
                  FROM customers
-                 WHERE company_id = ? AND ${common} LOWER(status) = 'expired' AND ${hasPromise} AND NOT ${promiseExpired}`,
-                [cid],
-                cfg.MAX_PER_RUN
-            );
+                 WHERE company_id = ? AND ${common} LOWER(status) = 'expired' AND ${hasPromise} AND NOT ${promiseExpired}`;
+            const retryReactivateRows = await selectRetryBatch(cid, "reactivate", reactivateSql, [cid], cfg.MAX_PER_RUN);
+            const retryReactivateIds = new Set(retryReactivateRows.map(row => Number(row.id)));
+            const reactivateCursorRows = cfg.MAX_PER_RUN > retryReactivateRows.length
+                ? await selectCursorBatch(cid, "reactivate", reactivateSql, [cid], cfg.MAX_PER_RUN - retryReactivateRows.length)
+                : [];
+            const toActivate = [...retryReactivateRows, ...reactivateCursorRows];
 
 
             for (const c of toActivate) {
@@ -388,6 +455,7 @@ async function run({ companyId, log = console.log, settings = {} } = {}) {
                 const cid = Number(c.id);
                 const pppoe = String(c.pppoe || "").trim();
                 const label = `#${cid} ${c.name} (${pppoe})`;
+                let retryError = null;
 
                 try {
 
@@ -457,11 +525,20 @@ async function run({ companyId, log = console.log, settings = {} } = {}) {
 
                 } catch (e) {
                     counts.failed++;
-                    log(`FAIL  ${label}: ${e.message} - will retry after this cursor pass completes.`);
+                    retryError = e;
+                    log(`FAIL  ${label}: ${e.message} - queued for retry with backoff.`);
+                } finally {
+                    try {
+                        if (retryError) await scheduleRetry(cid, "reactivate", cid, retryError);
+                        else if (retryReactivateIds.has(cid)) await clearRetry(cid, "reactivate", cid);
+                    } catch (queueError) {
+                        counts.failed++;
+                        log(`RETRY QUEUE FAIL #${cid}: ${queueError.message}`);
+                    }
                 }
             }
 
-            await advanceCursor(cid, "reactivate", toActivate);
+            await advanceCursor(cid, "reactivate", reactivateCursorRows);
         }
 
     } finally {
@@ -487,6 +564,9 @@ module.exports = {
         nowInZone,
         monthlyRenewalPromiseSql,
         selectCursorBatch,
+        selectRetryBatch,
+        scheduleRetry,
+        clearRetry,
         advanceCursor,
         cursorCheckpoint
     }
