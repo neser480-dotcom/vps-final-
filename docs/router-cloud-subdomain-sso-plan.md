@@ -1,86 +1,110 @@
-# AmaderBill Router Cloud — subdomain and SSO implementation plan
+# AmaderBill Router Cloud — standalone application plan
 
 ## Product boundary
 
-- Keep the existing billing application at `app.amaderbill.com` unchanged for normal billing, customer, payment and MikroTik workflows.
-- Use `acs.amaderbill.com` as the separate Router Cloud product surface.
-- ISP users must authenticate with their existing AmaderBill account. Do not create a second password or independent ISP user directory.
-- A company-scoped user may only see routers belonging to their own `company_id`. Super Admin may discover unassigned GenieACS devices and enroll them to a company/customer.
+- `acs.amaderbill.com` is a separate Router Cloud application dedicated only to customer-router management.
+- Do not add a Router Cloud menu, SSO endpoint, login change, route, page, or feature to the existing `app.amaderbill.com` billing application.
+- Router Cloud authenticates against the existing AmaderBill `users` table and verifies the same bcrypt password hash. It does not create another ISP/user directory or a second password.
+- Router Cloud has its own host-only session cookie and session table. It never reads or shares the billing browser session cookie.
+- No billing, recharge, invoice, wallet, payment gateway, package billing, or MikroTik billing functions belong in Router Cloud.
+- ISP users are always scoped to their current database `company_id`. Super Admin may discover unassigned ACS devices and enroll them to a company/customer.
 
-## Current implementation facts
+## Architecture
 
-- The existing Express app mounts `/api/customer-routers` and protects it with the current AmaderBill session.
-- The current session cookie is named `ispbilling.sid`, is host-only (no `Domain` attribute), and is stored in MySQL. Therefore a login on `app.amaderbill.com` is **not automatically available** to `acs.amaderbill.com`.
-- GenieACS NBI is intentionally loopback-only at `127.0.0.1:7557`; do not publish it.
-- The router-management controller already enforces company scoping for linked-device list and command operations, and blocks automatic reassignment of an enrolled ACS device.
-- The current router-management screen is embedded in the billing app. It is not yet a standalone Router Cloud dashboard.
+### Separate process and host
 
-## Required architecture
+- Standalone Express entry point: `router-cloud/server.js`.
+- Default listener: `127.0.0.1:3100`; do not expose this port publicly.
+- Nginx for `acs.amaderbill.com` proxies HTTPS web requests to `http://127.0.0.1:3100`.
+- Keep the existing billing vhost untouched.
+- Keep GenieACS CWMP public on TCP 7547. Keep NBI 7557, FS 7567, GenieACS UI 3000, MongoDB 27017, and Router Cloud 3100 private.
+- The Router Cloud page has its own navigation, styles, JavaScript and responsive dashboard. It does not load the billing app sidebar or topbar.
 
-### 1. Separate host surface
+### Existing AmaderBill credentials, isolated login
 
-Serve a purpose-built Router Cloud SPA/page on the ACS host, with its own navigation, visual system, responsive layout and assets. The page must not load the billing app sidebar/topbar or modify existing billing pages.
+1. User opens `https://acs.amaderbill.com`.
+2. Router Cloud looks up the existing AmaderBill username in `users` and verifies the submitted password with the existing bcrypt hash.
+3. Only active accounts with the same role allow-list used by AmaderBill login may sign in.
+4. Router Cloud regenerates its own Express session and stores the current user ID, role and company ID.
+5. On every authenticated API request, Router Cloud re-reads the user record. Disabled/deleted users and accounts whose role is no longer allowed lose access immediately.
+6. The cookie is named `routercloud.sid`, is host-only (no `Domain` attribute), Secure, HttpOnly and SameSite=Lax in production.
+7. Router Cloud logout destroys only its own session. Billing login/session behavior is unaffected.
 
-Nginx should route only the Router Cloud host to the Router Cloud application surface. Preserve the existing CWMP listener on TCP 7547 and keep GenieACS NBI (7557), file server (7567), UI (3000), and MongoDB (27017) private. Do not change the existing `app.amaderbill.com` virtual host while introducing the new host.
+There is no SSO handoff and no shared parent-domain cookie. Users may need to enter their existing AmaderBill credentials once on the Router Cloud host; the password is not changed or copied to a new account.
 
-### 2. Existing-account SSO (no shared parent-domain session cookie)
+### Authentication and authorization safeguards
 
-Do **not** widen the existing `ispbilling.sid` cookie to `.amaderbill.com` just to make SSO work. That would expose the billing session cookie to every subdomain.
-
-Use a one-time authorization-code exchange:
-
-1. An authenticated user clicks Router Cloud in the billing app.
-2. Billing backend verifies the current active user and issues a cryptographically random, short-lived, single-use authorization code.
-3. Persist only a hash of the code, plus user ID, intended audience (`acs.amaderbill.com`), expiry and consumed timestamp. Bind it to an allow-listed return URL; never accept an arbitrary redirect URL.
-4. Browser is redirected to the fixed ACS callback with the code.
-5. ACS callback atomically consumes the code (single-use), re-reads the active user and current role/company from the database, then creates a separate Router Cloud session.
-6. Set a host-only, Secure, HttpOnly, SameSite=Lax cookie for `acs.amaderbill.com`. Do not reuse or expose the billing session ID.
-7. Logout from Router Cloud clears only its own session. Provide an explicit “Back to Billing” link. Expired/invalid/replayed codes fail closed and return the user to the billing login page.
-
-The code must have high entropy, a maximum lifetime of 60–90 seconds, rate limits, constant-time hash comparison where applicable, atomic consume semantics, and no logging of the raw code. Use CSRF protection for state-changing endpoints. Validate Origin/Host and enforce HTTPS.
-
-### 3. Router Cloud authorization
-
-- On every request, load/verify current account status, role and company membership; do not trust company IDs supplied by the browser.
-- Derive tenant scope from the authenticated server-side principal.
-- ISP users cannot call discovery or enrollment for unassigned GenieACS devices.
-- Super Admin-only discovery/enrollment must remain server-enforced.
-- Every read, refresh, command, enrollment, transfer and export must be company-scoped and audited.
+- Login uses bcrypt against `users.password`; never store or log submitted passwords.
+- Rate-limit login attempts.
+- Use session regeneration after successful login.
+- Require HTTPS and the exact ACS host in production.
+- Use CSRF token plus same-origin validation for every state-changing request, including login/logout.
+- Revalidate active account, role and company membership on each API request.
+- Derive tenant scope from the server-side session. Ignore browser-supplied company IDs for ordinary ISP users.
+- Super Admin-only discovery and enrollment are enforced on the server, not just hidden in the UI.
 - Never expose GenieACS NBI credentials or proxy arbitrary NBI paths from the browser.
-- Never claim universal router support. Only execute parameter writes when the live device exposes a verified writable parameter path and the router is recently reachable through ACS.
 
-### 4. Dashboard information architecture
+## Router Cloud dashboard
 
-- Overview: total linked, ACS-online, offline, unknown, recently seen and task status.
-- Router inventory: customer, model, manufacturer, hardware/firmware, serial, last inform, status and search/filter.
-- Router detail: device identity, supported capabilities, connection history and audit timeline.
-- Actions: refresh, PPPoE and Wi-Fi changes only when the specific parameter path is verified; show queued/applied/failed status honestly.
-- Enrollment: Super Admin only, with explicit company/customer assignment and duplicate-device protection.
-- Company context: ISP users see only their own company; Super Admin has a company selector.
-- Colorful but accessible design: clear status colors, readable contrast, keyboard support, mobile responsive layout, Bengali/English localization.
+- Overview: linked, ACS-online, offline and unknown router counts.
+- Router inventory: customer, model, manufacturer, hardware/firmware, serial, last inform and status.
+- Router details: ACS identity, capability state and audit history.
+- Actions: refresh, PPPoE and Wi-Fi changes only when the router is recently reachable and the exact writable parameter path is verified.
+- Discovery: show only unassigned ACS devices to Super Admin.
+- Enrollment: Super Admin searches a company customer and links an unassigned device. Duplicate device claims are rejected.
+- ISP users see only their own company. Super Admin can select a company for inventory.
+- Bengali/English-ready labels, responsive layout, accessible contrast and keyboard controls.
+- Do not claim every router supports remote configuration. A reported model is not proof that its firmware exposes a writable TR-069 parameter.
 
-### 5. Data and operational safeguards
+## Database
 
-- Add a dedicated Router Cloud session store/table and one-time SSO authorization-code table via a reviewed migration.
-- Add indexes for code hash, expiry and tenant/device lookups; purge expired SSO records.
-- Keep existing customer-router tables and current billing workflows intact.
-- Back up the database before migration. Test migration on a copy/staging database first.
-- Add tests for expired/replayed SSO code, disabled user, role/company changes after code issue, open-redirect attempts, CSRF, cross-tenant list/detail/action access, super-admin discovery/enrollment, and session isolation.
-- Verify that no production migration, Nginx change, PM2 restart or deployment happens as part of a GitHub-only change.
+Dedicated Router Cloud session table migration:
 
-## Delivery phases
+- `router_cloud_sessions`: independent session IDs, expiry and serialized session data.
+- No new user table and no password copy.
+- Existing `customer_router_devices` and `customer_router_audit` tables are reused.
+- Existing billing tables and billing session table are not modified by this Router Cloud feature.
 
-1. Implement SSO primitives, isolated Router Cloud session, tenant-aware API boundary and automated security tests.
-2. Build the standalone colorful dashboard against those APIs.
-3. Add the ACS-host Nginx site and TLS routing without changing the billing host or CWMP listener.
-4. Stage and test with a real ACS-capable CPE, then deploy only after explicit production authorization.
+For production, use a dedicated MySQL user for Router Cloud with only the required permissions:
+- SELECT on `users`, `user_permissions`, `customers`, `customer_router_devices`, and `customer_router_audit`.
+- INSERT on `customer_router_devices` and `customer_router_audit`.
+- SELECT/INSERT/UPDATE/DELETE on `router_cloud_sessions`.
+
+## Environment for the separate process
+
+Set these in a dedicated root-readable environment file for the Router Cloud service, not in the billing application's runtime environment:
+
+- `NODE_ENV=production`
+- `ROUTER_CLOUD_HOST=127.0.0.1`
+- `ROUTER_CLOUD_PORT=3100`
+- `ROUTER_CLOUD_SESSION_SECRET`: generate a new random secret of at least 48 characters.
+- `DB_USER` and `DB_PASSWORD`: dedicated least-privilege Router Cloud DB account.
+- `GENIEACS_NBI_URL=http://127.0.0.1:7557`
+
+Do not reuse the billing `SESSION_SECRET` as the Router Cloud session secret. Do not put credentials in the NBI URL.
+
+## Deployment outline — not executed
+
+1. Review and merge the code only after CI and security review.
+2. Apply `database/migrations/20261212_router_cloud_sessions.sql` after taking and verifying a fresh database backup.
+3. Create the dedicated DB user and protected Router Cloud environment file.
+4. Create a separate systemd service running `npm run start:router-cloud` on loopback port 3100.
+5. Add HTTPS reverse proxy for `acs.amaderbill.com` to port 3100, retaining ACME renewal and existing CWMP TLS configuration.
+6. Verify the billing vhost, CWMP port 7547 and private GenieACS ports are unchanged.
+7. Test sign-in, disabled-account rejection, cross-tenant isolation, CSRF, discovery, enrollment, router actions and logout using a real ACS-capable CPE.
+8. Deploy only after explicit production authorization.
+
+No production migration, environment change, Nginx change, PM2 restart, systemd start or deployment is part of this GitHub change.
 
 ## Acceptance criteria
 
-- A user logs in once at `app.amaderbill.com` and opens `acs.amaderbill.com` without entering a second password.
-- Direct unauthenticated access to ACS redirects to billing login; a copied/replayed/expired SSO code cannot create a session.
-- ISP A cannot list, inspect, refresh or modify ISP B's router by changing URL, query, body or device ID.
-- Existing billing login/session behavior and billing routes remain unchanged.
-- GenieACS private ports remain inaccessible from the public Internet; only the CWMP listener remains public.
-- Router Cloud displays actual device data and truthful capability/command states, not fabricated sample values.
+- Existing AmaderBill username/password work on ACS without creating a second account or password.
+- No code or UI change is required in the billing application.
+- Router Cloud sessions are isolated from `ispbilling.sid` and cannot access billing pages or APIs.
+- Disabled users and stale role/company memberships lose Router Cloud access.
+- ISP A cannot list, inspect, refresh or modify ISP B's routers by changing URL, query, body or device ID.
+- Only Super Admin can discover/enroll unassigned ACS devices.
+- Expired/replayed device enrollment attempts cannot silently reassign an existing router.
+- No billing, recharge, payment, invoice, wallet or MikroTik billing function appears in Router Cloud.
+- GenieACS private ports remain inaccessible from the public Internet; only CWMP 7547 remains public.
 - CI and security regression tests pass before merge.
