@@ -1287,7 +1287,7 @@ class ApiService {
   });
   static Future<List<Map<String, dynamic>>> searchRouterCustomers(String q, {int? companyId}) => _run(() async {
     final r = await ApiClient.dio.get('/admin/routers/customers', queryParameters: {
-      'q': q, if (companyId != null) 'company_id': companyId,
+      'q': q, 'company_id': ?companyId,
     });
     return _list(r.data['customers'] ?? []);
   });
