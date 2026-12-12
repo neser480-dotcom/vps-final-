@@ -2,6 +2,14 @@
 
 const DEFAULT_NBI_URL = 'http://127.0.0.1:7557';
 const TASKS = new Set(['getParameterValues', 'refreshObject', 'setParameterValues']);
+const ONLINE_WINDOW_MS = 10 * 60 * 1000;
+const LOGICAL_PARAMETER_PATHS = {
+  'pppoe.username': ['Device.PPP.Interface.1.Username', 'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.Username'],
+  'pppoe.password': ['Device.PPP.Interface.1.Password', 'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.Password'],
+  'pppoe.enable': ['Device.PPP.Interface.1.Enable', 'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.Enable'],
+  'wifi.ssid': ['Device.WiFi.SSID.1.SSID', 'InternetGatewayDevice.LANDevice.1.WLANConfiguration.1.SSID'],
+  'wifi.password': ['Device.WiFi.AccessPoint.1.Security.KeyPassphrase', 'InternetGatewayDevice.LANDevice.1.WLANConfiguration.1.PreSharedKey.1.PreSharedKey']
+};
 const WRITABLE_PATHS = [
   /^Device\.PPP\.Interface\.\d+\.(?:Enable|Username|Password)$/,
   /^InternetGatewayDevice\.WANDevice\.\d+\.WANConnectionDevice\.\d+\.WANPPPConnection\.\d+\.(?:Enable|Username|Password)$/,
@@ -48,6 +56,23 @@ function classifyRouterCapabilities({ manufacturer = '', productClass = '', last
   };
 }
 
+function getOnlineStatus(lastInform, now = Date.now()) {
+  if (!lastInform) return 'UNKNOWN';
+  const timestamp = Date.parse(lastInform);
+  if (!Number.isFinite(timestamp) || timestamp > now + 60000) return 'UNKNOWN';
+  return now - timestamp <= ONLINE_WINDOW_MS ? 'ONLINE' : 'OFFLINE';
+}
+
+function resolveWritableParameterPath(device, logicalName) {
+  const candidates = LOGICAL_PARAMETER_PATHS[logicalName];
+  if (!candidates) return null;
+  for (const path of candidates) {
+    const found = path.split('.').reduce((node, key) => node && node[key], device);
+    if (found !== undefined && found !== null) return path;
+  }
+  return null;
+}
+
 function normalizeDevice(device) {
   const deviceId = device && device._deviceId || {};
   const read = path => path.split('.').reduce((node, key) => node && node[key], device);
@@ -64,7 +89,7 @@ function normalizeDevice(device) {
     serialNumber: String(first(deviceId._SerialNumber, value('DeviceID.SerialNumber'), value('InternetGatewayDevice.DeviceInfo.SerialNumber'), value('Device.DeviceInfo.SerialNumber'), '')).trim(),
     modelName: String(first(value('InternetGatewayDevice.DeviceInfo.ModelName'), value('Device.DeviceInfo.ModelName'), '')).trim(),
     hardwareVersion: String(first(value('InternetGatewayDevice.DeviceInfo.HardwareVersion'), value('Device.DeviceInfo.HardwareVersion'), '')).trim(),
-    softwareVersion: String(first(value('InternetGatewayDevice.DeviceInfo.SoftwareVersion'), value('Device.DeviceInfo.SoftwareVersion'), '')).trim(),
+    softwareVersion: String(first(value('InternetGatewayDevice.DeviceInfo.SoftwareVersion',\n          'Device.PPP.Interface.1.Username', 'Device.PPP.Interface.1.Password', 'Device.PPP.Interface.1.Enable',\n          'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.Username',\n          'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.Password',\n          'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.Enable',\n          'Device.WiFi.SSID.1.SSID', 'Device.WiFi.AccessPoint.1.Security.KeyPassphrase',\n          'InternetGatewayDevice.LANDevice.1.WLANConfiguration.1.SSID',\n          'InternetGatewayDevice.LANDevice.1.WLANConfiguration.1.PreSharedKey.1.PreSharedKey'), value('Device.DeviceInfo.SoftwareVersion'), '')).trim(),
     lastInform: device && device._lastInform || null,
     tags: Array.isArray(device && device._tags) ? device._tags : []
   };
@@ -151,4 +176,4 @@ function createGenieAcsService({ fetchImpl = globalThis.fetch, env = process.env
   };
 }
 
-module.exports = { buildSetParameterValuesTask, classifyRouterCapabilities, createGenieAcsService, getConfig, normalizeDevice };
+module.exports = { buildSetParameterValuesTask, classifyRouterCapabilities, createGenieAcsService, getConfig, getOnlineStatus, normalizeDevice, resolveWritableParameterPath };
