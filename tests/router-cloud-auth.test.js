@@ -6,7 +6,6 @@ const { normalizeRole, isAllowedRole, isAdminRole, buildPrincipal } = require('.
 
 test('normalizes role spellings consistently', () => {
   assert.equal(normalizeRole('Company-Admin'), 'companyadmin');
-  assert.equal(normalizeRole('Company-Admin'), 'companyadmin');
 });
 
 test('accepts only roles already supported by the AmaderBill login', () => {
@@ -32,7 +31,7 @@ test('builds tenant principal from the database user, not request parameters', (
   });
   assert.deepEqual(principal, {
     userId: 41, username: 'isp-owner', role: 'manager',
-    companyId: 33, isSuperAdmin: false, displayName: 'ISP Owner'
+    companyId: 33, displayName: 'ISP Owner'
   });
   assert.throws(() => buildPrincipal({
     id: 41, username: 'isp-owner', role: 'manager',
