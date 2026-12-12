@@ -73,6 +73,7 @@ async function list(req, res) {
         software_version: live && live.softwareVersion ? live.softwareVersion : row.software_version,
         last_inform: live && live.lastInform ? live.lastInform : row.last_inform,
         acs_reachable: !!live,
+        online_status: live ? live.onlineStatus : 'UNKNOWN',
         capabilities: live ? live.capabilities : {
           vendor: 'unknown', modelFamily: null, discovery: 'NOT_CURRENTLY_DISCOVERED',
           configuration: 'UNKNOWN', nativeWeb: 'UNSUPPORTED', factoryResetRecovery: 'NOT_GUARANTEED'
@@ -195,7 +196,17 @@ async function queue(req, res, action, values) {
     );
     const device = rows[0];
     if (!device) return fail(res, 404, 'Router not found or access denied.', 'ROUTER_NOT_FOUND');
-    const task = buildSetParameterValuesTask(values);
+    const liveDevices = await acs.listDevices({ query: { _id: device.genieacs_device_id }, limit: 1 });
+    const live = liveDevices.find(item => item.id === device.genieacs_device_id);
+    if (!live || getOnlineStatus(live.lastInform) !== 'ONLINE') {
+      return fail(res, 409, 'Router is not currently reachable by ACS. Only recently online routers can be changed.', 'ROUTER_NOT_ONLINE');
+    }
+    const mappedValues = values.map(([logicalName, value]) => {
+      const path = resolveWritableParameterPath(live, logicalName);
+      if (!path) throw new Error('Unsupported router parameter: ' + logicalName);
+      return [path, value];
+    });
+    const task = buildSetParameterValuesTask(mappedValues);
     const result = await acs.queueTask(device.genieacs_device_id, task);
     const taskId = result && (result._id || result.id) ? String(result._id || result.id).slice(0, 160) : null;
     await db.execute(
@@ -216,8 +227,7 @@ async function setPppoe(req, res) {
   if (!username || username.length > 128 || !password || password.length > 128 || /[\r\n]/.test(username + password)) {
     return fail(res, 400, 'Valid PPPoE username and password are required.', 'INVALID_PPPOE');
   }
-  const base = 'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.';
-  return queue(req, res, 'pppoe_update', [[base + 'Username', username], [base + 'Password', password], [base + 'Enable', '1']]);
+  return queue(req, res, 'pppoe_update', [['pppoe.username', username], ['pppoe.password', password], ['pppoe.enable', '1']]);
 }
 
 async function setWifi(req, res) {
@@ -226,10 +236,7 @@ async function setWifi(req, res) {
   if (!ssid || ssid.length > 32 || /[\r\n]/.test(ssid) || password.length < 8 || password.length > 63 || /[\r\n]/.test(password)) {
     return fail(res, 400, 'Wi-Fi SSID and an 8–63 character password are required.', 'INVALID_WIFI');
   }
-  return queue(req, res, 'wifi_update', [
-    ['InternetGatewayDevice.LANDevice.1.WLANConfiguration.1.SSID', ssid],
-    ['InternetGatewayDevice.LANDevice.1.WLANConfiguration.1.PreSharedKey.1.PreSharedKey', password]
-  ]);
+  return queue(req, res, 'wifi_update', [['wifi.ssid', ssid], ['wifi.password', password]]);
 }
 
 async function refresh(req, res) {
@@ -377,10 +384,16 @@ async function customerSetWifi(req, res) {
       [id, companyId, customerPk]
     );
     if (!devices.length) return fail(res, 404, 'Your router was not found.', 'ROUTER_NOT_FOUND');
-    const values = [
-      ['InternetGatewayDevice.LANDevice.1.WLANConfiguration.1.SSID', ssid],
-      ['InternetGatewayDevice.LANDevice.1.WLANConfiguration.1.PreSharedKey.1.PreSharedKey', password]
-    ];
+    const liveDevices = await acs.listDevices({ query: { _id: devices[0].genieacs_device_id }, limit: 1 });
+    const live = liveDevices.find(item => item.id === devices[0].genieacs_device_id);
+    if (!live || getOnlineStatus(live.lastInform) !== 'ONLINE') {
+      return fail(res, 409, 'Router is not currently reachable by ACS.', 'ROUTER_NOT_ONLINE');
+    }
+    const values = [['wifi.ssid', ssid], ['wifi.password', password]].map(([logicalName, value]) => {
+      const path = resolveWritableParameterPath(live, logicalName);
+      if (!path) throw new Error('Unsupported router parameter: ' + logicalName);
+      return [path, value];
+    });
     const result = await acs.queueTask(devices[0].genieacs_device_id, buildSetParameterValuesTask(values));
     const taskId = result && (result._id || result.id) ? String(result._id || result.id).slice(0, 160) : null;
     await db.execute(
@@ -390,7 +403,8 @@ async function customerSetWifi(req, res) {
     return res.json({ success: true, queued: true, task_id: taskId, message: 'Wi-Fi change queued. Router must be online with ACS.' });
   } catch (error) {
     console.error('[Customer Router] customer Wi-Fi update failed:', error.message);
-    if (/Unsupported router parameter/.test(error.message)) return fail(res, 409, 'This router firmware does not expose a supported Wi-Fi parameter.', 'ROUTER_PARAMETER_UNSUPPORTED');\n    return fail(res, 503, 'Unable to queue Wi-Fi change. Router may be offline or unsupported.', 'CUSTOMER_WIFI_FAILED');
+    if (/Unsupported router parameter/.test(error.message)) return fail(res, 409, 'This router firmware does not expose a supported Wi-Fi parameter.', 'ROUTER_PARAMETER_UNSUPPORTED');\n    if (/Unsupported router parameter/.test(error.message)) return fail(res, 409, 'This router firmware does not expose a supported Wi-Fi parameter.', 'ROUTER_PARAMETER_UNSUPPORTED');
+    return fail(res, 503, 'Unable to queue Wi-Fi change. Router may be offline or unsupported.', 'CUSTOMER_WIFI_FAILED');
   }
 }
 
