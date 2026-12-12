@@ -7,14 +7,18 @@ const acs = createGenieAcsService();
 const ROLE_ADMIN = new Set(['superadmin', 'admin', 'companyadmin', 'owner', 'manager']);
 
 function auth(req) {
-  const s = req.session || {};
+  const session = req.session || {};
+  const webUser = req.user || {};
   const mobile = req.auth || {};
-  const role = String(mobile.role || s.role || '').trim().toLowerCase().replace(/[\\s_-]+/g, '');
+  const rawRole = mobile.role || webUser.role || session.role || '';
+  const role = String(rawRole).trim().toLowerCase().replace(/[\\s_-]+/g, '');
   const mobileAdmin = mobile.type === 'admin';
+  const userId = Number(mobile.userId || webUser.id || webUser.user_id || session.user_id || 0);
+  const companyId = Number(mobile.companyId || webUser.company_id || session.company_id || 0);
   return {
-    userId: Number(mobile.userId || s.user_id || 0),
-    companyId: Number(mobile.companyId || s.company_id || 0),
-    isSuperAdmin: role === 'superadmin',
+    userId,
+    companyId,
+    isSuperAdmin: role === 'superadmin' || mobile.isSuperAdmin === true,
     allowed: mobileAdmin || ROLE_ADMIN.has(role)
   };
 }
@@ -44,6 +48,30 @@ async function list(req, res) {
   } catch (error) {
     console.error('[Customer Router] list failed:', error.message);
     return fail(res, 503, 'Unable to load managed routers.', 'ROUTER_LIST_FAILED');
+  }
+}
+
+async function searchCustomers(req, res) {
+  try {
+    const user = auth(req);
+    if (!user.allowed) return fail(res, 403, 'Router management permission required.', 'FORBIDDEN');
+    const companyId = user.isSuperAdmin ? parseCustomerId(req.query.company_id) : user.companyId;
+    if (!companyId) return fail(res, 400, 'Valid company_id is required.', 'COMPANY_REQUIRED');
+    const q = String(req.query.q || '').trim().slice(0, 80);
+    if (q.length < 2) return res.json({ success: true, customers: [] });
+    const like = '%' + q.replace(/[\\%_]/g, '\\$&') + '%';
+    const [rows] = await db.execute(
+      `SELECT id, customer_id, name, phone, pppoe_username
+       FROM customers
+       WHERE company_id = ? AND deleted_at IS NULL
+         AND (name LIKE ? OR phone LIKE ? OR customer_id LIKE ? OR pppoe_username LIKE ?)
+       ORDER BY name ASC LIMIT 30`,
+      [companyId, like, like, like, like]
+    );
+    return res.json({ success: true, customers: rows });
+  } catch (error) {
+    console.error('[Customer Router] customer search failed:', error.message);
+    return fail(res, 503, 'Unable to search customers.', 'CUSTOMER_SEARCH_FAILED');
   }
 }
 
@@ -194,4 +222,4 @@ async function history(req, res) {
   }
 }
 
-module.exports = { discover, enroll, history, list, refresh, setPppoe, setWifi };
+module.exports = { discover, enroll, history, list, refresh, searchCustomers, setPppoe, setWifi };
