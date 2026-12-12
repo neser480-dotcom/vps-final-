@@ -50,7 +50,7 @@
     try {
       const data = await request('/discover');
       state.discovered = data.devices || [];
-      $('discoveredDevice').innerHTML = '<option value="">Router নির্বাচন করুন</option>' + state.discovered.map(d => '<option value="'+esc(d.id)+'">'+esc([d.manufacturer,d.product_class,d.serial_number,d.id].filter(Boolean).join(' · '))+'</option>').join('');
+      $('discoveredDevice').innerHTML = '<option value="">Router নির্বাচন করুন</option>' + state.discovered.map(d => '<option value="'+esc(d.id)+'">'+esc([d.manufacturer,d.product_class,d.capabilities && d.capabilities.modelFamily ? 'Detected '+d.capabilities.modelFamily : 'Model unclassified',d.capabilities ? 'Web '+d.capabilities.nativeWeb : 'Web unsupported',d.serial_number,d.id].filter(Boolean).join(' · '))+'</option>').join('');
       toast(state.discovered.length + ' ACS device found');
     } catch (e) { toast(e.message, true); }
     finally { $('discoverBtn').disabled = false; }
