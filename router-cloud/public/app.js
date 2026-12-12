@@ -118,7 +118,7 @@
         <td>${statusBadge(device.online_status)}</td>
         <td>${escapeHtml(lastInform(device))}</td>
         <td><button class="action-button" data-detail="${Number(device.id)}">Details</button></td>
-      </tr>`).join('') : '<tr><td colspan="5" class="empty-cell">No routers are linked to this company yet.</td></tr>';
+      </tr>`).join('') : '<tr><td colspan="5" class="empty-cell">এখনও কোনো রাউটার পাওয়া যায়নি। <button class="text-button" data-open="setup">CWMP / TR-069 Setup খুলুন →</button></td></tr>';
   }
 
   function renderRouters() {
@@ -137,7 +137,7 @@
         <td>${statusBadge(device.online_status)}</td>
         <td>${escapeHtml(lastInform(device))}</td>
         <td><button class="action-button" data-detail="${Number(device.id)}">Details</button><button class="action-button" data-refresh="${Number(device.id)}" ${device.online_status !== 'ONLINE' ? 'disabled' : ''}>Refresh</button></td>
-      </tr>`).join('') : '<tr><td colspan="6" class="empty-cell">No matching routers found.</td></tr>';
+      </tr>`).join('') : '<tr><td colspan="6" class="empty-cell">কোনো রাউটার পাওয়া যায়নি। <button class="text-button" data-open="setup">CWMP / TR-069 Setup খুলুন →</button></td></tr>';
   }
 
   async function loadSetup() {
