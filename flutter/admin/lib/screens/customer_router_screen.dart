@@ -115,7 +115,7 @@ class _CustomerRouterScreenState extends State<CustomerRouterScreen> {
                     decoration: InputDecoration(labelText: tr('Discovered Router', 'Discovered Router')),
                     items: found.map((d) {
                       final id = _routerText(d['id']);
-                      final label = [_routerText(d['manufacturer'], 'Unknown'), _routerText(d['product_class'], 'Model unknown'), _routerText(d['serial_number']), id].where((s) => s.isNotEmpty).join(' · ');
+                      final label = [_routerText(d['manufacturer'], 'Unknown'), _routerText(d['model_name'], _routerText(d['product_class'], 'Model unknown')), _routerText(d['hardware_version']), _routerText(d['software_version']), _routerText(d['serial_number']), id].where((s) => s.isNotEmpty).join(' · ');
                       return DropdownMenuItem(value: id, child: Text(label, overflow: TextOverflow.ellipsis));
                     }).toList(),
                     onChanged: (v) => setDialog(() => deviceId = v),
@@ -281,7 +281,14 @@ class _CustomerRouterScreenState extends State<CustomerRouterScreen> {
                   Expanded(child: Text(_routerText(d['customer_name'], 'Customer #${_routerText(d['customer_id'])}'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
                   Chip(label: Text(_online(d) ? 'Online' : 'Offline'), backgroundColor: _online(d) ? Colors.green.shade50 : Colors.orange.shade50),
                 ]),
-                Text('${_routerText(d['manufacturer'], 'Unknown')} · ${_routerText(d['product_class'], 'Model unknown')}'),
+                Text('${_routerText(d['manufacturer'], 'Unknown')} · ${_routerText(d['model_name'], _routerText(d['product_class'], 'Model unknown'))}'),
+                Text('${tr('Hardware', 'Hardware')}: ${_routerText(d['hardware_version'], '-')} · ${tr('Firmware', 'Firmware')}: ${_routerText(d['software_version'], '-')}', style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
+                Builder(builder: (context) {
+                  final caps = d['capabilities'] is Map ? Map<String, dynamic>.from(d['capabilities']) : <String, dynamic>{};
+                  final config = _routerText(caps['configuration'], 'UNKNOWN');
+                  final web = _routerText(caps['nativeWeb'], 'UNSUPPORTED');
+                  return Text('${tr('Management', 'Management')}: $config · Web: $web', style: TextStyle(color: Colors.orange.shade800, fontSize: 12));
+                }),
                 Text('${tr('Serial', 'Serial')}: ${_routerText(d['serial_number'], '-')}', style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
                 Text('${tr('Last Inform', 'Last Inform')}: ${_routerText(d['last_inform'], '-')}', style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
                 const SizedBox(height: 8),
