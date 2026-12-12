@@ -28,6 +28,26 @@ function getConfig(env = process.env) {
   return { baseUrl: url.toString().replace(/\/$/, ''), timeoutMs };
 }
 
+function classifyRouterCapabilities({ manufacturer = '', productClass = '', lastInform = null, tunnelReady = false } = {}) {
+  const vendorText = String(manufacturer).trim().toLowerCase();
+  const modelText = String(productClass).trim().toLowerCase();
+  const vendor = /tenda/.test(vendorText) ? 'tenda'
+    : /tp[- ]?link/.test(vendorText) ? 'tp-link'
+      : /netis/.test(vendorText) ? 'netis'
+        : /d[- ]?link/.test(vendorText) ? 'd-link' : 'unknown';
+  let modelFamily = null;
+  if (vendor === 'tenda' && /(^|[^a-z0-9])f6([^a-z0-9]|$)/i.test(modelText)) modelFamily = 'F6';
+  const identified = vendor !== 'unknown' && Boolean(modelText);
+  return {
+    vendor,
+    modelFamily,
+    discovery: lastInform ? 'ACS_IDENTIFIED' : identified ? 'IDENTITY_REPORTED' : 'IDENTITY_INCOMPLETE',
+    configuration: modelFamily ? 'ACS_CONFIG_CANDIDATE' : 'UNKNOWN',
+    nativeWeb: tunnelReady ? 'NATIVE_WEB_READY' : 'UNSUPPORTED',
+    factoryResetRecovery: 'NOT_GUARANTEED'
+  };
+}
+
 function normalizeDevice(device) {
   const deviceId = device && device._deviceId || {};
   const read = path => path.split('.').reduce((node, key) => node && node[key], device);
@@ -36,7 +56,7 @@ function normalizeDevice(device) {
     return found && typeof found === 'object' && '_value' in found ? found._value : found;
   };
   const first = (...items) => items.find(item => item !== undefined && item !== null && String(item).trim() !== '');
-  return {
+  const normalized = {
     id: String(device && device._id || '').trim(),
     manufacturer: String(first(deviceId._Manufacturer, value('InternetGatewayDevice.DeviceInfo.Manufacturer'), value('Device.DeviceInfo.Manufacturer'), '')).trim(),
     oui: String(first(deviceId._OUI, value('InternetGatewayDevice.DeviceInfo.ManufacturerOUI'), value('Device.DeviceInfo.ManufacturerOUI'), '')).trim(),
@@ -45,6 +65,8 @@ function normalizeDevice(device) {
     lastInform: device && device._lastInform || null,
     tags: Array.isArray(device && device._tags) ? device._tags : []
   };
+  normalized.capabilities = classifyRouterCapabilities(normalized);
+  return normalized;
 }
 
 function buildSetParameterValuesTask(values) {
@@ -120,4 +142,4 @@ function createGenieAcsService({ fetchImpl = globalThis.fetch, env = process.env
   };
 }
 
-module.exports = { buildSetParameterValuesTask, createGenieAcsService, getConfig, normalizeDevice };
+module.exports = { buildSetParameterValuesTask, classifyRouterCapabilities, createGenieAcsService, getConfig, normalizeDevice };
