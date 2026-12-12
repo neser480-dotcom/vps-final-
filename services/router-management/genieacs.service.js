@@ -55,7 +55,7 @@ function normalizeDevice(device) {
     const found = read(path);
     return found && typeof found === 'object' && '_value' in found ? found._value : found;
   };
-  const first = (...items) => items.find(item => item !== undefined && item !== null && String(item).trim() !== '');
+  const first = (...items) => items.find(item => item !== undefined && item !== null && String(item).trim() !== '') ?? '';
   const normalized = {
     id: String(device && device._id || '').trim(),
     manufacturer: String(first(deviceId._Manufacturer, value('DeviceID.Manufacturer'), value('InternetGatewayDevice.DeviceInfo.Manufacturer'), value('Device.DeviceInfo.Manufacturer'), '')).trim(),
