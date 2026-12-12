@@ -51,3 +51,8 @@ test('router management labels have matching Bengali and English translations', 
     assert.ok(bn[key], 'missing Bengali label: ' + key);
   }
 });
+
+test('web route serves the router management page behind existing authentication and permission gates', () => {
+  const app = read('app.js');
+  assert.match(app, /app\.get\(\s*["']\/customer-routers["'][\s\S]*?requireSoftwareBilling[\s\S]*?requireAuth[\s\S]*?requirePermission\(["']customer_list["']\)[\s\S]*?views["'],\s*["']router-management["']/);
+});
