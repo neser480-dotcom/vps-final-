@@ -403,7 +403,7 @@ async function customerSetWifi(req, res) {
     return res.json({ success: true, queued: true, task_id: taskId, message: 'Wi-Fi change queued. Router must be online with ACS.' });
   } catch (error) {
     console.error('[Customer Router] customer Wi-Fi update failed:', error.message);
-    if (/Unsupported router parameter/.test(error.message)) return fail(res, 409, 'This router firmware does not expose a supported Wi-Fi parameter.', 'ROUTER_PARAMETER_UNSUPPORTED');\n    if (/Unsupported router parameter/.test(error.message)) return fail(res, 409, 'This router firmware does not expose a supported Wi-Fi parameter.', 'ROUTER_PARAMETER_UNSUPPORTED');
+    if (/Unsupported router parameter/.test(error.message)) return fail(res, 409, 'This router firmware does not expose a supported Wi-Fi parameter.', 'ROUTER_PARAMETER_UNSUPPORTED');
     return fail(res, 503, 'Unable to queue Wi-Fi change. Router may be offline or unsupported.', 'CUSTOMER_WIFI_FAILED');
   }
 }
