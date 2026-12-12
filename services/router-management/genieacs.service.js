@@ -110,6 +110,32 @@ function resolveWritableParameterPath(device, logicalName) {
   return null;
 }
 
+function readParameterValue(device, templates) {
+  for (const template of templates) {
+    const segments = template.split('.');
+    const walk = (node, index) => {
+      if (node === undefined || node === null) return undefined;
+      if (index === segments.length) {
+        const value = node && typeof node === 'object' && Object.prototype.hasOwnProperty.call(node, '_value')
+          ? node._value : node;
+        return typeof value === 'string' || typeof value === 'number' ? String(value).trim() : undefined;
+      }
+      const segment = segments[index];
+      if (segment === '*') {
+        for (const key of Object.keys(node).filter(key => /^\\d+$/.test(key)).sort((a, b) => Number(a) - Number(b))) {
+          const found = walk(node[key], index + 1);
+          if (found) return found;
+        }
+        return undefined;
+      }
+      return walk(node[segment], index + 1);
+    };
+    const found = walk(device, 0);
+    if (found) return found;
+  }
+  return '';
+}
+
 function normalizeDevice(device) {
   const deviceId = device && device._deviceId || {};
   const read = path => path.split('.').reduce((node, key) => node && node[key], device);
@@ -128,6 +154,7 @@ function normalizeDevice(device) {
     hardwareVersion: String(first(value('InternetGatewayDevice.DeviceInfo.HardwareVersion'), value('Device.DeviceInfo.HardwareVersion'), '')).trim(),
     softwareVersion: String(first(value('InternetGatewayDevice.DeviceInfo.SoftwareVersion'), value('Device.DeviceInfo.SoftwareVersion'), '')).trim(),
     lastInform: device && device._lastInform || null,
+    pppoeUsername: readParameterValue(device, LOGICAL_PARAMETER_PATHS['pppoe.username']),
     tags: Array.isArray(device && device._tags) ? device._tags : []
   };
   normalized.onlineStatus = getOnlineStatus(normalized.lastInform);
@@ -228,4 +255,4 @@ function createGenieAcsService({ fetchImpl = globalThis.fetch, env = process.env
   };
 }
 
-module.exports = { buildSetParameterValuesTask, classifyRouterCapabilities, createGenieAcsService, getConfig, getOnlineStatus, normalizeDevice, resolveWritableParameterPath };
+module.exports = { buildSetParameterValuesTask, classifyRouterCapabilities, createGenieAcsService, getConfig, getOnlineStatus, normalizeDevice, readParameterValue, resolveWritableParameterPath };
