@@ -211,10 +211,13 @@ function createGenieAcsService({ fetchImpl = globalThis.fetch, env = process.env
     } finally { clearTimeout(timer); }
   }
   return {
-    async listDevices({ query = {}, limit = 100 } = {}) {
+    async listDevices({ query = {}, limit = 100, skip = 0 } = {}) {
       if (!Number.isInteger(limit) || limit < 1 || limit > 500) throw new Error('Device limit must be between 1 and 500.');
+      if (!Number.isSafeInteger(skip) || skip < 0 || skip > 10000000) throw new Error('Device offset must be a non-negative safe integer.');
       const params = new URLSearchParams({
         query: JSON.stringify(query),
+        limit: String(limit),
+        skip: String(skip),
         projection: [
           '_id', '_deviceId', '_lastInform', '_tags',
           'DeviceID.Manufacturer', 'DeviceID.OUI', 'DeviceID.ProductClass', 'DeviceID.SerialNumber',
