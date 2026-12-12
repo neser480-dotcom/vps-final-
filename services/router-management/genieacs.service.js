@@ -94,6 +94,9 @@ function normalizeDevice(device) {
     tags: Array.isArray(device && device._tags) ? device._tags : []
   };
   normalized.onlineStatus = getOnlineStatus(normalized.lastInform);
+  normalized.writableParameterPaths = Object.fromEntries(
+    Object.keys(LOGICAL_PARAMETER_PATHS).map(name => [name, resolveWritableParameterPath(device, name)])
+  );
   normalized.capabilities = classifyRouterCapabilities(normalized);
   return normalized;
 }
