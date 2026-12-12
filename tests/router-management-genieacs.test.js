@@ -173,6 +173,25 @@ test('resolves PPPoE and Wi-Fi parameter paths from the router data model', () =
   assert.equal(resolveWritableParameterPath({}, 'pppoe.username'), null);
 });
 
+test('reads PPPoE username from dynamic TR-181 and TR-098 interface indexes', () => {
+  const tr181 = normalizeDevice({
+    _id: 'router-tr181',
+    Device: { PPP: { Interface: {
+      1: { Username: { _value: '' } },
+      2: { Username: { _value: 'isp-customer-181' } }
+    } } }
+  });
+  assert.equal(tr181.pppoeUsername, 'isp-customer-181');
+
+  const tr098 = normalizeDevice({
+    _id: 'router-tr098',
+    InternetGatewayDevice: { WANDevice: { 1: { WANConnectionDevice: {
+      1: { WANPPPConnection: { 1: { Username: { _value: 'isp-customer-098' } } } }
+    } } } }
+  });
+  assert.equal(tr098.pppoeUsername, 'isp-customer-098');
+});
+
 test('keeps detected writable paths available after ACS device normalization', () => {
   const { resolveWritableParameterPath } = require('../services/router-management/genieacs.service');
   const device = normalizeDevice({
