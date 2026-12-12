@@ -21,6 +21,13 @@ const customerNotificationService = require("../../services/notifications/custom
 const router = express.Router();
 router.use(requireBearer("customer"));
 
+const customerRouterController = require("../../controllers/router-management/customerRouter.controller");
+
+router.get("/routers", customerRouterController.customerList);
+router.post("/routers/consent", customerRouterController.customerConsent);
+router.delete("/routers/consent", customerRouterController.customerRevokeConsent);
+router.post("/routers/:id/wifi", customerRouterController.customerSetWifi);
+
 router.post("/notifications/devices", async (req, res, next) => {
     try {
         await customerNotificationService.registerDevice({
