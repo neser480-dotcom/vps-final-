@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS customer_router_devices (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  company_id BIGINT UNSIGNED NOT NULL,
-  customer_id BIGINT UNSIGNED NOT NULL,
+  company_id INT NOT NULL,
+  customer_id INT NOT NULL,
   genieacs_device_id VARCHAR(512) NOT NULL,
   manufacturer VARCHAR(120) NULL,
   oui VARCHAR(16) NULL,
@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS customer_router_devices (
   serial_number VARCHAR(160) NULL,
   last_inform DATETIME NULL,
   status ENUM('enrolled','disabled') NOT NULL DEFAULT 'enrolled',
-  enrolled_by BIGINT UNSIGNED NULL,
+  enrolled_by INT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
@@ -23,10 +23,10 @@ CREATE TABLE IF NOT EXISTS customer_router_devices (
 
 CREATE TABLE IF NOT EXISTS customer_router_audit (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  company_id BIGINT UNSIGNED NOT NULL,
-  customer_id BIGINT UNSIGNED NOT NULL,
+  company_id INT NOT NULL,
+  customer_id INT NOT NULL,
   router_device_id BIGINT UNSIGNED NOT NULL,
-  actor_user_id BIGINT UNSIGNED NULL,
+  actor_user_id INT NULL,
   action VARCHAR(40) NOT NULL,
   task_id VARCHAR(160) NULL,
   result VARCHAR(40) NOT NULL DEFAULT 'queued',
@@ -38,8 +38,8 @@ CREATE TABLE IF NOT EXISTS customer_router_audit (
 
 CREATE TABLE IF NOT EXISTS customer_router_consents (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  company_id BIGINT UNSIGNED NOT NULL,
-  customer_id BIGINT UNSIGNED NOT NULL,
+  company_id INT NOT NULL,
+  customer_id INT NOT NULL,
   consented_at DATETIME NULL,
   revoked_at DATETIME NULL,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
