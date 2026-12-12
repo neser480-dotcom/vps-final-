@@ -206,9 +206,9 @@ class _CustomerRouterScreenState extends State<CustomerRouterScreen> {
                     Text('আপনার রাউটার', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
                   ]),
                   const SizedBox(height: 10),
-                  Text(_routerValue(d['manufacturer'], 'Unknown') + ' · ' + _routerValue(d['product_class'], 'Model unknown')),
-                  Text('Serial: ' + _routerValue(d['serial_number'], '-'), style: const TextStyle(color: Colors.black54, fontSize: 12)),
-                  Text('Last connected: ' + _routerValue(d['last_inform'], 'তথ্য নেই'), style: const TextStyle(color: Colors.black54, fontSize: 12)),
+                  Text('${_routerValue(d['manufacturer'], 'Unknown')} · ${_routerValue(d['product_class'], 'Model unknown')}'),
+                  Text('Serial: ${_routerValue(d['serial_number'], '-')}', style: const TextStyle(color: Colors.black54, fontSize: 12)),
+                  Text('Last connected: ${_routerValue(d['last_inform'], 'তথ্য নেই')}', style: const TextStyle(color: Colors.black54, fontSize: 12)),
                   const SizedBox(height: 12),
                   FilledButton.icon(
                     onPressed: consented ? () => _changeWifi(d) : null,
