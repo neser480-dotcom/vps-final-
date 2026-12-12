@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { buildSetParameterValuesTask, createGenieAcsService, getConfig, normalizeDevice, classifyRouterCapabilities } = require('../services/router-management/genieacs.service');
+const { buildSetParameterValuesTask, createGenieAcsService, getConfig, normalizeDevice, classifyRouterCapabilities } = require('../router-cloud/genieacs.service');
 const env = { GENIEACS_NBI_URL: 'http://127.0.0.1:7557', GENIEACS_NBI_TIMEOUT_MS: '8000' };
 
 test('normalizes device identity reported by TR-069', () => {
@@ -158,7 +158,7 @@ test('reads GenieACS virtual DeviceID fields and keeps firmware fields blank whe
 });
 
 test('detects ACS online status only for recent inform timestamps', () => {
-  const { getOnlineStatus } = require('../services/router-management/genieacs.service');
+  const { getOnlineStatus } = require('../router-cloud/genieacs.service');
   const now = Date.parse('2026-12-12T05:00:00.000Z');
   assert.equal(getOnlineStatus('2026-12-12T04:55:01.000Z', now), 'ONLINE');
   assert.equal(getOnlineStatus('2026-12-12T04:49:59.000Z', now), 'OFFLINE');
@@ -167,7 +167,7 @@ test('detects ACS online status only for recent inform timestamps', () => {
 });
 
 test('resolves PPPoE and Wi-Fi parameter paths from the router data model', () => {
-  const { resolveWritableParameterPath } = require('../services/router-management/genieacs.service');
+  const { resolveWritableParameterPath } = require('../router-cloud/genieacs.service');
   const tr181 = {
     Device: { PPP: { Interface: { 1: { Username: {}, Password: {}, Enable: {} } } },
       WiFi: { SSID: { 1: { SSID: {} } }, AccessPoint: { 1: { Security: { KeyPassphrase: {} } } } } }
@@ -205,7 +205,7 @@ test('reads PPPoE username from dynamic TR-181 and TR-098 interface indexes', ()
 });
 
 test('keeps detected writable paths available after ACS device normalization', () => {
-  const { resolveWritableParameterPath } = require('../services/router-management/genieacs.service');
+  const { resolveWritableParameterPath } = require('../router-cloud/genieacs.service');
   const device = normalizeDevice({
     _id: 'router-1',
     _lastInform: '2026-12-12T04:59:00.000Z',
