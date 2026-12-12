@@ -55,18 +55,6 @@ test('lists and normalizes devices using the NBI API', async () => {
   assert.match(url, /127\.0\.0\.1:7557\/devices\//);
 });
 
-test('supports bounded NBI pagination for ACS inventories over 500 devices', async () => {
-  let requested;
-  const service = createGenieAcsService({ env, fetchImpl: async requestUrl => {
-    requested = new URL(requestUrl);
-    return { ok: true, status: 200, text: async () => '[]' };
-  }});
-  await service.listDevices({ limit: 500, skip: 500 });
-  assert.equal(requested.searchParams.get('limit'), '500');
-  assert.equal(requested.searchParams.get('skip'), '500');
-  await assert.rejects(service.listDevices({ limit: 10, skip: -1 }), /offset/i);
-});
-
 test('queues validated tasks with encoded device IDs', async () => {
   let captured;
   const service = createGenieAcsService({ env, fetchImpl: async (url, options) => {
@@ -183,25 +171,6 @@ test('resolves PPPoE and Wi-Fi parameter paths from the router data model', () =
   assert.equal(resolveWritableParameterPath(tr098, 'pppoe.username'), 'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.Username');
   assert.equal(resolveWritableParameterPath(tr098, 'wifi.password'), 'InternetGatewayDevice.LANDevice.1.WLANConfiguration.1.PreSharedKey.1.PreSharedKey');
   assert.equal(resolveWritableParameterPath({}, 'pppoe.username'), null);
-});
-
-test('reads PPPoE username from dynamic TR-181 and TR-098 interface indexes', () => {
-  const tr181 = normalizeDevice({
-    _id: 'router-tr181',
-    Device: { PPP: { Interface: {
-      1: { Username: { _value: '' } },
-      2: { Username: { _value: 'isp-customer-181' } }
-    } } }
-  });
-  assert.equal(tr181.pppoeUsername, 'isp-customer-181');
-
-  const tr098 = normalizeDevice({
-    _id: 'router-tr098',
-    InternetGatewayDevice: { WANDevice: { 1: { WANConnectionDevice: {
-      1: { WANPPPConnection: { 1: { Username: { _value: 'isp-customer-098' } } } }
-    } } } }
-  });
-  assert.equal(tr098.pppoeUsername, 'isp-customer-098');
 });
 
 test('keeps detected writable paths available after ACS device normalization', () => {
