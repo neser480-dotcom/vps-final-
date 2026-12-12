@@ -124,7 +124,7 @@
     fetch('/api/auth/permissions', { credentials: 'same-origin', cache: 'no-store' })
       .then(r => r.ok ? r.json() : {})
       .then(data => {
-        const role = String(data.role || '').trim().toLowerCase().replace(/[\\s-]+/g, '_');
+        const role = String(data.role || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
         if (role === 'super_admin') $('enrollPanel').hidden = false;
       })
       .catch(() => {});
