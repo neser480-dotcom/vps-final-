@@ -59,3 +59,11 @@ test('Router Cloud interface contains only router management surfaces', () => {
   assert.doesNotMatch(html, /Recharge|Invoice|Wallet|Payment Gateway|Monthly Bill/i);
   assert.doesNotMatch(js, /\/api\/billing|\/api\/payment|recharge/i);
 });
+
+test('billing app no longer exposes the legacy customer-router page or menu', () => {
+  const app = read('app.js');
+  const sidebar = read('public/partials/sidebar.html');
+  assert.doesNotMatch(app, /app\.get\(\s*["']\/customer-routers["']/);
+  assert.doesNotMatch(sidebar, /href=["']\/customer-routers["']/);
+  assert.match(app, /app\.use\(\s*["']\/api\/customer-routers["']/);
+});
