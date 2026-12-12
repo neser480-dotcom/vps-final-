@@ -3,6 +3,7 @@ import '../widgets/page_scaffold.dart';
 import 'dashboard_screen.dart';
 import 'profile_screen.dart';
 import 'reports_screen.dart';
+import 'customer_router_screen.dart';
 
 /// ট্যাব: 0 = Profile, 1 = Dashboard, 2 = Payment (মাসিক রিপোর্ট তালিকা)
 class HomeShell extends StatefulWidget {
@@ -32,6 +33,7 @@ class _HomeShellState extends State<HomeShell> {
           ProfileScreen(),
           DashboardScreen(),
           ReportsScreen(embedded: true),
+          CustomerRouterScreen(),
         ],
       ),
       bottomNavigationBar: NetfiBottomNav(
