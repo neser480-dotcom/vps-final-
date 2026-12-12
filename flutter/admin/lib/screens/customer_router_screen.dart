@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import '../core/api_client.dart';
-import '../core/lang.dart';
 import '../core/tr.dart';
 import '../services/api_service.dart';
 import '../widgets/admin_scaffold.dart';
@@ -112,7 +111,7 @@ class _CustomerRouterScreenState extends State<CustomerRouterScreen> {
                     decoration: InputDecoration(labelText: tr('Company ID', 'Company ID'))),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
-                    value: deviceId, isExpanded: true,
+                    initialValue: deviceId, isExpanded: true,
                     decoration: InputDecoration(labelText: tr('Discovered Router', 'Discovered Router')),
                     items: found.map((d) {
                       final id = _routerText(d['id']);
@@ -146,10 +145,10 @@ class _CustomerRouterScreenState extends State<CustomerRouterScreen> {
                       child: ListView(shrinkWrap: true, children: customers.map((c) => ListTile(
                         dense: true,
                         title: Text(_routerText(c['name'])),
-                        subtitle: Text(_routerText(c['customer_id']) + ' · ' + _routerText(c['phone'])),
+                        subtitle: Text('${_routerText(c['customer_id'])} · ${_routerText(c['phone'])}'),
                         onTap: () => setDialog(() {
                           customerId = int.tryParse(c['id'].toString());
-                          customer.text = _routerText(c['name']) + ' · ' + _routerText(c['customer_id']);
+                          customer.text = '${_routerText(c['name'])} · ${_routerText(c['customer_id'])}';
                           customers = [];
                         }),
                       )).toList()),
@@ -279,12 +278,12 @@ class _CustomerRouterScreenState extends State<CustomerRouterScreen> {
                 Row(children: [
                   const Icon(Icons.router, color: Colors.blue),
                   const SizedBox(width: 8),
-                  Expanded(child: Text(_routerText(d['customer_name'], 'Customer #' + _routerText(d['customer_id'])), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
+                  Expanded(child: Text(_routerText(d['customer_name'], 'Customer #${_routerText(d['customer_id'])}'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
                   Chip(label: Text(_online(d) ? 'Online' : 'Offline'), backgroundColor: _online(d) ? Colors.green.shade50 : Colors.orange.shade50),
                 ]),
-                Text(_routerText(d['manufacturer'], 'Unknown') + ' · ' + _routerText(d['product_class'], 'Model unknown')),
-                Text(tr('Serial', 'Serial') + ': ' + _routerText(d['serial_number'], '-'), style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
-                Text(tr('Last Inform', 'Last Inform') + ': ' + _routerText(d['last_inform'], '-'), style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
+                Text('${_routerText(d['manufacturer'], 'Unknown')} · ${_routerText(d['product_class'], 'Model unknown')}'),
+                Text('${tr('Serial', 'Serial')}: ${_routerText(d['serial_number'], '-')}', style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
+                Text('${tr('Last Inform', 'Last Inform')}: ${_routerText(d['last_inform'], '-')}', style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
                 const SizedBox(height: 8),
                 Wrap(spacing: 8, runSpacing: 6, children: [
                   OutlinedButton.icon(onPressed: () async {
