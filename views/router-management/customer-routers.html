@@ -24,6 +24,11 @@
       <i class="fa-solid fa-circle-info"></i>
       <div><strong>গুরুত্বপূর্ণ:</strong> রাউটার ACS-এ অনলাইন থাকলেই কমান্ড কার্যকর হবে। Factory reset-এর পর ACS bootstrap মুছে গেলে বিকল্প সংযোগ ছাড়া দূর থেকে পুনরুদ্ধার সম্ভব নয়।</div>
     </section>
+    <section class="crm-stats" aria-label="Router status summary">
+      <article class="crm-stat"><span>Total linked routers</span><strong id="totalRouters">0</strong></article>
+      <article class="crm-stat"><span>ACS online</span><strong id="onlineRouters">0</strong></article>
+      <article class="crm-stat"><span>Offline / Unknown</span><strong id="offlineRouters">0</strong></article>
+    </section>
     <section class="crm-card mb-3" id="enrollPanel" hidden>
       <div class="crm-card-head"><div><h5>ACS Device Discovery & Enrollment</h5><small>শুধু Super Admin unassigned device আবিষ্কার ও ISP customer-এর সঙ্গে link করতে পারবেন।</small></div><button class="btn btn-outline-primary" id="discoverBtn"><i class="fa fa-radar me-1"></i> Discover ACS Devices</button></div>
       <div class="row g-2 mt-2">
@@ -34,7 +39,7 @@
       <div class="d-flex justify-content-end mt-3"><button class="btn btn-success" id="enrollBtn" disabled>Link Router to Customer</button></div>
     </section>
     <section class="crm-card">
-      <div class="crm-card-head crm-list-head"><div><h5>Managed Customer Routers</h5><small id="deviceCount">লোড হচ্ছে…</small></div><input id="routerSearch" class="form-control crm-search" placeholder="Customer / Model / Serial / Device ID"></div>
+      <div class="crm-card-head crm-list-head"><div><h5>Managed Customer Routers</h5><small id="deviceCount">লোড হচ্ছে…</small></div><div class="crm-filters"><select id="routerStatus" class="form-select" aria-label="Filter router status"><option value="all">All statuses</option><option value="online">ACS Online</option><option value="offline">Offline / Unknown</option></select><input id="routerSearch" class="form-control crm-search" placeholder="Customer / Model / Serial / Device ID"></div></div>
       <div class="table-responsive"><table class="table align-middle crm-table"><thead><tr><th>Customer</th><th>Manufacturer / Model</th><th>Serial / Device ID</th><th>Last Inform</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody id="routerRows"><tr><td colspan="6" class="text-center py-5 text-muted">Loading…</td></tr></tbody></table></div>
     </section>
     <div class="crm-footer">© IRFAN IT - 2026</div>
