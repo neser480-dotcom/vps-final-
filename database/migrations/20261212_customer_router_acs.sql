@@ -32,3 +32,15 @@ CREATE TABLE IF NOT EXISTS customer_router_audit (
   KEY idx_router_audit_company_device (company_id, router_device_id, created_at),
   KEY idx_router_audit_customer (company_id, customer_id, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS customer_router_consents (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  company_id BIGINT UNSIGNED NOT NULL,
+  customer_id BIGINT UNSIGNED NOT NULL,
+  consented_at DATETIME NULL,
+  revoked_at DATETIME NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_customer_router_consent (company_id, customer_id),
+  KEY idx_customer_router_consent_active (company_id, customer_id, revoked_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
