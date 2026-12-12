@@ -6,7 +6,7 @@ const ALLOWED_ROLES = new Set([
 const ADMIN_ROLES = new Set(['admin', 'companyadmin', 'owner']);
 
 function normalizeRole(role) {
-  return String(role || '').trim().toLowerCase().replace(/[\\s_-]+/g, '');
+  return String(role || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
 }
 
 function isAllowedRole(role) {
