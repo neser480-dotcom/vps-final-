@@ -5,7 +5,6 @@
   let csrfToken = '';
   let currentUser = null;
   let devices = [];
-  let discovered = [];
   let currentView = 'overview';
   let toastTimer = null;
 
@@ -48,45 +47,29 @@
     $('#loginView').hidden = true;
     $('#appView').hidden = false;
     $('#userName').textContent = user.displayName || user.username;
-    $('#userRole').textContent = user.isSuperAdmin ? 'Super Admin' : 'ISP Account';
+    $('#userRole').textContent = 'ISP Account';
     $('#userAvatar').textContent = (user.displayName || user.username || 'A').trim().charAt(0).toUpperCase();
-    $('#discoveryNav').hidden = !user.isSuperAdmin;
-    $('#companyBar').hidden = !user.isSuperAdmin;
     setView('overview');
     loadDevices();
   }
 
   function setView(view) {
-    if (view === 'discovery' && !currentUser?.isSuperAdmin) view = 'overview';
     currentView = view;
     document.querySelectorAll('.page-view').forEach(node => { node.hidden = node.id !== view + 'View'; });
     document.querySelectorAll('.nav-item').forEach(node => node.classList.toggle('active', node.dataset.view === view));
-    const names = { overview: ['Network Overview', 'OVERVIEW'], routers: ['Router Inventory', 'ROUTERS'], discovery: ['ACS Discovery', 'DISCOVERY'] };
+    const names = { overview: ['Network Overview', 'OVERVIEW'], routers: ['Router Inventory', 'ROUTERS'], setup: ['CWMP / TR-069 Setup', 'SETUP'] };
     $('#pageTitle').textContent = names[view][0];
     $('#pageCrumb').textContent = names[view][1];
     $('#sidebar').classList.remove('open');
-    if (view === 'discovery') loadDiscovery();
+    if (view === 'setup') loadSetup();
     if (view === 'routers') renderRouters();
   }
 
-  function companyQuery() {
-    if (!currentUser?.isSuperAdmin) return '';
-    const id = Number($('#companyId').value || 0);
-    return id > 0 ? '?company_id=' + encodeURIComponent(id) : '';
-  }
-
   async function loadDevices() {
-    if (currentUser?.isSuperAdmin && !Number($('#companyId').value || 0)) {
-      ['#totalCount', '#onlineCount', '#offlineCount', '#unknownCount'].forEach(selector => { $(selector).textContent = '—'; });
-      $('#recentRows').innerHTML = '<tr><td colspan="5" class="empty-cell">Enter a Company ID above to view that ISP\'s routers.</td></tr>';
-      $('#routerRows').innerHTML = '<tr><td colspan="6" class="empty-cell">Enter a Company ID above to view that ISP\'s routers.</td></tr>';
-      devices = [];
-      return;
-    }
     $('#recentRows').innerHTML = '<tr><td colspan="5" class="empty-cell">Loading router inventory…</td></tr>';
     $('#routerRows').innerHTML = '<tr><td colspan="6" class="empty-cell">Loading router inventory…</td></tr>';
     try {
-      const result = await api('/api/routers/devices' + companyQuery());
+      const result = await api('/api/routers/devices');
       devices = Array.isArray(result.devices) ? result.devices : [];
       const counts = devices.reduce((acc, item) => {
         const status = String(item.online_status || 'UNKNOWN').toUpperCase();
@@ -157,45 +140,13 @@
       </tr>`).join('') : '<tr><td colspan="6" class="empty-cell">No matching routers found.</td></tr>';
   }
 
-  async function loadDiscovery() {
-    if (!currentUser?.isSuperAdmin) return;
-    $('#discoveryRows').innerHTML = '<tr><td colspan="5" class="empty-cell">Loading ACS devices…</td></tr>';
+  async function loadSetup() {
     try {
-      const result = await api('/api/routers/discover');
-      discovered = Array.isArray(result.devices) ? result.devices : [];
-      $('#discoveryRows').innerHTML = discovered.length ? discovered.map(device => `
-        <tr><td><b>${escapeHtml(device.id)}</b></td><td>${escapeHtml([device.manufacturer, device.model_name || device.product_class].filter(Boolean).join(' / ') || 'Unknown')}</td><td>${escapeHtml(device.serial_number || '—')}</td><td>${escapeHtml(device.last_inform ? new Date(device.last_inform).toLocaleString() : 'Never')}</td><td>${escapeHtml(device.capabilities?.configuration || 'UNKNOWN')} <button class="action-button" data-enroll="${escapeHtml(device.id)}">Enroll</button></td></tr>`).join('') : '<tr><td colspan="5" class="empty-cell">No devices are currently registered with ACS.</td></tr>';
+      const result = await api('/api/routers/setup');
+      $('#acsUrl').textContent = result.acsUrl || 'https://acs.amaderbill.com:7547/';
     } catch (error) {
-      $('#discoveryRows').innerHTML = '<tr><td colspan="5" class="empty-cell">' + escapeHtml(error.message) + '</td></tr>';
+      notify(error.message);
     }
-  }
-
-
-  async function enrollDevice(deviceId) {
-    if (!currentUser?.isSuperAdmin) return;
-    const companyId = Number(window.prompt('Enter ISP Company ID to assign this router:') || 0);
-    if (!companyId) return;
-    const query = String(window.prompt('Search customer by name, phone or customer ID:') || '').trim();
-    if (query.length < 2) return notify('Enter at least 2 search characters.');
-    try {
-      const params = new URLSearchParams({ q: query, company_id: String(companyId) });
-      const result = await api('/api/routers/customers?' + params.toString());
-      const customers = Array.isArray(result.customers) ? result.customers : [];
-      if (!customers.length) return notify('No matching customer found in this company.');
-      const choices = customers.slice(0, 20).map((customer, index) =>
-        (index + 1) + '. ' + customer.name + ' · ' + (customer.phone || '') + ' · ID ' + customer.id
-      ).join('\n');
-      const selected = Number(window.prompt('Select customer number:\n' + choices) || 0);
-      const customer = customers[selected - 1];
-      if (!customer) return notify('No customer selected.');
-      await api('/api/routers/enroll', {
-        method: 'POST',
-        body: JSON.stringify({ company_id: companyId, customer_id: customer.id, genieacs_device_id: deviceId })
-      });
-      notify('Router linked to ' + customer.name + '.');
-      await loadDevices();
-      await loadDiscovery();
-    } catch (error) { notify(error.message); }
   }
 
   async function showRouter(id) {
@@ -293,8 +244,13 @@
   $('#routerRefresh').addEventListener('click', loadDevices);
   $('#routerSearch').addEventListener('input', renderRouters);
   $('#statusFilter').addEventListener('change', renderRouters);
-  $('#companyApply').addEventListener('click', loadDevices);
-  $('#discoverButton').addEventListener('click', loadDiscovery);
+  $('#setupRefresh').addEventListener('click', loadSetup);
+  $('#copyAcsUrl').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('#acsUrl').textContent.trim());
+      notify('ACS URL copied.');
+    } catch { notify('Copy failed. Please select and copy the ACS URL manually.'); }
+  });
   $('#menuButton').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
 
   document.addEventListener('click', event => {
@@ -302,12 +258,10 @@
     const refresh = event.target.closest('[data-refresh]');
     const history = event.target.closest('[data-history]');
     const config = event.target.closest('[data-config]');
-    const enroll = event.target.closest('[data-enroll]');
     if (detail) showRouter(Number(detail.dataset.detail));
     if (refresh) refreshDevice(Number(refresh.dataset.refresh));
     if (history) showHistory(Number(history.dataset.history));
     if (config) submitConfig(config.dataset.config, Number(config.dataset.id));
-    if (enroll) enrollDevice(enroll.dataset.enroll);
   });
 
   async function init() {
