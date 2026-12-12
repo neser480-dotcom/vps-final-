@@ -42,7 +42,7 @@ function classifyRouterCapabilities({ manufacturer = '', productClass = '', last
     vendor,
     modelFamily,
     discovery: lastInform ? 'ACS_IDENTIFIED' : identified ? 'IDENTITY_REPORTED' : 'IDENTITY_INCOMPLETE',
-    configuration: modelFamily ? 'ACS_CONFIG_CANDIDATE' : 'UNKNOWN',
+    configuration: identified ? 'PARAMETER_MAP_UNVERIFIED' : 'UNKNOWN',
     nativeWeb: tunnelReady ? 'NATIVE_WEB_READY' : 'UNSUPPORTED',
     factoryResetRecovery: 'NOT_GUARANTEED'
   };
@@ -58,10 +58,13 @@ function normalizeDevice(device) {
   const first = (...items) => items.find(item => item !== undefined && item !== null && String(item).trim() !== '');
   const normalized = {
     id: String(device && device._id || '').trim(),
-    manufacturer: String(first(deviceId._Manufacturer, value('InternetGatewayDevice.DeviceInfo.Manufacturer'), value('Device.DeviceInfo.Manufacturer'), '')).trim(),
-    oui: String(first(deviceId._OUI, value('InternetGatewayDevice.DeviceInfo.ManufacturerOUI'), value('Device.DeviceInfo.ManufacturerOUI'), '')).trim(),
-    productClass: String(first(deviceId._ProductClass, value('InternetGatewayDevice.DeviceInfo.ProductClass'), value('Device.DeviceInfo.ProductClass'), '')).trim(),
-    serialNumber: String(first(deviceId._SerialNumber, value('InternetGatewayDevice.DeviceInfo.SerialNumber'), value('Device.DeviceInfo.SerialNumber'), '')).trim(),
+    manufacturer: String(first(deviceId._Manufacturer, value('DeviceID.Manufacturer'), value('InternetGatewayDevice.DeviceInfo.Manufacturer'), value('Device.DeviceInfo.Manufacturer'), '')).trim(),
+    oui: String(first(deviceId._OUI, value('DeviceID.OUI'), value('InternetGatewayDevice.DeviceInfo.ManufacturerOUI'), value('Device.DeviceInfo.ManufacturerOUI'), '')).trim(),
+    productClass: String(first(deviceId._ProductClass, value('DeviceID.ProductClass'), value('InternetGatewayDevice.DeviceInfo.ProductClass'), value('Device.DeviceInfo.ProductClass'), '')).trim(),
+    serialNumber: String(first(deviceId._SerialNumber, value('DeviceID.SerialNumber'), value('InternetGatewayDevice.DeviceInfo.SerialNumber'), value('Device.DeviceInfo.SerialNumber'), '')).trim(),
+    modelName: String(first(value('InternetGatewayDevice.DeviceInfo.ModelName'), value('Device.DeviceInfo.ModelName'), '')).trim(),
+    hardwareVersion: String(first(value('InternetGatewayDevice.DeviceInfo.HardwareVersion'), value('Device.DeviceInfo.HardwareVersion'), '')).trim(),
+    softwareVersion: String(first(value('InternetGatewayDevice.DeviceInfo.SoftwareVersion'), value('Device.DeviceInfo.SoftwareVersion'), '')).trim(),
     lastInform: device && device._lastInform || null,
     tags: Array.isArray(device && device._tags) ? device._tags : []
   };
@@ -116,7 +119,13 @@ function createGenieAcsService({ fetchImpl = globalThis.fetch, env = process.env
       if (!Number.isInteger(limit) || limit < 1 || limit > 500) throw new Error('Device limit must be between 1 and 500.');
       const params = new URLSearchParams({
         query: JSON.stringify(query),
-        projection: '_id,_deviceId,_lastInform,_tags'
+        projection: [
+          '_id', '_deviceId', '_lastInform', '_tags',
+          'DeviceID.Manufacturer', 'DeviceID.OUI', 'DeviceID.ProductClass', 'DeviceID.SerialNumber',
+          'Device.DeviceInfo.ModelName', 'Device.DeviceInfo.HardwareVersion', 'Device.DeviceInfo.SoftwareVersion',
+          'InternetGatewayDevice.DeviceInfo.ModelName', 'InternetGatewayDevice.DeviceInfo.HardwareVersion',
+          'InternetGatewayDevice.DeviceInfo.SoftwareVersion'
+        ].join(',')
       });
       const rows = await request('/devices/?' + params.toString());
       if (!Array.isArray(rows)) throw new Error('GenieACS returned an invalid device list.');
