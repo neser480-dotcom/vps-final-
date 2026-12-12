@@ -243,7 +243,7 @@ async function refresh(req, res) {
       user.isSuperAdmin ? [id] : [id, user.companyId]
     );
     if (!rows.length) return fail(res, 404, 'Router not found or access denied.', 'ROUTER_NOT_FOUND');
-    const result = await acs.queueTask(rows[0].genieacs_device_id, { name: 'refreshObject', objectName: 'InternetGatewayDevice.' });
+    const result = await acs.queueTask(rows[0].genieacs_device_id, { name: 'refreshObject', objectName: '' });
     const taskId = result && (result._id || result.id) ? String(result._id || result.id).slice(0, 160) : null;
     await db.execute(
       'INSERT INTO customer_router_audit (company_id, customer_id, router_device_id, actor_user_id, action, task_id, result) VALUES (?, ?, ?, ?, ?, ?, ?)',
