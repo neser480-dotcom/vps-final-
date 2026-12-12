@@ -64,6 +64,9 @@ function getOnlineStatus(lastInform, now = Date.now()) {
 }
 
 function resolveWritableParameterPath(device, logicalName) {
+  if (device && device.writableParameterPaths && Object.prototype.hasOwnProperty.call(device.writableParameterPaths, logicalName)) {
+    return device.writableParameterPaths[logicalName] || null;
+  }
   const candidates = LOGICAL_PARAMETER_PATHS[logicalName];
   if (!candidates) return null;
   for (const path of candidates) {
