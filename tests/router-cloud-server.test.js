@@ -54,8 +54,8 @@ test('Router Cloud interface contains only router management surfaces', () => {
   const js = read('router-cloud/public/app.js');
   assert.match(html, /Router Inventory/);
   assert.match(html, /ACS Discovery/);
-  assert.match(html, /PPPoE settings/);
-  assert.match(html, /Wi-Fi settings/);
+  assert.match(js, /PPPoE settings/);
+  assert.match(js, /Wi-Fi settings/);
   assert.doesNotMatch(html, /Recharge|Invoice|Wallet|Payment Gateway|Monthly Bill/i);
   assert.doesNotMatch(js, /\/api\/billing|\/api\/payment|recharge/i);
 });
