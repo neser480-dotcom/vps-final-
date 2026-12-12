@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b3d">
+  <title>AmaderBill Router Cloud</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main id="loginView" class="login-shell" hidden>
+    <section class="login-art">
+      <div class="brand"><span class="brand-mark">A</span><span>AmaderBill <b>Router Cloud</b></span></div>
+      <div class="hero-copy">
+        <span class="eyebrow">NETWORK CONTROL CENTER</span>
+        <h1>আপনার সব রাউটার,<br><em>এক জায়গায় নিয়ন্ত্রণে।</em></h1>
+        <p>নিরাপদ রিমোট ম্যানেজমেন্ট। একাধিক ISP, আলাদা ডেটা, এক পরিষ্কার ড্যাশবোর্ড।</p>
+      </div>
+      <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+      <div class="network-card"><span class="pulse"></span><div><b>Router Cloud</b><small>Secure ACS connection</small></div><span class="network-state">READY</span></div>
+    </section>
+    <section class="login-panel">
+      <div class="login-card">
+        <div class="mobile-brand brand"><span class="brand-mark">A</span><span>AmaderBill <b>Router Cloud</b></span></div>
+        <span class="eyebrow">WELCOME BACK</span>
+        <h2>অ্যাকাউন্টে প্রবেশ করুন</h2>
+        <p class="muted">আপনার বিদ্যমান AmaderBill ইউজারনেম ও পাসওয়ার্ড ব্যবহার করুন।</p>
+        <form id="loginForm">
+          <label for="username">ইউজারনেম</label>
+          <input id="username" name="username" autocomplete="username" required maxlength="120" placeholder="আপনার AmaderBill ইউজারনেম">
+          <label for="password">পাসওয়ার্ড</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="1024" placeholder="আপনার পাসওয়ার্ড">
+          <button id="loginButton" class="primary-button" type="submit">Router Cloud-এ প্রবেশ করুন <span>→</span></button>
+          <p id="loginError" class="form-error" role="alert"></p>
+        </form>
+        <div class="secure-note"><span>▣</span> আপনার বিলিং অ্যাপের সেশন থেকে আলাদা নিরাপদ লগইন</div>
+      </div>
+      <footer>© IRFAN IT · AmaderBill Router Cloud</footer>
+    </section>
+  </main>
+
+  <div id="appView" class="app-shell" hidden>
+    <aside class="sidebar" id="sidebar">
+      <div class="brand sidebar-brand"><span class="brand-mark">A</span><span>AmaderBill <b>Router Cloud</b></span></div>
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span> Overview</button>
+      <button class="nav-item" data-view="routers"><span class="nav-icon">⌁</span> Router Inventory</button>
+      <button class="nav-item" data-view="discovery" id="discoveryNav" hidden><span class="nav-icon">⌕</span> ACS Discovery</button>
+      <div class="sidebar-bottom">
+        <div class="help-card"><span class="help-icon">✦</span><b>Router Cloud</b><small>শুধু রাউটার ম্যানেজমেন্ট। কোনো বিলিং বা রিচার্জ নয়।</small></div>
+        <button id="logoutButton" class="logout-button"><span>↪</span> Sign out</button>
+      </div>
+    </aside>
+
+    <section class="main-area">
+      <header class="topbar">
+        <button id="menuButton" class="menu-button" aria-label="Open navigation">☰</button>
+        <div><div class="crumb">ROUTER CLOUD <span>/</span> <b id="pageCrumb">OVERVIEW</b></div><h1 id="pageTitle">Network Overview</h1></div>
+        <div class="top-actions"><span class="secure-pill"><i></i> Secure session</span><div class="user-chip"><span class="avatar" id="userAvatar">A</span><span><b id="userName">Account</b><small id="userRole">ISP account</small></span></div></div>
+      </header>
+
+      <div class="content">
+        <section id="overviewView" class="page-view">
+          <div class="welcome-row"><div><span class="eyebrow">LIVE NETWORK SNAPSHOT</span><h2>আপনার নেটওয়ার্কের অবস্থা</h2><p class="muted">ACS-এ যুক্ত রাউটারগুলোর বর্তমান অবস্থা এক নজরে দেখুন।</p></div><button class="outline-button" id="overviewRefresh">↻ Refresh data</button></div>
+          <div id="companyBar" class="company-bar" hidden><label for="companyId">Company ID</label><input id="companyId" type="number" min="1" placeholder="Company ID"><button id="companyApply">Apply</button></div>
+          <div class="stat-grid">
+            <article class="stat-card stat-total"><div class="stat-head"><span>Total linked routers</span><span class="stat-icon">⌁</span></div><strong id="totalCount">—</strong><small>Registered in Router Cloud</small><div class="stat-line"></div></article>
+            <article class="stat-card stat-online"><div class="stat-head"><span>ACS Online</span><span class="stat-icon">◉</span></div><strong id="onlineCount">—</strong><small>Recently contacted ACS</small><div class="stat-line"></div></article>
+            <article class="stat-card stat-offline"><div class="stat-head"><span>Offline</span><span class="stat-icon">◌</span></div><strong id="offlineCount">—</strong><small>Last inform is overdue</small><div class="stat-line"></div></article>
+            <article class="stat-card stat-unknown"><div class="stat-head"><span>Unknown</span><span class="stat-icon">?</span></div><strong id="unknownCount">—</strong><small>Status not confirmed</small><div class="stat-line"></div></article>
+          </div>
+          <div class="section-heading"><div><span class="eyebrow">DEVICE MANAGEMENT</span><h3>Recently managed routers</h3></div><button class="text-button" data-open="routers">View inventory →</button></div>
+          <div class="table-card"><div class="table-scroll"><table><thead><tr><th>ROUTER / MODEL</th><th>CUSTOMER</th><th>STATUS</th><th>LAST INFORM</th><th></th></tr></thead><tbody id="recentRows"><tr><td colspan="5" class="empty-cell">Loading router inventory…</td></tr></tbody></table></div></div>
+        </section>
+
+        <section id="routersView" class="page-view" hidden>
+          <div class="welcome-row"><div><span class="eyebrow">YOUR CONNECTED DEVICES</span><h2>Router Inventory</h2><p class="muted">প্রতিটি রাউটারের ACS সংযোগ, মডেল ও ম্যানেজমেন্ট দেখুন।</p></div><button class="outline-button" id="routerRefresh">↻ Refresh</button></div>
+          <div class="filter-row"><div class="search-box"><span>⌕</span><input id="routerSearch" placeholder="Search customer, model, serial…" type="search"></div><select id="statusFilter"><option value="">All statuses</option><option value="ONLINE">Online</option><option value="OFFLINE">Offline</option><option value="UNKNOWN">Unknown</option></select></div>
+          <div class="table-card"><div class="table-scroll"><table><thead><tr><th>ROUTER / MODEL</th><th>CUSTOMER</th><th>PPPoE ID</th><th>STATUS</th><th>LAST INFORM</th><th>ACTIONS</th></tr></thead><tbody id="routerRows"><tr><td colspan="6" class="empty-cell">Loading router inventory…</td></tr></tbody></table></div></div>
+          <p class="footnote">Configuration actions are enabled only when the router is reachable and its writable parameter map is verified.</p>
+        </section>
+
+        <section id="discoveryView" class="page-view" hidden>
+          <div class="welcome-row"><div><span class="eyebrow">SUPER ADMIN ONLY</span><h2>ACS Device Discovery</h2><p class="muted">নতুন ACS ডিভাইস শনাক্ত করে নির্দিষ্ট ISP ও কাস্টমারের সঙ্গে যুক্ত করুন।</p></div><button class="primary-button compact" id="discoverButton">⌕ Discover devices</button></div>
+          <div class="notice-card"><b>Enrollment safety</b><span>শুধু unassigned ACS device এখানে দেখানো হবে। আগে থেকে যুক্ত ডিভাইস অন্য ISP-তে স্বয়ংক্রিয়ভাবে স্থানান্তর করা যাবে না।</span></div>
+          <div class="table-card"><div class="table-scroll"><table><thead><tr><th>DEVICE ID</th><th>MANUFACTURER / MODEL</th><th>SERIAL</th><th>LAST INFORM</th><th>CAPABILITY</th></tr></thead><tbody id="discoveryRows"><tr><td colspan="5" class="empty-cell">Discover devices to view ACS inventory.</td></tr></tbody></table></div></div>
+        </section>
+      </div>
+      <div id="toast" class="toast" role="status"></div>
+    </section>
+  </div>
+
+  <dialog id="routerDialog" class="router-dialog">
+    <form method="dialog" class="dialog-head"><div><span class="eyebrow">ROUTER DETAILS</span><h2 id="dialogTitle">Router</h2></div><button class="close-button" aria-label="Close">×</button></form>
+    <div id="dialogBody" class="dialog-body"></div>
+  </dialog>
+</body>
+</html>
