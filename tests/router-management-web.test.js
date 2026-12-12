@@ -38,3 +38,16 @@ test('web management UI uses server-verified online status and exposes router ac
     assert.match(js, new RegExp('data-action="' + action + '"'));
   }
 });
+
+test('router management labels have matching Bengali and English translations', () => {
+  const en = JSON.parse(read('public/lang/en.json'));
+  const bn = JSON.parse(read('public/lang/bn.json'));
+  const keys = ['customer_router_remote_management', 'total_linked_routers', 'acs_online',
+    'offline_unknown', 'acs_device_discovery_enrollment', 'company_id',
+    'discovered_router', 'discover_acs_devices', 'link_router_to_customer',
+    'managed_customer_routers', 'all_statuses', 'customer_model_serial_device_id'];
+  for (const key of keys) {
+    assert.ok(en[key], 'missing English label: ' + key);
+    assert.ok(bn[key], 'missing Bengali label: ' + key);
+  }
+});
