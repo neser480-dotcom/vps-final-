@@ -7,14 +7,6 @@ const acs = createGenieAcsService();
 const ROLE_ADMIN = new Set(['superadmin', 'admin', 'companyadmin', 'owner', 'manager']);
 
 function auth(req) {
-  if (req.principal) {
-    return {
-      userId: Number(req.principal.userId || 0),
-      companyId: Number(req.principal.companyId || 0),
-      isSuperAdmin: false,
-      allowed: Number(req.principal.companyId || 0) > 0
-    };
-  }
   const session = req.session || {};
   const webUser = req.user || {};
   const mobile = req.auth || {};
@@ -80,7 +72,6 @@ async function list(req, res) {
         hardware_version: live && live.hardwareVersion ? live.hardwareVersion : row.hardware_version,
         software_version: live && live.softwareVersion ? live.softwareVersion : row.software_version,
         last_inform: live && live.lastInform ? live.lastInform : row.last_inform,
-        pppoe_username: live && live.pppoeUsername ? live.pppoeUsername : null,
         acs_reachable: !!live,
         online_status: live ? live.onlineStatus : 'UNKNOWN',
         capabilities: live ? live.capabilities : {
@@ -89,7 +80,7 @@ async function list(req, res) {
         }
       };
     });
-    return res.json({ success: true, devices, warnings: req.routerCloudWarnings || [] });
+    return res.json({ success: true, devices });
   } catch (error) {
     console.error('[Customer Router] list failed:', error.message);
     return fail(res, 503, 'Unable to load managed routers.', 'ROUTER_LIST_FAILED');
