@@ -277,14 +277,34 @@ async function autoLinkCompanyRouters(companyId, actorUserId) {
        AND pppoe_username IS NOT NULL AND TRIM(pppoe_username) <> ''`,
     [companyId]
   );
-  if (!customers.length) return 0;
+  if (!customers.length) return { linked: 0, ambiguousUsernameCount: 0 };
+
+  // A PPPoE ID reused by another ISP cannot identify which tenant owns a shared-ACS device.
+  // Block those identities rather than allowing the first ISP to claim the router.
+  const usernames = [...new Set(customers.map(row => String(row.pppoe_username || '').trim().toLowerCase()).filter(Boolean))];
+  const ambiguousUsernames = new Set();
+  for (let offset = 0; offset < usernames.length; offset += 500) {
+    const batch = usernames.slice(offset, offset + 500);
+    const [ambiguousRows] = await db.execute(
+      `SELECT LOWER(TRIM(pppoe_username)) AS username
+       FROM customers
+       WHERE deleted_at IS NULL AND LOWER(TRIM(pppoe_username)) IN (${batch.map(() => '?').join(',')})
+       GROUP BY LOWER(TRIM(pppoe_username))
+       HAVING COUNT(DISTINCT company_id) > 1`,
+      batch
+    );
+    for (const row of ambiguousRows) ambiguousUsernames.add(row.username);
+  }
+  const safeCustomers = customers.filter(row => !ambiguousUsernames.has(String(row.pppoe_username || '').trim().toLowerCase()));
+  if (!safeCustomers.length) return { linked: 0, ambiguousUsernameCount: ambiguousUsernames.size };
+
   const allDevices = [];
   for (let skip = 0; ; skip += 500) {
     const batch = await acsService.listDevices({ limit: 500, skip });
     allDevices.push(...batch);
     if (batch.length < 500) break;
   }
-  const matches = matchAcsDevicesToCustomers(allDevices, customers);
+  const matches = matchAcsDevicesToCustomers(allDevices, safeCustomers);
   let linked = 0;
   for (const { device, customer } of matches) {
     const [existing] = await db.execute(
@@ -308,7 +328,7 @@ async function autoLinkCompanyRouters(companyId, actorUserId) {
       if (!error || error.code !== 'ER_DUP_ENTRY') throw error;
     }
   }
-  return linked;
+  return { linked, ambiguousUsernameCount: ambiguousUsernames.size };
 }
 
 routerApi.get('/setup', (req, res) => res.json({
@@ -318,9 +338,15 @@ routerApi.get('/setup', (req, res) => res.json({
 }));
 routerApi.get('/devices', requireRouterPermission('customer_list'), async (req, res) => {
   try {
-    await autoLinkCompanyRouters(req.principal.companyId, req.principal.userId);
+    const sync = await autoLinkCompanyRouters(req.principal.companyId, req.principal.userId);
+    if (sync.ambiguousUsernameCount) {
+      req.routerCloudWarnings = [
+        `${sync.ambiguousUsernameCount} PPPoE ID অন্য ISP account-এও আছে; ভুল router link ঠেকাতে সেগুলো Auto-Link করা হয়নি।`
+      ];
+    }
   } catch (error) {
     console.warn('[Router Cloud] automatic ACS discovery unavailable:', error.message);
+    req.routerCloudWarnings = ['ACS এখন পাওয়া যাচ্ছে না; আগে থেকে যুক্ত router-গুলো দেখানো হচ্ছে।'];
   }
   return routerController.list(req, res);
 });
