@@ -189,3 +189,39 @@ test('keeps detected writable paths available after ACS device normalization', (
   assert.equal(resolveWritableParameterPath(device, 'pppoe.username'), 'Device.PPP.Interface.2.Username');
   assert.equal(resolveWritableParameterPath(device, 'wifi.ssid'), 'Device.WiFi.SSID.1.SSID');
 });
+
+
+test('identifies supported TP-Link model families from the reported product class', () => {
+  const cases = [
+    ['Archer C6(EU)', 'Archer C6'],
+    ['Archer C64', 'Archer C64'],
+    ['Archer C24', 'Archer C24'],
+    ['TL-WR840N', 'TL-WR840N'],
+    ['TL-WR841N', 'TL-WR841N']
+  ];
+  for (const [productClass, expected] of cases) {
+    const result = classifyRouterCapabilities({ manufacturer: 'TP-Link', productClass });
+    assert.equal(result.vendor, 'tp-link');
+    assert.equal(result.modelFamily, expected, productClass);
+    assert.equal(result.configuration, 'PARAMETER_MAP_UNVERIFIED');
+  }
+});
+
+test('uses TR-181 model name when product class is generic and preserves reported firmware versions', () => {
+  const d = normalizeDevice({
+    _deviceId: { _Manufacturer: 'TP-Link', _ProductClass: 'Wireless Router' },
+    Device: { DeviceInfo: {
+      ModelName: { _value: 'Archer C64' },
+      HardwareVersion: { _value: 'V1.20' },
+      SoftwareVersion: { _value: '1.1.1 Build 20250101' }
+    } }
+  });
+  assert.equal(d.capabilities.modelFamily, 'Archer C64');
+  assert.equal(d.hardwareVersion, 'V1.20');
+  assert.equal(d.softwareVersion, '1.1.1 Build 20250101');
+});
+
+test('does not infer TP-Link model family from a partial or unrelated model string', () => {
+  assert.equal(classifyRouterCapabilities({ manufacturer: 'TP-Link', productClass: 'Archer C' }).modelFamily, null);
+  assert.equal(classifyRouterCapabilities({ manufacturer: 'TP-Link', productClass: 'C64 extender' }).modelFamily, null);
+});

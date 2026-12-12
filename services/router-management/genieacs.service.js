@@ -36,16 +36,36 @@ function getConfig(env = process.env) {
   return { baseUrl: url.toString().replace(/\/$/, ''), timeoutMs };
 }
 
-function classifyRouterCapabilities({ manufacturer = '', productClass = '', lastInform = null, tunnelReady = false } = {}) {
+function classifyRouterCapabilities({
+  manufacturer = '',
+  productClass = '',
+  modelName = '',
+  lastInform = null,
+  tunnelReady = false
+} = {}) {
   const vendorText = String(manufacturer).trim().toLowerCase();
-  const modelText = String(productClass).trim().toLowerCase();
+  const productText = String(productClass).trim();
+  const modelNameText = String(modelName).trim();
+  const modelText = [productText, modelNameText].filter(Boolean).join(' ').toLowerCase();
   const vendor = /tenda/.test(vendorText) ? 'tenda'
-    : /tp[- ]?link/.test(vendorText) ? 'tp-link'
+    : /tp[\s-]?link/.test(vendorText) ? 'tp-link'
       : /netis/.test(vendorText) ? 'netis'
-        : /d[- ]?link/.test(vendorText) ? 'd-link' : 'unknown';
+        : /d[\s-]?link/.test(vendorText) ? 'd-link' : 'unknown';
   let modelFamily = null;
-  if (vendor === 'tenda' && /(^|[^a-z0-9])f6([^a-z0-9]|$)/i.test(modelText)) modelFamily = 'F6';
-  const identified = vendor !== 'unknown' && Boolean(modelText);
+  if (vendor === 'tenda' && /(^|[^a-z0-9])f6([^a-z0-9]|$)/i.test(modelText)) {
+    modelFamily = 'F6';
+  } else if (vendor === 'tp-link') {
+    const tpLinkModels = [
+      [/\barcher[\s_-]*c6\b/i, 'Archer C6'],
+      [/\barcher[\s_-]*c64\b/i, 'Archer C64'],
+      [/\barcher[\s_-]*c24\b/i, 'Archer C24'],
+      [/\btl[\s_-]*wr[\s_-]*840n\b/i, 'TL-WR840N'],
+      [/\btl[\s_-]*wr[\s_-]*841n\b/i, 'TL-WR841N']
+    ];
+    const match = tpLinkModels.find(([pattern]) => pattern.test(modelText));
+    if (match) modelFamily = match[1];
+  }
+  const identified = vendor !== 'unknown' && Boolean(productText || modelNameText);
   return {
     vendor,
     modelFamily,
@@ -114,7 +134,10 @@ function normalizeDevice(device) {
   normalized.writableParameterPaths = Object.fromEntries(
     Object.keys(LOGICAL_PARAMETER_PATHS).map(name => [name, resolveWritableParameterPath(device, name)])
   );
-  normalized.capabilities = classifyRouterCapabilities(normalized);
+  normalized.capabilities = classifyRouterCapabilities({
+    ...normalized,
+    modelName: normalized.modelName
+  });
   return normalized;
 }
 
