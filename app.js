@@ -84,8 +84,6 @@ const areaRoutes =
 
 const routerRoutes =
     require("./routes/mikrotik/router");
-const customerRouterManagementRoutes =
-    require("./routes/router-management/customerRouter.routes");
 
 const dashboardRoutes =
     require("./routes/dashboard/dashboard.route");
@@ -739,12 +737,6 @@ app.use(
     routerRoutes
 );
 
-app.use(
-    "/api/customer-routers",
-    requireSoftwareBilling,
-    customerRouterManagementRoutes
-);
-
 
 /*
 |--------------------------------------------------------------------------
@@ -1261,30 +1253,6 @@ app.get(
     }
 );
 
-
-/*
-|--------------------------------------------------------------------------
-| MIKROTIK ROUTER MANAGER
-|--------------------------------------------------------------------------
-*/
-
-app.get(
-    "/customer-routers",
-    requireSoftwareBilling,
-    requireAuth,
-    requirePermission("customer_list"),
-    (req, res) => {
-        const role = String((req.user && req.user.role) || (req.session && req.session.role) || "")
-            .trim().toLowerCase().replace(/[\s_-]+/g, "");
-        if (!["superadmin", "admin", "companyadmin", "owner", "manager"].includes(role)) {
-            return res.status(403).send("Customer Router Management access denied.");
-        }
-        const page = path.join(__dirname, "views", "router-management", "customer-routers.html");
-        return res.sendFile(page, {
-            headers: { "Cache-Control": "no-store" }
-        });
-    }
-);
 
 app.get(
     "/mikrotik",
