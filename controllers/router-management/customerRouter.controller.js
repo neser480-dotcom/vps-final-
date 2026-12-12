@@ -11,7 +11,7 @@ function auth(req) {
   const webUser = req.user || {};
   const mobile = req.auth || {};
   const rawRole = mobile.role || webUser.role || session.role || '';
-  const role = String(rawRole).trim().toLowerCase().replace(/[\\s_-]+/g, '');
+  const role = String(rawRole).trim().toLowerCase().replace(/[\s_-]+/g, '');
   const mobileAdmin = mobile.type === 'admin';
   const userId = Number(mobile.userId || webUser.id || webUser.user_id || session.user_id || 0);
   const companyId = Number(mobile.companyId || webUser.company_id || session.company_id || 0);
