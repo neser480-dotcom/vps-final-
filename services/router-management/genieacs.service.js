@@ -4,11 +4,11 @@ const DEFAULT_NBI_URL = 'http://127.0.0.1:7557';
 const TASKS = new Set(['getParameterValues', 'refreshObject', 'setParameterValues']);
 const ONLINE_WINDOW_MS = 10 * 60 * 1000;
 const LOGICAL_PARAMETER_PATHS = {
-  'pppoe.username': ['Device.PPP.Interface.1.Username', 'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.Username'],
-  'pppoe.password': ['Device.PPP.Interface.1.Password', 'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.Password'],
-  'pppoe.enable': ['Device.PPP.Interface.1.Enable', 'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.Enable'],
-  'wifi.ssid': ['Device.WiFi.SSID.1.SSID', 'InternetGatewayDevice.LANDevice.1.WLANConfiguration.1.SSID'],
-  'wifi.password': ['Device.WiFi.AccessPoint.1.Security.KeyPassphrase', 'InternetGatewayDevice.LANDevice.1.WLANConfiguration.1.PreSharedKey.1.PreSharedKey']
+  'pppoe.username': ['Device.PPP.Interface.*.Username', 'InternetGatewayDevice.WANDevice.*.WANConnectionDevice.*.WANPPPConnection.*.Username'],
+  'pppoe.password': ['Device.PPP.Interface.*.Password', 'InternetGatewayDevice.WANDevice.*.WANConnectionDevice.*.WANPPPConnection.*.Password'],
+  'pppoe.enable': ['Device.PPP.Interface.*.Enable', 'InternetGatewayDevice.WANDevice.*.WANConnectionDevice.*.WANPPPConnection.*.Enable'],
+  'wifi.ssid': ['Device.WiFi.SSID.*.SSID', 'InternetGatewayDevice.LANDevice.*.WLANConfiguration.*.SSID'],
+  'wifi.password': ['Device.WiFi.AccessPoint.*.Security.KeyPassphrase', 'InternetGatewayDevice.LANDevice.*.WLANConfiguration.*.PreSharedKey.*.PreSharedKey']
 };
 const WRITABLE_PATHS = [
   /^Device\.PPP\.Interface\.\d+\.(?:Enable|Username|Password)$/,
@@ -69,9 +69,23 @@ function resolveWritableParameterPath(device, logicalName) {
   }
   const candidates = LOGICAL_PARAMETER_PATHS[logicalName];
   if (!candidates) return null;
-  for (const path of candidates) {
-    const found = path.split('.').reduce((node, key) => node && node[key], device);
-    if (found !== undefined && found !== null) return path;
+  for (const template of candidates) {
+    const segments = template.split('.');
+    const walk = (node, index, resolved) => {
+      if (node === undefined || node === null) return null;
+      if (index === segments.length) return resolved.join('.');
+      const segment = segments[index];
+      if (segment === '*') {
+        for (const key of Object.keys(node).filter(key => /^\\d+$/.test(key)).sort((a, b) => Number(a) - Number(b))) {
+          const found = walk(node[key], index + 1, [...resolved, key]);
+          if (found) return found;
+        }
+        return null;
+      }
+      return walk(node[segment], index + 1, [...resolved, segment]);
+    };
+    const found = walk(device, 0, []);
+    if (found) return found;
   }
   return null;
 }
@@ -157,11 +171,11 @@ function createGenieAcsService({ fetchImpl = globalThis.fetch, env = process.env
           'Device.DeviceInfo.ModelName', 'Device.DeviceInfo.HardwareVersion', 'Device.DeviceInfo.SoftwareVersion',
           'InternetGatewayDevice.DeviceInfo.ModelName', 'InternetGatewayDevice.DeviceInfo.HardwareVersion',
           'InternetGatewayDevice.DeviceInfo.SoftwareVersion',
-          'Device.PPP.Interface.1.Username', 'Device.PPP.Interface.1.Password', 'Device.PPP.Interface.1.Enable',
-          'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.Username',
+          'Device.PPP.Interface', 'Device.PPP.Interface.1.Username', 'Device.PPP.Interface.1.Password', 'Device.PPP.Interface.1.Enable',
+          'InternetGatewayDevice.WANDevice', 'InternetGatewayDevice.LANDevice',\n          'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.Username',
           'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.Password',
           'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.Enable',
-          'Device.WiFi.SSID.1.SSID', 'Device.WiFi.AccessPoint.1.Security.KeyPassphrase',
+          'Device.WiFi.SSID', 'Device.WiFi.AccessPoint', 'Device.WiFi.SSID.1.SSID', 'Device.WiFi.AccessPoint.1.Security.KeyPassphrase',
           'InternetGatewayDevice.LANDevice.1.WLANConfiguration.1.SSID',
           'InternetGatewayDevice.LANDevice.1.WLANConfiguration.1.PreSharedKey.1.PreSharedKey'
         ].join(',')
