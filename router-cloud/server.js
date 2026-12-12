@@ -16,6 +16,7 @@ const routerController = require('../controllers/router-management/customerRoute
 const { createGenieAcsService } = require('../services/router-management/genieacs.service');
 const acsService = createGenieAcsService();
 const { buildPrincipal, isAdminRole } = require('./auth');
+const { matchAcsDevicesToCustomers } = require('./auto-link');
 
 const app = express();
 const PORT = Number(process.env.ROUTER_CLOUD_PORT || 3100);
@@ -64,7 +65,7 @@ const sessionStore = new MySQLStore({
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'ispbilling',
-  tableName: 'router_cloud_sessions',
+  schema: { tableName: 'router_cloud_sessions' },
   createDatabaseTable: false,
   clearExpired: true,
   checkExpirationInterval: 15 * 60 * 1000,
@@ -170,13 +171,6 @@ function requireRouterPermission(permissionKey) {
   };
 }
 
-function requireSuperAdmin(req, res, next) {
-  if (!req.principal || !req.principal.isSuperAdmin) {
-    return res.status(403).json({ success: false, code: 'SUPER_ADMIN_REQUIRED', message: 'Only Super Admin can discover or enroll unassigned routers.' });
-  }
-  next();
-}
-
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
@@ -208,7 +202,6 @@ app.get('/api/session', async (req, res) => {
         displayName: principal.displayName,
         role: principal.role,
         companyId: principal.companyId,
-        isSuperAdmin: principal.isSuperAdmin
       }
     });
   } catch (error) {
@@ -259,7 +252,6 @@ app.post('/api/login', loginLimiter, requireCsrf, async (req, res) => {
         displayName: principal.displayName,
         role: principal.role,
         companyId: principal.companyId,
-        isSuperAdmin: principal.isSuperAdmin
       }
     });
   } catch (error) {
@@ -278,33 +270,60 @@ app.post('/api/logout', requireRouterAuth, requireCsrf, (req, res) => {
 
 const routerApi = express.Router();
 routerApi.use(requireRouterAuth);
-routerApi.get('/devices', requireRouterPermission('customer_list'), routerController.list);
-routerApi.get('/customers', requireRouterPermission('customer_list'), routerController.searchCustomers);
-routerApi.get('/discover', requireSuperAdmin, async (req, res) => {
-  try {
-    const devices = await acsService.listDevices({ limit: 500 });
-    const ids = devices.map(device => device.id).filter(Boolean);
-    let linkedIds = new Set();
-    if (ids.length) {
-      const [linked] = await db.execute(
-        'SELECT genieacs_device_id FROM customer_router_devices WHERE genieacs_device_id IN (' + ids.map(() => '?').join(',') + ')',
-        ids
-      );
-      linkedIds = new Set(linked.map(row => row.genieacs_device_id));
-    }
-    const unassigned = devices.filter(device => !linkedIds.has(device.id));
-    return res.json({ success: true, devices: unassigned.map(device => ({
-      id: device.id, manufacturer: device.manufacturer, product_class: device.productClass,
-      model_name: device.modelName, hardware_version: device.hardwareVersion,
-      software_version: device.softwareVersion, serial_number: device.serialNumber,
-      last_inform: device.lastInform, capabilities: device.capabilities
-    })) });
-  } catch (error) {
-    console.error('[Router Cloud] ACS discovery failed:', error.message);
-    return res.status(503).json({ success: false, code: 'ACS_DISCOVERY_FAILED', message: 'Unable to discover ACS devices right now.' });
+async function autoLinkCompanyRouters(companyId, actorUserId) {
+  const [customers] = await db.execute(
+    `SELECT id, pppoe_username FROM customers
+     WHERE company_id = ? AND deleted_at IS NULL
+       AND pppoe_username IS NOT NULL AND TRIM(pppoe_username) <> ''`,
+    [companyId]
+  );
+  if (!customers.length) return 0;
+  const allDevices = [];
+  for (let skip = 0; ; skip += 500) {
+    const batch = await acsService.listDevices({ limit: 500, skip });
+    allDevices.push(...batch);
+    if (batch.length < 500) break;
   }
+  const matches = matchAcsDevicesToCustomers(allDevices, customers);
+  let linked = 0;
+  for (const { device, customer } of matches) {
+    const [existing] = await db.execute(
+      'SELECT company_id, customer_id FROM customer_router_devices WHERE genieacs_device_id = ? LIMIT 1',
+      [device.id]
+    );
+    if (existing.length) continue;
+    try {
+      await db.execute(
+        `INSERT INTO customer_router_devices
+         (company_id, customer_id, genieacs_device_id, manufacturer, oui, product_class, model_name,
+          hardware_version, software_version, serial_number, last_inform, enrolled_by)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [companyId, customer.id, device.id, device.manufacturer || null, device.oui || null,
+          device.productClass || null, device.modelName || null, device.hardwareVersion || null,
+          device.softwareVersion || null, device.serialNumber || null,
+          device.lastInform ? new Date(device.lastInform) : null, actorUserId || null]
+      );
+      linked += 1;
+    } catch (error) {
+      if (!error || error.code !== 'ER_DUP_ENTRY') throw error;
+    }
+  }
+  return linked;
+}
+
+routerApi.get('/setup', (req, res) => res.json({
+  success: true,
+  acsUrl: process.env.GENIEACS_CWMP_URL || 'https://acs.amaderbill.com:7547/',
+  protocol: 'CWMP / TR-069'
+}));
+routerApi.get('/devices', requireRouterPermission('customer_list'), async (req, res) => {
+  try {
+    await autoLinkCompanyRouters(req.principal.companyId, req.principal.userId);
+  } catch (error) {
+    console.warn('[Router Cloud] automatic ACS discovery unavailable:', error.message);
+  }
+  return routerController.list(req, res);
 });
-routerApi.post('/enroll', requireCsrf, requireSuperAdmin, routerController.enroll);
 routerApi.post('/devices/:id/pppoe', requireCsrf, requireRouterPermission('customer_router_manage'), routerController.setPppoe);
 routerApi.post('/devices/:id/wifi', requireCsrf, requireRouterPermission('customer_router_manage'), routerController.setWifi);
 routerApi.post('/devices/:id/refresh', requireCsrf, requireRouterPermission('customer_router_manage'), routerController.refresh);
