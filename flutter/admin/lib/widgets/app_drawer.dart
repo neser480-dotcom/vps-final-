@@ -92,6 +92,7 @@ class _AppDrawerState extends State<AppDrawer> {
       _Entry('onu', 'ONU List', Icons.play_arrow, 'ONU তালিকা'),
     ], bn: 'OLT', triangle: true),
     _Entry('mikrotik', 'MikroTik', Icons.router, 'MikroTik'),
+    _Entry('customer_routers', 'Customer Routers', Icons.router_outlined, 'গ্রাহকের রাউটার'),
     _MenuGroup('Monitoring', Icons.monitor_heart, [
       _Entry('olt_monitor', 'OLT Monitor', Icons.play_arrow, 'OLT মনিটর'),
       _Entry('interface_monitor', 'Interface Monitor', Icons.play_arrow,
@@ -156,6 +157,7 @@ class _AppDrawerState extends State<AppDrawer> {
     ]),
     _MenuGroup('Network', Icons.lan, [
       _Entry('mikrotik', 'MikroTik', Icons.router),
+      _Entry('customer_routers', 'Customer Routers', Icons.router_outlined),
       _Entry('olt', 'OLT List', Icons.dns),
       _Entry('onu', 'ONU List', Icons.account_tree),
       _Entry('olt_monitor', 'OLT Monitor', Icons.monitor_heart),
