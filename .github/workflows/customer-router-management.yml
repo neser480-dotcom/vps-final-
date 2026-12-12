@@ -10,6 +10,8 @@ on:
       - 'tests/router-management-*.test.js'
       - 'flutter/admin/**'
       - 'public/assets/js/customer-router-management.js'
+      - 'public/assets/css/customer-router-management.css'
+      - 'public/partials/sidebar.html'
       - 'views/router-management/**'
       - '.github/workflows/customer-router-management.yml'
   push:
