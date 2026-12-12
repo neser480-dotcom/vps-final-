@@ -169,4 +169,25 @@ class ApiService {
         final r = await ApiClient.dio.get('/customer/pay/status/$transactionId');
         return PayStatus.fromJson(Map<String, dynamic>.from(r.data));
       });
+
+  static Future<Map<String, dynamic>> customerRouters() => _run(() async {
+    final r = await ApiClient.dio.get('/customer/routers');
+    return Map<String, dynamic>.from(r.data);
+  });
+
+  static Future<void> acceptRouterManagementConsent() => _run(() async {
+    await ApiClient.dio.post('/customer/routers/consent', data: {'accept': true});
+  });
+
+  static Future<void> revokeRouterManagementConsent() => _run(() async {
+    await ApiClient.dio.delete('/customer/routers/consent');
+  });
+
+  static Future<Map<String, dynamic>> updateCustomerRouterWifi(int id, String ssid, String password) => _run(() async {
+    final r = await ApiClient.dio.post('/customer/routers/$id/wifi', data: {
+      'ssid': ssid, 'password': password,
+    });
+    return Map<String, dynamic>.from(r.data);
+  });
+
 }
