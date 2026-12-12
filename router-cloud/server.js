@@ -12,7 +12,7 @@ const rateLimitModule = require('express-rate-limit');
 const rateLimit = rateLimitModule.rateLimit || rateLimitModule;
 
 const db = require('../config/database');
-const routerController = require('../controllers/router-management/customerRouter.controller');
+const routerController = require('../controllers/router-management/customerRouter.controller');\nconst { createGenieAcsService } = require('../services/router-management/genieacs.service');\nconst acsService = createGenieAcsService();
 const { buildPrincipal, isAdminRole } = require('./auth');
 
 const app = express();
@@ -271,7 +271,7 @@ const routerApi = express.Router();
 routerApi.use(requireRouterAuth);
 routerApi.get('/devices', requireRouterPermission('customer_list'), routerController.list);
 routerApi.get('/customers', requireRouterPermission('customer_list'), routerController.searchCustomers);
-routerApi.get('/discover', requireSuperAdmin, routerController.discover);
+routerApi.get('/discover', requireSuperAdmin, async (req, res) => {\n  try {\n    const devices = await acsService.listDevices({ limit: 500 });\n    const ids = devices.map(device => device.id).filter(Boolean);\n    let linkedIds = new Set();\n    if (ids.length) {\n      const [linked] = await db.execute(\n        'SELECT genieacs_device_id FROM customer_router_devices WHERE genieacs_device_id IN (?)',\n        [ids]\n      );\n      linkedIds = new Set(linked.map(row => row.genieacs_device_id));\n    }\n    const unassigned = devices.filter(device => !linkedIds.has(device.id));\n    return res.json({ success: true, devices: unassigned.map(device => ({\n      id: device.id, manufacturer: device.manufacturer, product_class: device.productClass,\n      model_name: device.modelName, hardware_version: device.hardwareVersion,\n      software_version: device.softwareVersion, serial_number: device.serialNumber,\n      last_inform: device.lastInform, capabilities: device.capabilities\n    })) });\n  } catch (error) {\n    console.error('[Router Cloud] ACS discovery failed:', error.message);\n    return res.status(503).json({ success: false, code: 'ACS_DISCOVERY_FAILED', message: 'Unable to discover ACS devices right now.' });\n  }\n});
 routerApi.post('/enroll', requireCsrf, requireSuperAdmin, routerController.enroll);
 routerApi.post('/devices/:id/pppoe', requireCsrf, requireRouterPermission('customer_router_manage'), routerController.setPppoe);
 routerApi.post('/devices/:id/wifi', requireCsrf, requireRouterPermission('customer_router_manage'), routerController.setWifi);
