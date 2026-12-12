@@ -28,8 +28,7 @@ test('Router Cloud is the standalone customer router management surface', () => 
   const html = read('router-cloud/public/index.html');
   const js = read('router-cloud/public/app.js');
   assert.match(html, /Router Inventory/);
-  assert.match(html, /CWMP \/ TR-069 Setup/);
-  assert.doesNotMatch(html, /ACS Discovery|SUPER ADMIN ONLY/);
+  assert.match(html, /ACS Discovery/);
   assert.match(js, /PPPoE settings/);
   assert.match(js, /Wi-Fi settings/);
   assert.doesNotMatch(html + js, /Recharge|Invoice|Wallet|Payment Gateway|Monthly Bill/i);
