@@ -1274,4 +1274,43 @@ class ApiService {
     return Map<String,dynamic>.from(r.data);
   });
 
+
+  // TR-069 customer CPE remote management (GenieACS).
+  static Future<List<Map<String, dynamic>>> customerRouterDevices({int? companyId}) => _run(() async {
+    final r = await ApiClient.dio.get('/admin/routers/devices',
+      queryParameters: companyId == null ? null : {'company_id': companyId});
+    return _list(r.data['devices'] ?? []);
+  });
+  static Future<List<Map<String, dynamic>>> discoverCustomerRouters() => _run(() async {
+    final r = await ApiClient.dio.get('/admin/routers/discover');
+    return _list(r.data['devices'] ?? []);
+  });
+  static Future<List<Map<String, dynamic>>> searchRouterCustomers(String q, {int? companyId}) => _run(() async {
+    final r = await ApiClient.dio.get('/admin/routers/customers', queryParameters: {
+      'q': q, 'company_id': ?companyId,
+    });
+    return _list(r.data['customers'] ?? []);
+  });
+  static Future<void> enrollCustomerRouter({required int companyId, required int customerId, required String deviceId}) => _run(() async {
+    await ApiClient.dio.post('/admin/routers/enroll', data: {
+      'company_id': companyId, 'customer_id': customerId, 'genieacs_device_id': deviceId,
+    });
+  });
+  static Future<Map<String, dynamic>> setCustomerRouterPppoe(int id, String username, String password) => _run(() async {
+    final r = await ApiClient.dio.post('/admin/routers/devices/$id/pppoe', data: {'username': username, 'password': password});
+    return Map<String, dynamic>.from(r.data);
+  });
+  static Future<Map<String, dynamic>> setCustomerRouterWifi(int id, String ssid, String password) => _run(() async {
+    final r = await ApiClient.dio.post('/admin/routers/devices/$id/wifi', data: {'ssid': ssid, 'password': password});
+    return Map<String, dynamic>.from(r.data);
+  });
+  static Future<Map<String, dynamic>> refreshCustomerRouter(int id) => _run(() async {
+    final r = await ApiClient.dio.post('/admin/routers/devices/$id/refresh');
+    return Map<String, dynamic>.from(r.data);
+  });
+  static Future<List<Map<String, dynamic>>> customerRouterHistory(int id) => _run(() async {
+    final r = await ApiClient.dio.get('/admin/routers/devices/$id/history');
+    return _list(r.data['history'] ?? []);
+  });
+
 }

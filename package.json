@@ -18,7 +18,8 @@
     "migrate:payment": "node scripts/migrate-payment.js",
     "test:customer-auto-expire": "node --test tests/customer-auto-expire-safety.test.js",
     "test:mikrotik-router-lock": "node --test tests/mikrotik-router-mutation-lock.test.js",
-    "test:monthly-customer-catchup": "node --test tests/monthly-customer-catchup.test.js"
+    "test:monthly-customer-catchup": "node --test tests/monthly-customer-catchup.test.js",
+    "test:router-management": "node --test tests/router-management-genieacs.test.js tests/router-management-web.test.js"
   },
   "keywords": [],
   "author": "",

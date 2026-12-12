@@ -1,0 +1,71 @@
+name: Customer Router Remote Management Checks
+
+on:
+  pull_request:
+    paths:
+      - 'services/router-management/**'
+      - 'controllers/router-management/**'
+      - 'routes/router-management/**'
+      - 'routes/mobile/adminRouterManagement.js'
+      - 'tests/router-management-*.test.js'
+      - 'flutter/admin/**'
+      - 'public/assets/js/customer-router-management.js'
+      - 'public/assets/css/customer-router-management.css'
+      - 'public/partials/sidebar.html'
+      - 'public/lang/en.json'
+      - 'public/lang/bn.json'
+      - 'views/router-management/**'
+      - '.github/workflows/customer-router-management.yml'
+  push:
+    branches:
+      - main
+      - feature/universal-router-acs-foundation
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run test:router-management
+      - run: |
+          node --check services/router-management/genieacs.service.js
+          node --check controllers/router-management/customerRouter.controller.js
+          node --check routes/router-management/customerRouter.routes.js
+          node --check routes/mobile/adminRouterManagement.js
+          node --check routes/mobile/customer.js
+          node --check public/assets/js/customer-router-management.js
+
+  flutter-admin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - working-directory: flutter/admin
+        run: flutter pub get
+      - working-directory: flutter/admin
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - working-directory: flutter/admin
+        run: flutter test
+
+  flutter-customer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - working-directory: flutter/customer
+        run: flutter pub get
+      - working-directory: flutter/customer
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings lib/screens/customer_router_screen.dart lib/services/api_service.dart lib/screens/home_shell.dart lib/widgets/page_scaffold.dart
+      - working-directory: flutter/customer
+        run: flutter test test/widget_test.dart

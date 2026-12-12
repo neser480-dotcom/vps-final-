@@ -25,6 +25,7 @@ class AdminScaffold extends StatelessWidget {
     'employee': 'কর্মচারী',
     'salary': 'বেতন',
     'mikrotik': 'MikroTik রাউটারসমূহ',
+    'customer_routers': 'গ্রাহকের রাউটার',
     'olt': 'OLT তালিকা',
     'onu': 'ONU তালিকা',
     'olt_monitor': 'OLT মনিটর',

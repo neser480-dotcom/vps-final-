@@ -6,7 +6,8 @@ const router = express.Router();
 router.use((req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
 router.use("/auth", require("./auth"));
 router.use("/customer", require("./customer"));
-router.use("/admin", require("./admin"));               // Billing-গেট এখানেই প্রযোজ্য (সব /admin/* এর আগে)
+router.use("/admin", require("./admin"));
+router.use("/admin", require("./adminRouterManagement"));               // Billing-গেট এখানেই প্রযোজ্য (সব /admin/* এর আগে)
 router.use("/admin", require("./adminStaffReports"));
 router.use("/admin", require("./adminWebModules"));
 router.use("/admin", require("./adminRecharge"));
