@@ -89,7 +89,7 @@ function normalizeDevice(device) {
     serialNumber: String(first(deviceId._SerialNumber, value('DeviceID.SerialNumber'), value('InternetGatewayDevice.DeviceInfo.SerialNumber'), value('Device.DeviceInfo.SerialNumber'), '')).trim(),
     modelName: String(first(value('InternetGatewayDevice.DeviceInfo.ModelName'), value('Device.DeviceInfo.ModelName'), '')).trim(),
     hardwareVersion: String(first(value('InternetGatewayDevice.DeviceInfo.HardwareVersion'), value('Device.DeviceInfo.HardwareVersion'), '')).trim(),
-    softwareVersion: String(first(value('InternetGatewayDevice.DeviceInfo.SoftwareVersion',\n          'Device.PPP.Interface.1.Username', 'Device.PPP.Interface.1.Password', 'Device.PPP.Interface.1.Enable',\n          'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.Username',\n          'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.Password',\n          'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.Enable',\n          'Device.WiFi.SSID.1.SSID', 'Device.WiFi.AccessPoint.1.Security.KeyPassphrase',\n          'InternetGatewayDevice.LANDevice.1.WLANConfiguration.1.SSID',\n          'InternetGatewayDevice.LANDevice.1.WLANConfiguration.1.PreSharedKey.1.PreSharedKey'), value('Device.DeviceInfo.SoftwareVersion'), '')).trim(),
+    softwareVersion: String(first(value('InternetGatewayDevice.DeviceInfo.SoftwareVersion'), value('Device.DeviceInfo.SoftwareVersion'), '')).trim(),
     lastInform: device && device._lastInform || null,
     tags: Array.isArray(device && device._tags) ? device._tags : []
   };
@@ -149,7 +149,14 @@ function createGenieAcsService({ fetchImpl = globalThis.fetch, env = process.env
           'DeviceID.Manufacturer', 'DeviceID.OUI', 'DeviceID.ProductClass', 'DeviceID.SerialNumber',
           'Device.DeviceInfo.ModelName', 'Device.DeviceInfo.HardwareVersion', 'Device.DeviceInfo.SoftwareVersion',
           'InternetGatewayDevice.DeviceInfo.ModelName', 'InternetGatewayDevice.DeviceInfo.HardwareVersion',
-          'InternetGatewayDevice.DeviceInfo.SoftwareVersion'
+          'InternetGatewayDevice.DeviceInfo.SoftwareVersion',
+          'Device.PPP.Interface.1.Username', 'Device.PPP.Interface.1.Password', 'Device.PPP.Interface.1.Enable',
+          'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.Username',
+          'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.Password',
+          'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.Enable',
+          'Device.WiFi.SSID.1.SSID', 'Device.WiFi.AccessPoint.1.Security.KeyPassphrase',
+          'InternetGatewayDevice.LANDevice.1.WLANConfiguration.1.SSID',
+          'InternetGatewayDevice.LANDevice.1.WLANConfiguration.1.PreSharedKey.1.PreSharedKey'
         ].join(',')
       });
       const rows = await request('/devices/?' + params.toString());
