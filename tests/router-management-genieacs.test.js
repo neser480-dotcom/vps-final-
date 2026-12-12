@@ -10,6 +10,8 @@ test('normalizes device identity reported by TR-069', () => {
   assert.equal(d.manufacturer, 'TP-Link');
   assert.equal(d.productClass, 'Archer C6');
   assert.equal(d.serialNumber, 'SN1');
+  assert.equal(d.hardwareVersion, '');
+  assert.equal(d.softwareVersion, '');
   assert.deepEqual(d.tags, ['company-33']);
 });
 
@@ -75,7 +77,7 @@ test('detects Tenda F6 automatically without claiming unsupported native web acc
   assert.equal(result.vendor, 'tenda');
   assert.equal(result.modelFamily, 'F6');
   assert.equal(result.discovery, 'ACS_IDENTIFIED');
-  assert.equal(result.configuration, 'ACS_CONFIG_CANDIDATE');
+  assert.equal(result.configuration, 'PARAMETER_MAP_UNVERIFIED');
   assert.equal(result.nativeWeb, 'UNSUPPORTED');
   assert.equal(result.factoryResetRecovery, 'NOT_GUARANTEED');
 });
@@ -90,4 +92,37 @@ test('normalizes capability classification with discovered ACS identity', () => 
   const result = normalizeDevice({ _id: 'tenda-f6-sn', _deviceId: { _Manufacturer: 'Tenda', _ProductClass: 'F6' }, _lastInform: '2026-12-12T04:00:00.000Z' });
   assert.equal(result.capabilities.nativeWeb, 'UNSUPPORTED');
   assert.equal(result.capabilities.modelFamily, 'F6');
+});
+
+test('normalizes model name, hardware and software versions from TR-098 and TR-181', () => {
+  const d = normalizeDevice({
+    _deviceId: { _Manufacturer: 'Tenda', _ProductClass: 'F6' },
+    Device: { DeviceInfo: {
+      ModelName: { _value: 'F6' }, HardwareVersion: { _value: 'V4.0' }, SoftwareVersion: { _value: 'V12.01.01.XX' }
+    } }
+  });
+  assert.equal(d.modelName, 'F6');
+  assert.equal(d.hardwareVersion, 'V4.0');
+  assert.equal(d.softwareVersion, 'V12.01.01.XX');
+});
+
+test('requests standard GenieACS DeviceID and firmware identity projection', async () => {
+  let url;
+  const service = createGenieAcsService({ env, fetchImpl: async requestUrl => {
+    url = new URL(requestUrl);
+    return { ok: true, status: 200, text: async () => '[]' };
+  }});
+  await service.listDevices();
+  const projection = url.searchParams.get('projection').split(',');
+  for (const path of ['DeviceID.Manufacturer', 'DeviceID.ProductClass', 'DeviceID.SerialNumber',
+    'Device.DeviceInfo.ModelName', 'Device.DeviceInfo.HardwareVersion', 'Device.DeviceInfo.SoftwareVersion',
+    'InternetGatewayDevice.DeviceInfo.ModelName', 'InternetGatewayDevice.DeviceInfo.HardwareVersion',
+    'InternetGatewayDevice.DeviceInfo.SoftwareVersion']) assert.ok(projection.includes(path), path);
+});
+
+test('does not claim ACS write support merely from identifying a Tenda F6', () => {
+  const result = classifyRouterCapabilities({ manufacturer: 'Tenda', productClass: 'F6', lastInform: '2026-12-12T04:00:00.000Z' });
+  assert.equal(result.modelFamily, 'F6');
+  assert.equal(result.configuration, 'PARAMETER_MAP_UNVERIFIED');
+  assert.equal(result.nativeWeb, 'UNSUPPORTED');
 });
