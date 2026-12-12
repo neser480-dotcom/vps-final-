@@ -12,6 +12,8 @@ on:
       - 'public/assets/js/customer-router-management.js'
       - 'public/assets/css/customer-router-management.css'
       - 'public/partials/sidebar.html'
+      - 'public/lang/en.json'
+      - 'public/lang/bn.json'
       - 'views/router-management/**'
       - '.github/workflows/customer-router-management.yml'
   push:
