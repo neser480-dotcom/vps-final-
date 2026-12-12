@@ -45,3 +45,14 @@ test('keeps matching scoped to the customer rows supplied for one company', () =
   assert.equal(ispA[0].customer.id, 10);
   assert.equal(ispB[0].customer.id, 20);
 });
+
+test('does not auto-link when multiple ACS routers report the same PPPoE username', () => {
+  const matches = matchAcsDevicesToCustomers(
+    [
+      { id: 'acs-1', pppoeUsername: 'shared-user' },
+      { id: 'acs-2', pppoeUsername: 'SHARED-USER' }
+    ],
+    [{ id: 10, pppoe_username: 'shared-user' }]
+  );
+  assert.deepEqual(matches, []);
+});
