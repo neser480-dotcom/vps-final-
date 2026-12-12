@@ -1,0 +1,195 @@
+'use strict';
+
+const db = require('../../config/database');
+const { createGenieAcsService, buildSetParameterValuesTask } = require('../../services/router-management/genieacs.service');
+
+const acs = createGenieAcsService();
+const ROLE_ADMIN = new Set(['superadmin', 'admin', 'companyadmin', 'owner', 'manager']);
+
+function auth(req) {
+  const s = req.session || {};
+  const role = String(s.role || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
+  return {
+    userId: Number(s.user_id || 0),
+    companyId: Number(s.company_id || 0),
+    isSuperAdmin: role === 'superadmin',
+    allowed: ROLE_ADMIN.has(role)
+  };
+}
+
+function fail(res, status, message, code) {
+  return res.status(status).json({ success: false, code, message });
+}
+
+function parseCustomerId(value) {
+  const id = Number(value);
+  return Number.isSafeInteger(id) && id > 0 ? id : 0;
+}
+
+async function list(req, res) {
+  try {
+    const user = auth(req);
+    if (!user.allowed) return fail(res, 403, 'Router management permission required.', 'FORBIDDEN');
+    const companyId = user.isSuperAdmin ? parseCustomerId(req.query.company_id) : user.companyId;
+    if (!companyId) return fail(res, 400, 'Valid company_id is required.', 'COMPANY_REQUIRED');
+    const [rows] = await db.execute(
+      `SELECT id, company_id, customer_id, genieacs_device_id, manufacturer, oui,
+              product_class, serial_number, last_inform, status, created_at, updated_at
+       FROM customer_router_devices WHERE company_id = ? ORDER BY id DESC LIMIT 500`,
+      [companyId]
+    );
+    return res.json({ success: true, devices: rows });
+  } catch (error) {
+    console.error('[Customer Router] list failed:', error.message);
+    return fail(res, 503, 'Unable to load managed routers.', 'ROUTER_LIST_FAILED');
+  }
+}
+
+async function discover(req, res) {
+  try {
+    const user = auth(req);
+    if (!user.allowed) return fail(res, 403, 'Router management permission required.', 'FORBIDDEN');
+    const devices = await acs.listDevices({ limit: 500 });
+    return res.json({ success: true, devices: devices.map(({ id, manufacturer, oui, productClass, serialNumber, lastInform }) => ({
+      id, manufacturer, oui, product_class: productClass, serial_number: serialNumber, last_inform: lastInform
+    })) });
+  } catch (error) {
+    console.error('[Customer Router] ACS discovery failed:', error.message);
+    return fail(res, 503, 'ACS server unavailable. Check that the private GenieACS NBI is running.', 'ACS_UNAVAILABLE');
+  }
+}
+
+async function enroll(req, res) {
+  try {
+    const user = auth(req);
+    if (!user.allowed) return fail(res, 403, 'Router management permission required.', 'FORBIDDEN');
+    const customerId = parseCustomerId(req.body && req.body.customer_id);
+    const deviceId = String(req.body && req.body.genieacs_device_id || '').trim();
+    const companyId = user.isSuperAdmin ? parseCustomerId(req.body && req.body.company_id) : user.companyId;
+    if (!companyId || !customerId || !deviceId || deviceId.length > 512) {
+      return fail(res, 400, 'Company, customer and ACS device ID are required.', 'INVALID_INPUT');
+    }
+    const [customers] = await db.execute(
+      'SELECT id FROM customers WHERE id = ? AND company_id = ? AND deleted_at IS NULL LIMIT 1',
+      [customerId, companyId]
+    );
+    if (!customers.length) return fail(res, 404, 'Customer not found in this company.', 'CUSTOMER_NOT_FOUND');
+
+    const devices = await acs.listDevices({ query: { _id: deviceId }, limit: 5 });
+    const device = devices.find(item => item.id === deviceId);
+    if (!device) return fail(res, 404, 'Device is not currently registered with ACS.', 'ACS_DEVICE_NOT_FOUND');
+
+    await db.execute(
+      `INSERT INTO customer_router_devices
+       (company_id, customer_id, genieacs_device_id, manufacturer, oui, product_class, serial_number, last_inform, enrolled_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE company_id = VALUES(company_id), customer_id = VALUES(customer_id),
+         manufacturer = VALUES(manufacturer), oui = VALUES(oui), product_class = VALUES(product_class),
+         serial_number = VALUES(serial_number), last_inform = VALUES(last_inform), status = 'enrolled'`,
+      [companyId, customerId, deviceId, device.manufacturer || null, device.oui || null,
+       device.productClass || null, device.serialNumber || null, device.lastInform ? new Date(device.lastInform) : null, user.userId || null]
+    );
+    return res.status(201).json({ success: true, message: 'Router linked to customer.', device: {
+      genieacs_device_id: device.id, manufacturer: device.manufacturer, product_class: device.productClass,
+      serial_number: device.serialNumber, last_inform: device.lastInform
+    }});
+  } catch (error) {
+    console.error('[Customer Router] enroll failed:', error.message);
+    return fail(res, 503, 'Unable to enroll router. Verify ACS and database migration.', 'ENROLL_FAILED');
+  }
+}
+
+async function queue(req, res, action, values) {
+  try {
+    const user = auth(req);
+    if (!user.allowed) return fail(res, 403, 'Router management permission required.', 'FORBIDDEN');
+    const id = parseCustomerId(req.params.id);
+    if (!id) return fail(res, 400, 'Invalid router ID.', 'INVALID_ROUTER_ID');
+    const [rows] = await db.execute(
+      `SELECT id, company_id, customer_id, genieacs_device_id FROM customer_router_devices
+       WHERE id = ? AND status = 'enrolled' ${user.isSuperAdmin ? '' : 'AND company_id = ?'} LIMIT 1`,
+      user.isSuperAdmin ? [id] : [id, user.companyId]
+    );
+    const device = rows[0];
+    if (!device) return fail(res, 404, 'Router not found or access denied.', 'ROUTER_NOT_FOUND');
+    const task = buildSetParameterValuesTask(values);
+    const result = await acs.queueTask(device.genieacs_device_id, task);
+    const taskId = result && (result._id || result.id) ? String(result._id || result.id).slice(0, 160) : null;
+    await db.execute(
+      'INSERT INTO customer_router_audit (company_id, customer_id, router_device_id, actor_user_id, action, task_id, result) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [device.company_id, device.customer_id, device.id, user.userId || null, action, taskId, 'queued']
+    );
+    return res.json({ success: true, queued: true, task_id: taskId, message: 'Configuration task queued. Router must be reachable by ACS to apply it.' });
+  } catch (error) {
+    const status = /Unsupported router parameter|Invalid value|Provide between|Duplicate router parameter/.test(error.message) ? 400 : 503;
+    console.error('[Customer Router] task queue failed:', error.message);
+    return fail(res, status, status === 400 ? error.message : 'Unable to queue router task. Check ACS connectivity.', status === 400 ? 'INVALID_TASK' : 'TASK_FAILED');
+  }
+}
+
+async function setPppoe(req, res) {
+  const username = String(req.body && req.body.username || '').trim();
+  const password = String(req.body && req.body.password || '');
+  if (!username || username.length > 128 || !password || password.length > 128 || /[\r\n]/.test(username + password)) {
+    return fail(res, 400, 'Valid PPPoE username and password are required.', 'INVALID_PPPOE');
+  }
+  const base = 'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.';
+  return queue(req, res, 'pppoe_update', [[base + 'Username', username], [base + 'Password', password], [base + 'Enable', '1']]);
+}
+
+async function setWifi(req, res) {
+  const ssid = String(req.body && req.body.ssid || '').trim();
+  const password = String(req.body && req.body.password || '');
+  if (!ssid || ssid.length > 32 || /[\r\n]/.test(ssid) || password.length < 8 || password.length > 63 || /[\r\n]/.test(password)) {
+    return fail(res, 400, 'Wi-Fi SSID and an 8–63 character password are required.', 'INVALID_WIFI');
+  }
+  return queue(req, res, 'wifi_update', [
+    ['InternetGatewayDevice.LANDevice.1.WLANConfiguration.1.SSID', ssid],
+    ['InternetGatewayDevice.LANDevice.1.WLANConfiguration.1.PreSharedKey.1.PreSharedKey', password]
+  ]);
+}
+
+async function refresh(req, res) {
+  try {
+    const user = auth(req);
+    if (!user.allowed) return fail(res, 403, 'Router management permission required.', 'FORBIDDEN');
+    const id = parseCustomerId(req.params.id);
+    const [rows] = await db.execute(
+      `SELECT id, company_id, customer_id, genieacs_device_id FROM customer_router_devices
+       WHERE id = ? AND status = 'enrolled' ${user.isSuperAdmin ? '' : 'AND company_id = ?'} LIMIT 1`,
+      user.isSuperAdmin ? [id] : [id, user.companyId]
+    );
+    if (!rows.length) return fail(res, 404, 'Router not found or access denied.', 'ROUTER_NOT_FOUND');
+    const result = await acs.queueTask(rows[0].genieacs_device_id, { name: 'refreshObject', objectName: 'InternetGatewayDevice.' });
+    const taskId = result && (result._id || result.id) ? String(result._id || result.id).slice(0, 160) : null;
+    await db.execute(
+      'INSERT INTO customer_router_audit (company_id, customer_id, router_device_id, actor_user_id, action, task_id, result) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [rows[0].company_id, rows[0].customer_id, rows[0].id, user.userId || null, 'refresh', taskId, 'queued']
+    );
+    return res.json({ success: true, queued: true, task_id: taskId });
+  } catch (error) {
+    console.error('[Customer Router] refresh failed:', error.message);
+    return fail(res, 503, 'Unable to request router refresh.', 'REFRESH_FAILED');
+  }
+}
+
+async function history(req, res) {
+  try {
+    const user = auth(req);
+    if (!user.allowed) return fail(res, 403, 'Router management permission required.', 'FORBIDDEN');
+    const id = parseCustomerId(req.params.id);
+    const [rows] = await db.execute(
+      `SELECT a.id, a.action, a.task_id, a.result, a.created_at
+       FROM customer_router_audit a JOIN customer_router_devices d ON d.id = a.router_device_id
+       WHERE d.id = ? ${user.isSuperAdmin ? '' : 'AND d.company_id = ?'}
+       ORDER BY a.id DESC LIMIT 100`,
+      user.isSuperAdmin ? [id] : [id, user.companyId]
+    );
+    return res.json({ success: true, history: rows });
+  } catch (error) {
+    console.error('[Customer Router] history failed:', error.message);
+    return fail(res, 503, 'Unable to load router history.', 'HISTORY_FAILED');
+  }
+}
+
+module.exports = { discover, enroll, history, list, refresh, setPppoe, setWifi };
