@@ -76,7 +76,7 @@ function resolveWritableParameterPath(device, logicalName) {
       if (index === segments.length) return resolved.join('.');
       const segment = segments[index];
       if (segment === '*') {
-        for (const key of Object.keys(node).filter(key => /^\\d+$/.test(key)).sort((a, b) => Number(a) - Number(b))) {
+        for (const key of Object.keys(node).filter(key => /^\d+$/.test(key)).sort((a, b) => Number(a) - Number(b))) {
           const found = walk(node[key], index + 1, [...resolved, key]);
           if (found) return found;
         }
