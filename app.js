@@ -1275,8 +1275,8 @@ app.get(
     requirePermission("customer_list"),
     (req, res) => {
         const role = String((req.user && req.user.role) || (req.session && req.session.role) || "")
-            .trim().toLowerCase();
-        if (!["super_admin", "admin", "manager"].includes(role)) {
+            .trim().toLowerCase().replace(/[\\s_-]+/g, "");
+        if (!["superadmin", "admin", "companyadmin", "owner", "manager"].includes(role)) {
             return res.status(403).send("Customer Router Management access denied.");
         }
         const page = path.join(__dirname, "views", "router-management", "customer-routers.html");
