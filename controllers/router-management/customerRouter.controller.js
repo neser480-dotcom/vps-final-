@@ -89,7 +89,7 @@ async function list(req, res) {
         }
       };
     });
-    return res.json({ success: true, devices });
+    return res.json({ success: true, devices, warnings: req.routerCloudWarnings || [] });
   } catch (error) {
     console.error('[Customer Router] list failed:', error.message);
     return fail(res, 503, 'Unable to load managed routers.', 'ROUTER_LIST_FAILED');
