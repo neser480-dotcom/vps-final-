@@ -186,6 +186,6 @@ test('keeps detected writable paths available after ACS device normalization', (
       }
     }
   });
-  assert.equal(resolveWritableParameterPath(device, 'pppoe.username'), null);
+  assert.equal(resolveWritableParameterPath(device, 'pppoe.username'), 'Device.PPP.Interface.2.Username');
   assert.equal(resolveWritableParameterPath(device, 'wifi.ssid'), 'Device.WiFi.SSID.1.SSID');
 });
