@@ -50,7 +50,7 @@ async function list(req, res) {
 async function discover(req, res) {
   try {
     const user = auth(req);
-    if (!user.allowed) return fail(res, 403, 'Router management permission required.', 'FORBIDDEN');
+    if (!user.allowed || !user.isSuperAdmin) return fail(res, 403, 'Only Super Admin can discover unassigned ACS devices. Enroll them to a company before tenant access.', 'SUPER_ADMIN_REQUIRED');
     const devices = await acs.listDevices({ limit: 500 });
     return res.json({ success: true, devices: devices.map(({ id, manufacturer, oui, productClass, serialNumber, lastInform }) => ({
       id, manufacturer, oui, product_class: productClass, serial_number: serialNumber, last_inform: lastInform
@@ -64,7 +64,7 @@ async function discover(req, res) {
 async function enroll(req, res) {
   try {
     const user = auth(req);
-    if (!user.allowed) return fail(res, 403, 'Router management permission required.', 'FORBIDDEN');
+    if (!user.allowed || !user.isSuperAdmin) return fail(res, 403, 'Only Super Admin can enroll an unassigned ACS device. This prevents cross-company device claims.', 'SUPER_ADMIN_REQUIRED');
     const customerId = parseCustomerId(req.body && req.body.customer_id);
     const deviceId = String(req.body && req.body.genieacs_device_id || '').trim();
     const companyId = user.isSuperAdmin ? parseCustomerId(req.body && req.body.company_id) : user.companyId;
