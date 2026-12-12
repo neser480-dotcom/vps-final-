@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { buildSetParameterValuesTask, createGenieAcsService, getConfig, normalizeDevice } = require('../services/router-management/genieacs.service');
+const { buildSetParameterValuesTask, createGenieAcsService, getConfig, normalizeDevice, classifyRouterCapabilities } = require('../services/router-management/genieacs.service');
 const env = { GENIEACS_NBI_URL: 'http://127.0.0.1:7557', GENIEACS_NBI_TIMEOUT_MS: '8000' };
 
 test('normalizes device identity reported by TR-069', () => {
@@ -68,4 +68,26 @@ test('queues validated tasks with encoded device IDs', async () => {
 test('rejects arbitrary GenieACS task names before network access', async () => {
   const service = createGenieAcsService({ env, fetchImpl: async () => { throw new Error('unexpected network call'); } });
   await assert.rejects(service.queueTask('dev1', { name: 'factoryReset' }), /Unsupported GenieACS task/);
+});
+
+test('detects Tenda F6 automatically without claiming unsupported native web access', () => {
+  const result = classifyRouterCapabilities({ manufacturer: 'Tenda', productClass: 'F6', lastInform: '2026-12-12T04:00:00.000Z' });
+  assert.equal(result.vendor, 'tenda');
+  assert.equal(result.modelFamily, 'F6');
+  assert.equal(result.discovery, 'ACS_IDENTIFIED');
+  assert.equal(result.configuration, 'ACS_CONFIG_CANDIDATE');
+  assert.equal(result.nativeWeb, 'UNSUPPORTED');
+  assert.equal(result.factoryResetRecovery, 'NOT_GUARANTEED');
+});
+
+test('does not infer a model from manufacturer alone', () => {
+  const result = classifyRouterCapabilities({ manufacturer: 'TP-Link', productClass: '' });
+  assert.equal(result.modelFamily, null);
+  assert.equal(result.configuration, 'UNKNOWN');
+});
+
+test('normalizes capability classification with discovered ACS identity', () => {
+  const result = normalizeDevice({ _id: 'tenda-f6-sn', _deviceId: { _Manufacturer: 'Tenda', _ProductClass: 'F6' }, _lastInform: '2026-12-12T04:00:00.000Z' });
+  assert.equal(result.capabilities.nativeWeb, 'UNSUPPORTED');
+  assert.equal(result.capabilities.modelFamily, 'F6');
 });
