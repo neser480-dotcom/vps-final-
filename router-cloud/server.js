@@ -12,8 +12,8 @@ const rateLimitModule = require('express-rate-limit');
 const rateLimit = rateLimitModule.rateLimit || rateLimitModule;
 
 const db = require('../config/database');
-const routerController = require('../controllers/router-management/customerRouter.controller');
-const { createGenieAcsService } = require('../services/router-management/genieacs.service');
+const routerController = require('./controllers/customerRouter.controller');
+const { createGenieAcsService } = require('./genieacs.service');
 const acsService = createGenieAcsService();
 const { buildPrincipal, isAdminRole } = require('./auth');
 const { matchAcsDevicesToCustomers } = require('./auto-link');
