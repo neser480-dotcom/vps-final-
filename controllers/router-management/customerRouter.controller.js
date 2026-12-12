@@ -147,10 +147,7 @@ async function enroll(req, res) {
       'SELECT company_id, customer_id FROM customer_router_devices WHERE genieacs_device_id = ? LIMIT 1',
       [deviceId]
     );
-    if (existingLinks.length && (
-      Number(existingLinks[0].company_id) !== companyId ||
-      Number(existingLinks[0].customer_id) !== customerId
-    )) {
+    if (existingLinks.length) {
       return fail(res, 409, 'This router is already linked. Use a reviewed transfer process; automatic reassignment is blocked.', 'DEVICE_ALREADY_ENROLLED');
     }
 
@@ -161,12 +158,7 @@ async function enroll(req, res) {
     await db.execute(
       `INSERT INTO customer_router_devices
        (company_id, customer_id, genieacs_device_id, manufacturer, oui, product_class, model_name, hardware_version, software_version, serial_number, last_inform, enrolled_by)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE company_id = VALUES(company_id), customer_id = VALUES(customer_id),
-         manufacturer = VALUES(manufacturer), oui = VALUES(oui), product_class = VALUES(product_class),
-         model_name = VALUES(model_name), hardware_version = VALUES(hardware_version),
-         software_version = VALUES(software_version), serial_number = VALUES(serial_number),
-         last_inform = VALUES(last_inform), status = 'enrolled'`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [companyId, customerId, deviceId, device.manufacturer || null, device.oui || null,
        device.productClass || null, device.modelName || null, device.hardwareVersion || null,
        device.softwareVersion || null, device.serialNumber || null,
@@ -178,6 +170,9 @@ async function enroll(req, res) {
       serial_number: device.serialNumber, last_inform: device.lastInform
     }});
   } catch (error) {
+    if (error && error.code === 'ER_DUP_ENTRY') {
+      return fail(res, 409, 'This ACS device has already been linked. Automatic reassignment is blocked.', 'DEVICE_ALREADY_ENROLLED');
+    }
     console.error('[Customer Router] enroll failed:', error.message);
     return fail(res, 503, 'Unable to enroll router. Verify ACS and database migration.', 'ENROLL_FAILED');
   }
