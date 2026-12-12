@@ -65,5 +65,8 @@ test('billing app no longer exposes the legacy customer-router page or menu', ()
   const sidebar = read('public/partials/sidebar.html');
   assert.doesNotMatch(app, /app\.get\(\s*["']\/customer-routers["']/);
   assert.doesNotMatch(sidebar, /href=["']\/customer-routers["']/);
-  assert.match(app, /app\.use\(\s*["']\/api\/customer-routers["']/);
+  assert.doesNotMatch(app, /app\.use\(\s*["']\/api\/customer-routers["']/);
+  assert.equal(fs.existsSync(path.join(root, 'views/router-management/customer-routers.html')), false);
+  assert.equal(fs.existsSync(path.join(root, 'public/assets/js/customer-router-management.js')), false);
+  assert.equal(fs.existsSync(path.join(root, 'public/assets/css/customer-router-management.css')), false);
 });
