@@ -39,9 +39,12 @@ async function list(req, res) {
     const companyId = user.isSuperAdmin ? parseCustomerId(req.query.company_id) : user.companyId;
     if (!companyId) return fail(res, 400, 'Valid company_id is required.', 'COMPANY_REQUIRED');
     const [rows] = await db.execute(
-      `SELECT id, company_id, customer_id, genieacs_device_id, manufacturer, oui,
-              product_class, serial_number, last_inform, status, created_at, updated_at
-       FROM customer_router_devices WHERE company_id = ? ORDER BY id DESC LIMIT 500`,
+      `SELECT d.id, d.company_id, d.customer_id, c.customer_id AS customer_code, c.name AS customer_name,
+              c.phone AS customer_phone, d.genieacs_device_id, d.manufacturer, d.oui,
+              d.product_class, d.serial_number, d.last_inform, d.status, d.created_at, d.updated_at
+       FROM customer_router_devices d
+       JOIN customers c ON c.id = d.customer_id AND c.company_id = d.company_id AND c.deleted_at IS NULL
+       WHERE d.company_id = ? ORDER BY d.id DESC LIMIT 500`,
       [companyId]
     );
     return res.json({ success: true, devices: rows });
