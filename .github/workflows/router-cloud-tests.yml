@@ -1,0 +1,47 @@
+name: Router Cloud Tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "router-cloud/**"
+      - "tests/router-cloud-*.test.js"
+      - "controllers/router-management/**"
+      - "services/router-management/**"
+      - "database/migrations/20261212_router_cloud_sessions.sql"
+      - "package.json"
+      - ".github/workflows/router-cloud-tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "router-cloud/**"
+      - "tests/router-cloud-*.test.js"
+      - "controllers/router-management/**"
+      - "services/router-management/**"
+      - "database/migrations/20261212_router_cloud_sessions.sql"
+      - "package.json"
+      - ".github/workflows/router-cloud-tests.yml"
+  workflow_dispatch:
+
+jobs:
+  router-cloud:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Syntax checks
+        run: |
+          node --check router-cloud/auth.js
+          node --check router-cloud/server.js
+          node --check router-cloud/public/app.js
+          node --check tests/router-cloud-auth.test.js
+          node --check tests/router-cloud-server.test.js
+      - name: Router Cloud security tests
+        run: npm run test:router-cloud
