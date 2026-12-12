@@ -65,6 +65,7 @@ test('Router Cloud interface contains only router management surfaces', () => {
   assert.match(js, /PPPoE settings/);
   assert.match(js, /loadSetup/);
   assert.match(js, /result\.warnings/);
+  assert.match(js, /closest\('\[data-open\]'\)/);
   assert.doesNotMatch(js, /isSuperAdmin|loadDiscovery|enrollDevice/);
   assert.match(js, /Wi-Fi settings/);
   assert.doesNotMatch(html, /Recharge|Invoice|Wallet|Payment Gateway|Monthly Bill/i);
