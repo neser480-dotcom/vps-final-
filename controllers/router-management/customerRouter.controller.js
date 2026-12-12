@@ -41,7 +41,7 @@ async function list(req, res) {
     const [rows] = await db.execute(
       `SELECT d.id, d.company_id, d.customer_id, c.customer_id AS customer_code, c.name AS customer_name,
               c.phone AS customer_phone, d.genieacs_device_id, d.manufacturer, d.oui,
-              d.product_class, d.serial_number, d.last_inform, d.status, d.created_at, d.updated_at
+              d.product_class, d.model_name, d.hardware_version, d.software_version, d.serial_number, d.last_inform, d.status, d.created_at, d.updated_at
        FROM customer_router_devices d
        JOIN customers c ON c.id = d.customer_id AND c.company_id = d.company_id AND c.deleted_at IS NULL
        WHERE d.company_id = ? ORDER BY d.id DESC LIMIT 500`,
@@ -64,6 +64,9 @@ async function list(req, res) {
       const live = liveById.get(row.genieacs_device_id);
       return {
         ...row,
+        model_name: live && live.modelName ? live.modelName : row.model_name,
+        hardware_version: live && live.hardwareVersion ? live.hardwareVersion : row.hardware_version,
+        software_version: live && live.softwareVersion ? live.softwareVersion : row.software_version,
         last_inform: live && live.lastInform ? live.lastInform : row.last_inform,
         acs_reachable: !!live,
         capabilities: live ? live.capabilities : {
@@ -139,16 +142,21 @@ async function enroll(req, res) {
 
     await db.execute(
       `INSERT INTO customer_router_devices
-       (company_id, customer_id, genieacs_device_id, manufacturer, oui, product_class, serial_number, last_inform, enrolled_by)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+       (company_id, customer_id, genieacs_device_id, manufacturer, oui, product_class, model_name, hardware_version, software_version, serial_number, last_inform, enrolled_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON DUPLICATE KEY UPDATE company_id = VALUES(company_id), customer_id = VALUES(customer_id),
          manufacturer = VALUES(manufacturer), oui = VALUES(oui), product_class = VALUES(product_class),
-         serial_number = VALUES(serial_number), last_inform = VALUES(last_inform), status = 'enrolled'`,
+         model_name = VALUES(model_name), hardware_version = VALUES(hardware_version),
+         software_version = VALUES(software_version), serial_number = VALUES(serial_number),
+         last_inform = VALUES(last_inform), status = 'enrolled'`,
       [companyId, customerId, deviceId, device.manufacturer || null, device.oui || null,
-       device.productClass || null, device.serialNumber || null, device.lastInform ? new Date(device.lastInform) : null, user.userId || null]
+       device.productClass || null, device.modelName || null, device.hardwareVersion || null,
+       device.softwareVersion || null, device.serialNumber || null,
+       device.lastInform ? new Date(device.lastInform) : null, user.userId || null]
     );
     return res.status(201).json({ success: true, message: 'Router linked to customer.', device: {
       genieacs_device_id: device.id, manufacturer: device.manufacturer, product_class: device.productClass,
+      model_name: device.modelName, hardware_version: device.hardwareVersion, software_version: device.softwareVersion,
       serial_number: device.serialNumber, last_inform: device.lastInform
     }});
   } catch (error) {
