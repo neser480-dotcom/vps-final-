@@ -31,14 +31,25 @@
   }
   function render() {
     const q = $('routerSearch').value.trim().toLowerCase();
-    const rows = state.devices.filter(d => [d.customer_name, d.customer_id, d.manufacturer, d.product_class, d.model_name, d.hardware_version, d.software_version, d.serial_number, d.genieacs_device_id].join(' ').toLowerCase().includes(q));
-    $('deviceCount').textContent = rows.length + ' router(s)';
+    const status = $('routerStatus').value;
+    const onlineCount = state.devices.filter(d => String(d.online_status || '').toUpperCase() === 'ONLINE').length;
+    $('totalRouters').textContent = state.devices.length;
+    $('onlineRouters').textContent = onlineCount;
+    $('offlineRouters').textContent = state.devices.length - onlineCount;
+    const rows = state.devices.filter(d => {
+      const online = String(d.online_status || '').toUpperCase() === 'ONLINE';
+      const matchesStatus = status === 'all' || (status === 'online' && online) || (status === 'offline' && !online);
+      const matchesSearch = [d.customer_name, d.customer_id, d.manufacturer, d.product_class, d.model_name, d.hardware_version, d.software_version, d.serial_number, d.genieacs_device_id].join(' ').toLowerCase().includes(q);
+      return matchesStatus && matchesSearch;
+    });
+    $('deviceCount').textContent = rows.length + ' / ' + state.devices.length + ' router(s)';
     $('routerRows').innerHTML = rows.length ? rows.map(d => {
       const online = String(d.online_status || '').toUpperCase() === 'ONLINE';
       const caps = d.capabilities || {};
-      const capabilityText = caps.nativeWeb === 'NATIVE_WEB_READY' ? 'Native Web Ready' : caps.configuration === 'ACS_CONFIG_CANDIDATE' ? 'ACS config: candidate' : 'Capability unknown';
-      return '<tr><td><span class="crm-device-title">'+esc(d.customer_name || ('Customer #'+d.customer_id))+'</span><span class="crm-muted">'+esc(d.customer_code || '')+'</span></td><td><span class="crm-device-title">'+esc(d.manufacturer || 'Unknown')+'</span><span class="crm-muted">'+esc(d.product_class || 'Model not reported')+'</span><span class="crm-muted">'+esc(capabilityText)+' · Web: '+esc(caps.nativeWeb || 'UNSUPPORTED')+'</span></td><td><span class="crm-muted">'+esc(d.serial_number || 'Serial unavailable')+'</span><span class="crm-muted">'+esc(d.genieacs_device_id)+'</span></td><td>'+esc(d.last_inform ? new Date(d.last_inform).toLocaleString() : 'Never')+'</td><td><span class="crm-status '+(online?'':'offline')+'">'+(online?'ACS Online':'ACS Offline / Unknown')+'</span></td><td><div class="crm-actions"><button class="btn btn-sm btn-outline-primary" data-action="refresh" data-id="'+d.id+'">Refresh</button><button class="btn btn-sm btn-outline-secondary" data-action="pppoe" data-id="'+d.id+'">PPPoE</button><button class="btn btn-sm btn-outline-secondary" data-action="wifi" data-id="'+d.id+'">Wi-Fi</button><button class="btn btn-sm btn-outline-dark" data-action="history" data-id="'+d.id+'">History</button></div></td></tr>';
-    }).join('') : '<tr><td colspan="6"><div class="crm-empty">কোনো linked router পাওয়া যায়নি। ACS enrollment সম্পন্ন হয়েছে কি না যাচাই করুন।</div></td></tr>';
+      const capabilityText = caps.configuration === 'ACS_CONFIG_CANDIDATE' ? 'ACS config supported candidate' : caps.configuration === 'PARAMETER_MAP_UNVERIFIED' ? 'Parameter map not verified' : 'Configuration unsupported / unknown';
+      const actionDisabled = online ? '' : ' disabled title="Router is not recently reachable through ACS"';
+      return '<tr><td><span class="crm-device-title">'+esc(d.customer_name || ('Customer #'+d.customer_id))+'</span><span class="crm-muted">'+esc(d.customer_code || '')+'</span></td><td><span class="crm-device-title">'+esc(d.manufacturer || 'Unknown')+'</span><span class="crm-muted">'+esc(d.model_name || d.product_class || 'Model not reported')+'</span><span class="crm-muted">'+esc([d.hardware_version ? 'HW '+d.hardware_version : '',d.software_version ? 'FW '+d.software_version : ''].filter(Boolean).join(' · '))+'</span><span class="crm-muted">'+esc(capabilityText)+'</span></td><td><span class="crm-muted">'+esc(d.serial_number || 'Serial unavailable')+'</span><span class="crm-muted">'+esc(d.genieacs_device_id)+'</span></td><td>'+esc(d.last_inform ? new Date(d.last_inform).toLocaleString() : 'Never')+'</td><td><span class="crm-status '+(online?'':'offline')+'">'+(online?'ACS Online':String(d.online_status || 'UNKNOWN').toUpperCase() === 'OFFLINE' ? 'ACS Offline' : 'Status Unknown')+'</span></td><td><div class="crm-actions"><button class="btn btn-sm btn-outline-primary" data-action="refresh" data-id="'+d.id+'">Refresh</button><button class="btn btn-sm btn-outline-secondary" data-action="pppoe" data-id="'+d.id+'"'+actionDisabled+'>PPPoE</button><button class="btn btn-sm btn-outline-secondary" data-action="wifi" data-id="'+d.id+'"'+actionDisabled+'>Wi-Fi</button><button class="btn btn-sm btn-outline-dark" data-action="history" data-id="'+d.id+'">History</button></div></td></tr>';
+    }).join('') : '<tr><td colspan="6"><div class="crm-empty">'+(state.devices.length ? 'এই ফিল্টারে কোনো রাউটার পাওয়া যায়নি।' : 'কোনো linked router পাওয়া যায়নি। ACS enrollment সম্পন্ন হয়েছে কি না যাচাই করুন।')+'</div></td></tr>';
   }
   async function load() {
     $('routerRows').innerHTML = '<tr><td colspan="6" class="text-center py-5">Loading…</td></tr>';
@@ -101,6 +112,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     $('refreshBtn').addEventListener('click', load);
     $('routerSearch').addEventListener('input', render);
+    $('routerStatus').addEventListener('change', render);
     $('discoverBtn').addEventListener('click', discover);
     $('enrollBtn').addEventListener('click', enroll);
     $('actionSave').addEventListener('click', saveAction);
@@ -122,7 +134,7 @@
       $('customerResults').innerHTML=''; $('enrollBtn').disabled = !$('discoveredDevice').value;
     });
     $('discoveredDevice').addEventListener('change', () => { $('enrollBtn').disabled = !($('customerId').value && $('discoveredDevice').value); });
-    $('companyId').addEventListener('change', () => { state.selectedCustomer = null; $('customerId').value=''; $('customerSearch').value=''; $('customerResults').innerHTML=''; });
+    $('companyId').addEventListener('change', () => { state.selectedCustomer = null; $('customerId').value=''; $('customerSearch').value=''; $('customerResults').innerHTML=''; load(); });
     fetch('/api/auth/permissions', { credentials: 'same-origin', cache: 'no-store' })
       .then(r => r.ok ? r.json() : {})
       .then(data => {
