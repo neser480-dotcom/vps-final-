@@ -17,16 +17,18 @@ The AmaderBill API must enforce authentication, company/customer ownership, expl
 ## Implemented in this branch
 
 - A tenant-scoped registry migration: `database/migrations/20261212_customer_router_acs.sql`.
-- Session-authenticated web API mounted at `/api/customer-routers`.
-- Admin-app bearer API mounted under `/api/mobile/admin/routers`.
+- Session-authenticated web API mounted at `/api/customer-routers`, with the Admin Panel console at `/customer-routers`.
+- Admin-app bearer API and Flutter Admin screen mounted under `/api/mobile/admin/routers`.
+- Customer-app bearer APIs expose only the logged-in customer's linked CPE, require explicit consent before Wi-Fi updates, and allow consent revocation.
 - Device discovery and initial enrollment are Super Admin-only. This is intentional: unassigned ACS devices are global inventory and must not be exposed to one ISP or claimed by another ISP without a trusted provisioning/pairing process.
-- Company admins can list only their company's enrolled devices, queue allow-listed PPPoE/Wi-Fi changes, request a refresh, and view task audit history.
+- Company admins can list only their company's enrolled devices, queue allow-listed PPPoE/Wi-Fi changes, request a refresh, and view task audit history. A dedicated `customer_router_manage` permission gates write operations.
+- Customer App users can view their own linked CPE and, after explicit consent, queue Wi-Fi SSID/password changes. Customer credentials and cross-customer device IDs are not exposed.
 
 ## Remaining before production
 
 1. Deploy GenieACS CWMP/NBI/File Server and MongoDB; expose only the TLS-protected CWMP endpoint publicly and keep NBI private.
-2. Build the Admin Panel UI and Flutter Admin UI. The API exists, but no UI is included yet.
-3. Add customer self-service UI only after customer ownership and consent flows are defined.
+2. Finish visual QA and run the full Admin/Customer app tests; validate API permissions with representative admin, manager, and customer accounts.
+3. Add model-specific TR-181 capability discovery and map supported parameter paths before enabling a device family.
 4. Integrate PPPoE credential retrieval through the existing customer/billing domain; do not persist credentials in this registry.
 5. Discover each device's actual data model and writable parameters before enabling controls; TR-098/TR-181 paths and instance numbers vary by firmware.
 6. Add trusted ISP-side enrollment/pairing and GenieACS tenant tags before allowing company admins to discover or enroll devices themselves.
