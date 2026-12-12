@@ -89,6 +89,10 @@ const SYSTEM_PERMISSIONS = {
         label: "MikroTik Delete",
         category: "mikrotik"
     },
+    customer_router_manage: {
+        label: "Customer Router Remote Management",
+        category: "network"
+    },
 
     promise_date: {
         label: "Promise Date",
