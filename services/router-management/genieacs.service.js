@@ -122,7 +122,7 @@ function readParameterValue(device, templates) {
       }
       const segment = segments[index];
       if (segment === '*') {
-        for (const key of Object.keys(node).filter(key => /^\\d+$/.test(key)).sort((a, b) => Number(a) - Number(b))) {
+        for (const key of Object.keys(node).filter(key => /^\d+$/.test(key)).sort((a, b) => Number(a) - Number(b))) {
           const found = walk(node[key], index + 1);
           if (found) return found;
         }
