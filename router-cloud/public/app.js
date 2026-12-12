@@ -254,6 +254,7 @@
     }
     if (kind === 'pppoe' && (!values.username.trim() || !values.password)) return notify('PPPoE username and password are required.');
     if (kind === 'wifi' && (!values.ssid.trim() || values.ssid.length > 32 || values.password.length < 8 || values.password.length > 63)) return notify('Enter a valid Wi-Fi name and an 8–63 character password.');
+    if (!window.confirm('Send these ' + kind.toUpperCase() + ' settings to the router? The current connection may briefly disconnect.')) return;
     try {
       await api('/api/routers/devices/' + id + '/' + kind, { method: 'POST', body: JSON.stringify(values) });
       notify(kind.toUpperCase() + ' update queued. Check router history for progress.');
