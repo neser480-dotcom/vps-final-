@@ -144,3 +144,27 @@ test('reads GenieACS virtual DeviceID fields and keeps firmware fields blank whe
   assert.equal(d.hardwareVersion, '');
   assert.equal(d.softwareVersion, '');
 });
+
+test('detects ACS online status only for recent inform timestamps', () => {
+  const { getOnlineStatus } = require('../services/router-management/genieacs.service');
+  const now = Date.parse('2026-12-12T05:00:00.000Z');
+  assert.equal(getOnlineStatus('2026-12-12T04:55:01.000Z', now), 'ONLINE');
+  assert.equal(getOnlineStatus('2026-12-12T04:49:59.000Z', now), 'OFFLINE');
+  assert.equal(getOnlineStatus(null, now), 'UNKNOWN');
+  assert.equal(getOnlineStatus('not-a-date', now), 'UNKNOWN');
+});
+
+test('resolves PPPoE and Wi-Fi parameter paths from the router data model', () => {
+  const { resolveWritableParameterPath } = require('../services/router-management/genieacs.service');
+  const tr181 = {
+    Device: { PPP: { Interface: { 1: { Username: {}, Password: {}, Enable: {} } } },
+      WiFi: { SSID: { 1: { SSID: {} } }, AccessPoint: { 1: { Security: { KeyPassphrase: {} } } } } }
+  };
+  assert.equal(resolveWritableParameterPath(tr181, 'pppoe.username'), 'Device.PPP.Interface.1.Username');
+  assert.equal(resolveWritableParameterPath(tr181, 'wifi.password'), 'Device.WiFi.AccessPoint.1.Security.KeyPassphrase');
+  const tr098 = { InternetGatewayDevice: { WANDevice: { 1: { WANConnectionDevice: { 1: { WANPPPConnection: { 1: { Username: {}, Password: {}, Enable: {} } } } } } },
+    LANDevice: { 1: { WLANConfiguration: { 1: { SSID: {}, PreSharedKey: { 1: { PreSharedKey: {} } } } } } } };
+  assert.equal(resolveWritableParameterPath(tr098, 'pppoe.username'), 'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.Username');
+  assert.equal(resolveWritableParameterPath(tr098, 'wifi.password'), 'InternetGatewayDevice.LANDevice.1.WLANConfiguration.1.PreSharedKey.1.PreSharedKey');
+  assert.equal(resolveWritableParameterPath({}, 'pppoe.username'), null);
+});
