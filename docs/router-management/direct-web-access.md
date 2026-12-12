@@ -6,6 +6,12 @@ From AmaderBill Admin Panel or Flutter Admin, an authorized ISP operator selects
 
 This is separate from GenieACS configuration tasks. GenieACS/TR-069 exposes parameter operations, not the router's native HTTP administration website.
 
+## Tenda F6 first compatibility target
+
+Tenda's F6 datasheet lists Remote Web Management, and the F6 user guide describes access through the router's WAN IP and a configured port. That is a vendor feature, not a reverse tunnel: it depends on a reachable public WAN address, the feature being enabled in the router UI, and a source-IP restriction. It will not solve CGNAT/private-WAN reachability or factory-reset recovery, and it must not be enabled for all source IPs. This feature is not yet integrated into AmaderBill and has not been tested against the customer's exact F6 hardware/firmware.
+
+References: [Tenda F6 datasheet](https://static.tenda.com.cn/tdeweb/download/F6/F6%20Datasheet.pdf), [Tenda F6 user guide](https://www.manualslib.com/manual/1805626/Tenda-F6.html).
+
 ## Network constraint
 
 A customer router is commonly behind NAT/CGNAT. Its LAN address (for example, 192.168.1.1) is not routable from the office or the AmaderBill VPS. A public-IP port forward is not an acceptable default and must not be enabled.
