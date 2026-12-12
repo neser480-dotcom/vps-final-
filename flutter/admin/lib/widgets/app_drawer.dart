@@ -345,7 +345,7 @@ class _AppDrawerState extends State<AppDrawer> {
                               width: 56,
                               height: 56,
                               fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => const Icon(
+                              errorBuilder: (_, _, _) => const Icon(
                                 Icons.account_circle_outlined,
                                 size: 56,
                                 color: AppColors.navy,
