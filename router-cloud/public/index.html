@@ -46,7 +46,7 @@
       <div class="side-label">WORKSPACE</div>
       <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span> Overview</button>
       <button class="nav-item" data-view="routers"><span class="nav-icon">⌁</span> Router Inventory</button>
-      <button class="nav-item" data-view="discovery" id="discoveryNav" hidden><span class="nav-icon">⌕</span> ACS Discovery</button>
+      <button class="nav-item" data-view="setup"><span class="nav-icon">⚙</span> CWMP / TR-069 Setup</button>
       <div class="sidebar-bottom">
         <div class="help-card"><span class="help-icon">✦</span><b>Router Cloud</b><small>শুধু রাউটার ম্যানেজমেন্ট। কোনো বিলিং বা রিচার্জ নয়।</small></div>
         <button id="logoutButton" class="logout-button"><span>↪</span> Sign out</button>
@@ -63,7 +63,6 @@
       <div class="content">
         <section id="overviewView" class="page-view">
           <div class="welcome-row"><div><span class="eyebrow">LIVE NETWORK SNAPSHOT</span><h2>আপনার নেটওয়ার্কের অবস্থা</h2><p class="muted">ACS-এ যুক্ত রাউটারগুলোর বর্তমান অবস্থা এক নজরে দেখুন।</p></div><button class="outline-button" id="overviewRefresh">↻ Refresh data</button></div>
-          <div id="companyBar" class="company-bar" hidden><label for="companyId">Company ID</label><input id="companyId" type="number" min="1" placeholder="Company ID"><button id="companyApply">Apply</button></div>
           <div class="stat-grid">
             <article class="stat-card stat-total"><div class="stat-head"><span>Total linked routers</span><span class="stat-icon">⌁</span></div><strong id="totalCount">—</strong><small>Registered in Router Cloud</small><div class="stat-line"></div></article>
             <article class="stat-card stat-online"><div class="stat-head"><span>ACS Online</span><span class="stat-icon">◉</span></div><strong id="onlineCount">—</strong><small>Recently contacted ACS</small><div class="stat-line"></div></article>
@@ -81,10 +80,21 @@
           <p class="footnote">Configuration actions are enabled only when the router is reachable and its writable parameter map is verified.</p>
         </section>
 
-        <section id="discoveryView" class="page-view" hidden>
-          <div class="welcome-row"><div><span class="eyebrow">SUPER ADMIN ONLY</span><h2>ACS Device Discovery</h2><p class="muted">নতুন ACS ডিভাইস শনাক্ত করে নির্দিষ্ট ISP ও কাস্টমারের সঙ্গে যুক্ত করুন।</p></div><button class="primary-button compact" id="discoverButton">⌕ Discover devices</button></div>
-          <div class="notice-card"><b>Enrollment safety</b><span>শুধু unassigned ACS device এখানে দেখানো হবে। আগে থেকে যুক্ত ডিভাইস অন্য ISP-তে স্বয়ংক্রিয়ভাবে স্থানান্তর করা যাবে না।</span></div>
-          <div class="table-card"><div class="table-scroll"><table><thead><tr><th>DEVICE ID</th><th>MANUFACTURER / MODEL</th><th>SERIAL</th><th>LAST INFORM</th><th>CAPABILITY</th></tr></thead><tbody id="discoveryRows"><tr><td colspan="5" class="empty-cell">Discover devices to view ACS inventory.</td></tr></tbody></table></div></div>
+        <section id="setupView" class="page-view" hidden>
+          <div class="welcome-row"><div><span class="eyebrow">ROUTER CONNECTION GUIDE</span><h2>CWMP / TR-069 Setup</h2><p class="muted">যে রাউটার নিজে থেকে ACS-এ আসছে না, সেটিতে এই তথ্য বসান।</p></div><button class="outline-button" id="setupRefresh">↻ Refresh</button></div>
+          <div class="notice-card"><b>১. Router-এর Web Panel খুলুন</b><span>রাউটারের LAN/Wi-Fi-তে যুক্ত হয়ে অনুমোদিত Admin Login দিয়ে Advanced, Management বা TR-069/CWMP সেটিংস খুঁজুন। মেনুর নাম মডেল ও Firmware অনুযায়ী আলাদা হতে পারে।</span></div>
+          <div class="table-card setup-card">
+            <h3>২. ACS Settings</h3>
+            <p class="muted">ACS URL কপি করে Router-এর CWMP / TR-069 → ACS URL ঘরে বসিয়ে Save করুন।</p>
+            <div class="acs-url-row"><code id="acsUrl">https://acs.amaderbill.com:7547/</code><button class="primary-button compact" id="copyAcsUrl">Copy ACS URL</button></div>
+            <p><b>Protocol:</b> CWMP / TR-069</p>
+            <p><b>Periodic Inform:</b> Enable করুন; Interval 300 seconds দিন, যদি Router এই অপশন দেয়।</p>
+            <p><b>ACS Username / Password:</b> কেবল ACS সার্ভারে Authentication চালু থাকলে সার্ভার-প্রদত্ত তথ্য দিন। অনুমান করে কোনো Password বসাবেন না।</p>
+            <p><b>Connection Request Username / Password:</b> Router-এর নিজস্ব Connection Request credentials; ACS Authentication credentials-এর সঙ্গে গুলিয়ে ফেলবেন না।</p>
+          </div>
+          <div class="notice-card"><b>৩. Save করে Router-কে ACS-এ Inform করতে দিন</b><span>রাউটার অনলাইনে থাকলে এবং CWMP সক্রিয় থাকলে এটি ACS-এ যোগাযোগ করবে। তারপর Router Cloud-এ Refresh করুন। PPPoE Username অবশ্যই AmaderBill-এর Customer PPPoE Username-এর সঙ্গে মিলতে হবে।</span></div>
+          <div class="notice-card"><b>যদি তবুও না আসে</b><span>Firmware-এ TR-069/CWMP না থাকলে, ISP/Manufacturer এটি বন্ধ করে রাখলে, ভুল ACS URL/Authentication থাকলে বা Router ACS-এ Inform না করলে এটি দেখা যাবে না। তখন Router-এর সঠিক Model ও Hardware Version অনুযায়ী সেটিংস যাচাই করতে হবে।</span></div>
+          <p class="footnote">একটি Router ACS-এ যুক্ত হলেই PPPoE তথ্য পড়া যাবে—এমন নিশ্চয়তা নেই। PPPoE Username ACS-এ না এলে Customer-এর সঙ্গে নিরাপদে Auto-Link করা হবে না।</p>
         </section>
       </div>
       <div id="toast" class="toast" role="status"></div>
