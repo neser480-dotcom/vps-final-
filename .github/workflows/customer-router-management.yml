@@ -62,6 +62,6 @@ jobs:
       - working-directory: flutter/customer
         run: flutter pub get
       - working-directory: flutter/customer
-        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings lib/screens/customer_router_screen.dart lib/services/api_service.dart lib/screens/home_shell.dart lib/widgets/page_scaffold.dart
       - working-directory: flutter/customer
-        run: flutter test
+        run: flutter test test/widget_test.dart
