@@ -54,6 +54,7 @@ class Lang extends ChangeNotifier {
     'message_log': 'মেসেজ লগ',
     'onu': 'ONU তালিকা',
     'mikrotik': 'MikroTik',
+    'customer_routers': 'গ্রাহকের রাউটার',
     'bandwidth_items': 'ব্যান্ডউইথ',
     'bandwidth_resellers': 'ব্যান্ডউইথ রিসেলার',
     'bandwidth_collections': 'ব্যান্ডউইথ কালেকশন',
