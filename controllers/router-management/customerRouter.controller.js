@@ -64,6 +64,10 @@ async function list(req, res) {
       const live = liveById.get(row.genieacs_device_id);
       return {
         ...row,
+        manufacturer: live && live.manufacturer ? live.manufacturer : row.manufacturer,
+        oui: live && live.oui ? live.oui : row.oui,
+        product_class: live && live.productClass ? live.productClass : row.product_class,
+        serial_number: live && live.serialNumber ? live.serialNumber : row.serial_number,
         model_name: live && live.modelName ? live.modelName : row.model_name,
         hardware_version: live && live.hardwareVersion ? live.hardwareVersion : row.hardware_version,
         software_version: live && live.softwareVersion ? live.softwareVersion : row.software_version,
@@ -137,6 +141,17 @@ async function enroll(req, res) {
       [customerId, companyId]
     );
     if (!customers.length) return fail(res, 404, 'Customer not found in this company.', 'CUSTOMER_NOT_FOUND');
+
+    const [existingLinks] = await db.execute(
+      'SELECT company_id, customer_id FROM customer_router_devices WHERE genieacs_device_id = ? LIMIT 1',
+      [deviceId]
+    );
+    if (existingLinks.length && (
+      Number(existingLinks[0].company_id) !== companyId ||
+      Number(existingLinks[0].customer_id) !== customerId
+    )) {
+      return fail(res, 409, 'This router is already linked. Use a reviewed transfer process; automatic reassignment is blocked.', 'DEVICE_ALREADY_ENROLLED');
+    }
 
     const devices = await acs.listDevices({ query: { _id: deviceId }, limit: 5 });
     const device = devices.find(item => item.id === deviceId);
