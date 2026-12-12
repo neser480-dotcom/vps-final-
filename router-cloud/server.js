@@ -142,7 +142,7 @@ async function requireRouterAuth(req, res, next) {
   }
 }
 
-async function requireRouterPermission(permissionKey) {
+function requireRouterPermission(permissionKey) {
   return async (req, res, next) => {
     if (isAdminRole(req.principal.role)) return next();
     try {
@@ -208,7 +208,7 @@ app.get('/api/session', async (req, res) => {
   }
 });
 
-app.post('/api/login', loginLimiter, async (req, res) => {
+app.post('/api/login', loginLimiter, requireCsrf, async (req, res) => {
   const username = String(req.body && req.body.username || '').trim().toLowerCase();
   const password = String(req.body && req.body.password || '');
   if (!username || !password || username.length > 120 || password.length > 1024) {
