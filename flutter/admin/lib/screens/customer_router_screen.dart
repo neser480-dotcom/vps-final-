@@ -279,7 +279,7 @@ class _CustomerRouterScreenState extends State<CustomerRouterScreen> {
                   const Icon(Icons.router, color: Colors.blue),
                   const SizedBox(width: 8),
                   Expanded(child: Text(_routerText(d['customer_name'], 'Customer #${_routerText(d['customer_id'])}'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
-                  Chip(label: Text(_online(d) ? 'Online' : 'Offline'), backgroundColor: _online(d) ? Colors.green.shade50 : Colors.orange.shade50),
+                  Chip(label: Text(_online(d) ? 'Online' : _routerText(d['online_status'], 'Unknown')), backgroundColor: _online(d) ? Colors.green.shade50 : Colors.orange.shade50),
                 ]),
                 Text('${_routerText(d['manufacturer'], 'Unknown')} · ${_routerText(d['model_name'], _routerText(d['product_class'], 'Model unknown'))}'),
                 Text('${tr('Hardware', 'Hardware')}: ${_routerText(d['hardware_version'], '-')} · ${tr('Firmware', 'Firmware')}: ${_routerText(d['software_version'], '-')}', style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
