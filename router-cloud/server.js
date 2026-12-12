@@ -12,7 +12,9 @@ const rateLimitModule = require('express-rate-limit');
 const rateLimit = rateLimitModule.rateLimit || rateLimitModule;
 
 const db = require('../config/database');
-const routerController = require('../controllers/router-management/customerRouter.controller');\nconst { createGenieAcsService } = require('../services/router-management/genieacs.service');\nconst acsService = createGenieAcsService();
+const routerController = require('../controllers/router-management/customerRouter.controller');
+const { createGenieAcsService } = require('../services/router-management/genieacs.service');
+const acsService = createGenieAcsService();
 const { buildPrincipal, isAdminRole } = require('./auth');
 
 const app = express();
@@ -46,7 +48,14 @@ app.use(helmet({
   },
   referrerPolicy: { policy: 'same-origin' }
 }));
-app.use((req, res, next) => {\n  res.setHeader('Cache-Control', 'no-store');\n  if (COOKIE_SECURE && (!req.secure || req.hostname !== 'acs.amaderbill.com')) {\n    return res.status(400).send('HTTPS Router Cloud host required.');\n  }\n  next();\n});\napp.use(express.json({ limit: '32kb' }));
+app.use((req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (COOKIE_SECURE && (!req.secure || req.hostname !== 'acs.amaderbill.com')) {
+    return res.status(400).send('HTTPS Router Cloud host required.');
+  }
+  next();
+});
+app.use(express.json({ limit: '32kb' }));
 app.use(express.urlencoded({ extended: false, limit: '16kb' }));
 
 const sessionStore = new MySQLStore({
@@ -271,7 +280,30 @@ const routerApi = express.Router();
 routerApi.use(requireRouterAuth);
 routerApi.get('/devices', requireRouterPermission('customer_list'), routerController.list);
 routerApi.get('/customers', requireRouterPermission('customer_list'), routerController.searchCustomers);
-routerApi.get('/discover', requireSuperAdmin, async (req, res) => {\n  try {\n    const devices = await acsService.listDevices({ limit: 500 });\n    const ids = devices.map(device => device.id).filter(Boolean);\n    let linkedIds = new Set();\n    if (ids.length) {\n      const [linked] = await db.execute(\n        'SELECT genieacs_device_id FROM customer_router_devices WHERE genieacs_device_id IN (?)',\n        [ids]\n      );\n      linkedIds = new Set(linked.map(row => row.genieacs_device_id));\n    }\n    const unassigned = devices.filter(device => !linkedIds.has(device.id));\n    return res.json({ success: true, devices: unassigned.map(device => ({\n      id: device.id, manufacturer: device.manufacturer, product_class: device.productClass,\n      model_name: device.modelName, hardware_version: device.hardwareVersion,\n      software_version: device.softwareVersion, serial_number: device.serialNumber,\n      last_inform: device.lastInform, capabilities: device.capabilities\n    })) });\n  } catch (error) {\n    console.error('[Router Cloud] ACS discovery failed:', error.message);\n    return res.status(503).json({ success: false, code: 'ACS_DISCOVERY_FAILED', message: 'Unable to discover ACS devices right now.' });\n  }\n});
+routerApi.get('/discover', requireSuperAdmin, async (req, res) => {
+  try {
+    const devices = await acsService.listDevices({ limit: 500 });
+    const ids = devices.map(device => device.id).filter(Boolean);
+    let linkedIds = new Set();
+    if (ids.length) {
+      const [linked] = await db.execute(
+        'SELECT genieacs_device_id FROM customer_router_devices WHERE genieacs_device_id IN (?)',
+        [ids]
+      );
+      linkedIds = new Set(linked.map(row => row.genieacs_device_id));
+    }
+    const unassigned = devices.filter(device => !linkedIds.has(device.id));
+    return res.json({ success: true, devices: unassigned.map(device => ({
+      id: device.id, manufacturer: device.manufacturer, product_class: device.productClass,
+      model_name: device.modelName, hardware_version: device.hardwareVersion,
+      software_version: device.softwareVersion, serial_number: device.serialNumber,
+      last_inform: device.lastInform, capabilities: device.capabilities
+    })) });
+  } catch (error) {
+    console.error('[Router Cloud] ACS discovery failed:', error.message);
+    return res.status(503).json({ success: false, code: 'ACS_DISCOVERY_FAILED', message: 'Unable to discover ACS devices right now.' });
+  }
+});
 routerApi.post('/enroll', requireCsrf, requireSuperAdmin, routerController.enroll);
 routerApi.post('/devices/:id/pppoe', requireCsrf, requireRouterPermission('customer_router_manage'), routerController.setPppoe);
 routerApi.post('/devices/:id/wifi', requireCsrf, requireRouterPermission('customer_router_manage'), routerController.setWifi);
