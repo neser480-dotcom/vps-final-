@@ -157,10 +157,38 @@
       const result = await api('/api/routers/discover');
       discovered = Array.isArray(result.devices) ? result.devices : [];
       $('#discoveryRows').innerHTML = discovered.length ? discovered.map(device => `
-        <tr><td><b>${escapeHtml(device.id)}</b></td><td>${escapeHtml([device.manufacturer, device.model_name || device.product_class].filter(Boolean).join(' / ') || 'Unknown')}</td><td>${escapeHtml(device.serial_number || '—')}</td><td>${escapeHtml(device.last_inform ? new Date(device.last_inform).toLocaleString() : 'Never')}</td><td>${escapeHtml(device.capabilities?.configuration || 'UNKNOWN')}</td></tr>`).join('') : '<tr><td colspan="5" class="empty-cell">No devices are currently registered with ACS.</td></tr>';
+        <tr><td><b>${escapeHtml(device.id)}</b></td><td>${escapeHtml([device.manufacturer, device.model_name || device.product_class].filter(Boolean).join(' / ') || 'Unknown')}</td><td>${escapeHtml(device.serial_number || '—')}</td><td>${escapeHtml(device.last_inform ? new Date(device.last_inform).toLocaleString() : 'Never')}</td><td>${escapeHtml(device.capabilities?.configuration || 'UNKNOWN')} <button class="action-button" data-enroll="${escapeHtml(device.id)}">Enroll</button></td></tr>`).join('') : '<tr><td colspan="5" class="empty-cell">No devices are currently registered with ACS.</td></tr>';
     } catch (error) {
       $('#discoveryRows').innerHTML = '<tr><td colspan="5" class="empty-cell">' + escapeHtml(error.message) + '</td></tr>';
     }
+  }
+
+
+  async function enrollDevice(deviceId) {
+    if (!currentUser?.isSuperAdmin) return;
+    const companyId = Number(window.prompt('Enter ISP Company ID to assign this router:') || 0);
+    if (!companyId) return;
+    const query = String(window.prompt('Search customer by name, phone or customer ID:') || '').trim();
+    if (query.length < 2) return notify('Enter at least 2 search characters.');
+    try {
+      const params = new URLSearchParams({ q: query, company_id: String(companyId) });
+      const result = await api('/api/routers/customers?' + params.toString());
+      const customers = Array.isArray(result.customers) ? result.customers : [];
+      if (!customers.length) return notify('No matching customer found in this company.');
+      const choices = customers.slice(0, 20).map((customer, index) =>
+        (index + 1) + '. ' + customer.name + ' · ' + (customer.phone || '') + ' · ID ' + customer.id
+      ).join('\n');
+      const selected = Number(window.prompt('Select customer number:\n' + choices) || 0);
+      const customer = customers[selected - 1];
+      if (!customer) return notify('No customer selected.');
+      await api('/api/routers/enroll', {
+        method: 'POST',
+        body: JSON.stringify({ company_id: companyId, customer_id: customer.id, genieacs_device_id: deviceId })
+      });
+      notify('Router linked to ' + customer.name + '.');
+      await loadDevices();
+      await loadDiscovery();
+    } catch (error) { notify(error.message); }
   }
 
   async function showRouter(id) {
@@ -266,10 +294,12 @@
     const refresh = event.target.closest('[data-refresh]');
     const history = event.target.closest('[data-history]');
     const config = event.target.closest('[data-config]');
+    const enroll = event.target.closest('[data-enroll]');
     if (detail) showRouter(Number(detail.dataset.detail));
     if (refresh) refreshDevice(Number(refresh.dataset.refresh));
     if (history) showHistory(Number(history.dataset.history));
     if (config) submitConfig(config.dataset.config, Number(config.dataset.id));
+    if (enroll) enrollDevice(enroll.dataset.enroll);
   });
 
   async function init() {
