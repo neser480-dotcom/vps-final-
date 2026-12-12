@@ -19,7 +19,7 @@ test('Router Cloud runs as a separate server without importing the billing Expre
 test('Router Cloud uses a separate host-only session cookie and independent session table', () => {
   const server = read('router-cloud/server.js');
   assert.match(server, /const COOKIE_NAME = 'routercloud\.sid'/);
-  assert.match(server, /tableName: 'router_cloud_sessions'/);
+  assert.match(server, /schema: \{ tableName: 'router_cloud_sessions' \}/);
   assert.match(server, /sameSite: 'lax'/);
   assert.match(server, /httpOnly: true/);
   assert.match(server, /secure: COOKIE_SECURE/);
@@ -34,15 +34,19 @@ test('Router Cloud revalidates active account and tenant identity on each API re
   assert.match(server, /routerApi\.use\(requireRouterAuth\)/);
 });
 
-test('unassigned device discovery and enrollment are Super Admin only', () => {
+test('Router Cloud has no Super Admin discovery or manual enrollment routes', () => {
   const server = read('router-cloud/server.js');
-  assert.match(server, /routerApi\.get\('\/discover', requireSuperAdmin/);
-  assert.match(server, /routerApi\.post\('\/enroll', requireCsrf, requireSuperAdmin/);
+  const auth = read('router-cloud/auth.js');
+  assert.doesNotMatch(server, /requireSuperAdmin|isSuperAdmin|\/discover|\/enroll/);
+  assert.doesNotMatch(auth, /superadmin/i);
+  assert.match(server, /autoLinkCompanyRouters\(req\.principal\.companyId/);
+  assert.match(server, /matchAcsDevicesToCustomers/);
+  assert.match(server, /GENIEACS_CWMP_URL/);
 });
 
 test('all Router Cloud state-changing router APIs require CSRF validation', () => {
   const server = read('router-cloud/server.js');
-  for (const route of ['/enroll', '/devices/:id/pppoe', '/devices/:id/wifi', '/devices/:id/refresh']) {
+  for (const route of ['/devices/:id/pppoe', '/devices/:id/wifi', '/devices/:id/refresh']) {
     const line = server.split('\n').find(item => item.includes("routerApi.post('" + route));
     assert.ok(line, 'missing route: ' + route);
     assert.match(line, /requireCsrf/);
@@ -53,8 +57,12 @@ test('Router Cloud interface contains only router management surfaces', () => {
   const html = read('router-cloud/public/index.html');
   const js = read('router-cloud/public/app.js');
   assert.match(html, /Router Inventory/);
-  assert.match(html, /ACS Discovery/);
+  assert.match(html, /CWMP \/ TR-069 Setup/);
+  assert.match(html, /acs\.amaderbill\.com:7547/);
+  assert.doesNotMatch(html, /ACS Discovery|SUPER ADMIN ONLY|Company ID/);
   assert.match(js, /PPPoE settings/);
+  assert.match(js, /loadSetup/);
+  assert.doesNotMatch(js, /isSuperAdmin|loadDiscovery|enrollDevice/);
   assert.match(js, /Wi-Fi settings/);
   assert.doesNotMatch(html, /Recharge|Invoice|Wallet|Payment Gateway|Monthly Bill/i);
   assert.doesNotMatch(js, /\/api\/billing|\/api\/payment|recharge/i);
