@@ -48,19 +48,19 @@ function classifyRouterCapabilities({
   const modelNameText = String(modelName).trim();
   const modelText = [productText, modelNameText].filter(Boolean).join(' ').toLowerCase();
   const vendor = /tenda/.test(vendorText) ? 'tenda'
-    : /tp[\\s-]?link/.test(vendorText) ? 'tp-link'
+    : /tp[\s-]?link/.test(vendorText) ? 'tp-link'
       : /netis/.test(vendorText) ? 'netis'
-        : /d[\\s-]?link/.test(vendorText) ? 'd-link' : 'unknown';
+        : /d[\s-]?link/.test(vendorText) ? 'd-link' : 'unknown';
   let modelFamily = null;
   if (vendor === 'tenda' && /(^|[^a-z0-9])f6([^a-z0-9]|$)/i.test(modelText)) {
     modelFamily = 'F6';
   } else if (vendor === 'tp-link') {
     const tpLinkModels = [
-      [/\\barcher[\\s_-]*c6\\b/i, 'Archer C6'],
-      [/\\barcher[\\s_-]*c64\\b/i, 'Archer C64'],
-      [/\\barcher[\\s_-]*c24\\b/i, 'Archer C24'],
-      [/\\btl[\\s_-]*wr[\\s_-]*840n\\b/i, 'TL-WR840N'],
-      [/\\btl[\\s_-]*wr[\\s_-]*841n\\b/i, 'TL-WR841N']
+      [/\barcher[\s_-]*c6\b/i, 'Archer C6'],
+      [/\barcher[\s_-]*c64\b/i, 'Archer C64'],
+      [/\barcher[\s_-]*c24\b/i, 'Archer C24'],
+      [/\btl[\s_-]*wr[\s_-]*840n\b/i, 'TL-WR840N'],
+      [/\btl[\s_-]*wr[\s_-]*841n\b/i, 'TL-WR841N']
     ];
     const match = tpLinkModels.find(([pattern]) => pattern.test(modelText));
     if (match) modelFamily = match[1];
