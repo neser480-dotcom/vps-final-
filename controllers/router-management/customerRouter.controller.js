@@ -47,7 +47,28 @@ async function list(req, res) {
        WHERE d.company_id = ? ORDER BY d.id DESC LIMIT 500`,
       [companyId]
     );
-    return res.json({ success: true, devices: rows });
+    let liveById = new Map();
+    if (rows.length) {
+      try {
+        const liveDevices = await acs.listDevices({
+          query: { _id: { $in: rows.map(row => row.genieacs_device_id) } },
+          limit: 500
+        });
+        liveById = new Map(liveDevices.map(device => [device.id, device]));
+      } catch (acsError) {
+        // Keep the registry available during ACS outages; timestamps are then last known values.
+        console.warn('[Customer Router] live ACS status unavailable:', acsError.message);
+      }
+    }
+    const devices = rows.map(row => {
+      const live = liveById.get(row.genieacs_device_id);
+      return {
+        ...row,
+        last_inform: live && live.lastInform ? live.lastInform : row.last_inform,
+        acs_reachable: !!live
+      };
+    });
+    return res.json({ success: true, devices });
   } catch (error) {
     console.error('[Customer Router] list failed:', error.message);
     return fail(res, 503, 'Unable to load managed routers.', 'ROUTER_LIST_FAILED');
