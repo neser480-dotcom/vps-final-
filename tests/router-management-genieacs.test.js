@@ -162,8 +162,12 @@ test('resolves PPPoE and Wi-Fi parameter paths from the router data model', () =
   };
   assert.equal(resolveWritableParameterPath(tr181, 'pppoe.username'), 'Device.PPP.Interface.1.Username');
   assert.equal(resolveWritableParameterPath(tr181, 'wifi.password'), 'Device.WiFi.AccessPoint.1.Security.KeyPassphrase');
-  const tr098 = { InternetGatewayDevice: { WANDevice: { 1: { WANConnectionDevice: { 1: { WANPPPConnection: { 1: { Username: {}, Password: {}, Enable: {} } } } } } },
-    LANDevice: { 1: { WLANConfiguration: { 1: { SSID: {}, PreSharedKey: { 1: { PreSharedKey: {} } } } } } } };
+  const tr098 = {
+    InternetGatewayDevice: {
+      WANDevice: { 1: { WANConnectionDevice: { 1: { WANPPPConnection: { 1: { Username: {}, Password: {}, Enable: {} } } } } } },
+      LANDevice: { 1: { WLANConfiguration: { 1: { SSID: {}, PreSharedKey: { 1: { PreSharedKey: {} } } } } } }
+    }
+  };
   assert.equal(resolveWritableParameterPath(tr098, 'pppoe.username'), 'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.Username');
   assert.equal(resolveWritableParameterPath(tr098, 'wifi.password'), 'InternetGatewayDevice.LANDevice.1.WLANConfiguration.1.PreSharedKey.1.PreSharedKey');
   assert.equal(resolveWritableParameterPath({}, 'pppoe.username'), null);
