@@ -240,7 +240,6 @@
   });
 
   document.querySelectorAll('.nav-item').forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
-  document.querySelectorAll('[data-open]').forEach(button => button.addEventListener('click', () => setView(button.dataset.open)));
   $('#overviewRefresh').addEventListener('click', loadDevices);
   $('#routerRefresh').addEventListener('click', loadDevices);
   $('#routerSearch').addEventListener('input', renderRouters);
@@ -255,7 +254,9 @@
   $('#menuButton').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
 
   document.addEventListener('click', event => {
+    const open = event.target.closest('[data-open]');
     const detail = event.target.closest('[data-detail]');
+    if (open) setView(open.dataset.open);
     const refresh = event.target.closest('[data-refresh]');
     const history = event.target.closest('[data-history]');
     const config = event.target.closest('[data-config]');
