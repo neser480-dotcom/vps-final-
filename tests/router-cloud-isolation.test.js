@@ -14,9 +14,9 @@ test('Router Cloud uses only its own GenieACS service and router controller', ()
   assert.match(server, /require\(['"]\.\/genieacs\.service['"]\)/);
   assert.match(server, /require\(['"]\.\/controllers\/customerRouter\.controller['"]\)/);
   assert.doesNotMatch(server, /require\(['"]\.\.\/services\/router-management\/genieacs\.service['"]\)/);
-  assert.doesNotMatch(server, /require\(['"]\.\.\/controllers\/router-management\/customerRouter\.controller['"]\)/);
+  assert.doesNotMatch(server, /require\(['"]\.\.\/controllers\/router-management\/customerRouter\.controller['"]\)/);\n  assert.match(server, /require\(['"]\.\/database['"]\)/);\n  assert.doesNotMatch(server, /require\(['"]\.\.\/config\/database['"]\)/);
   assert.match(controller, /require\(['"]\.\.\/genieacs\.service['"]\)/);
-  assert.doesNotMatch(controller, /require\(['"]\.\.\/services\/router-management\/genieacs\.service['"]\)/);
+  assert.doesNotMatch(controller, /require\(['"]\.\.\/services\/router-management\/genieacs\.service['"]\)/);\n  assert.match(controller, /require\(['"]\.\.\/database['"]\)/);\n  assert.doesNotMatch(controller, /require\(['"]\.\.\/config\/database['"]\)/);
 });
 
 test('Router Cloud controller always scopes router records to the authenticated ISP', () => {
