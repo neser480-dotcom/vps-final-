@@ -55,6 +55,18 @@ test('lists and normalizes devices using the NBI API', async () => {
   assert.match(url, /127\.0\.0\.1:7557\/devices\//);
 });
 
+test('supports bounded NBI pagination for ACS inventories over 500 devices', async () => {
+  let requested;
+  const service = createGenieAcsService({ env, fetchImpl: async requestUrl => {
+    requested = new URL(requestUrl);
+    return { ok: true, status: 200, text: async () => '[]' };
+  }});
+  await service.listDevices({ limit: 500, skip: 500 });
+  assert.equal(requested.searchParams.get('limit'), '500');
+  assert.equal(requested.searchParams.get('skip'), '500');
+  await assert.rejects(service.listDevices({ limit: 10, skip: -1 }), /offset/i);
+});
+
 test('queues validated tasks with encoded device IDs', async () => {
   let captured;
   const service = createGenieAcsService({ env, fetchImpl: async (url, options) => {
