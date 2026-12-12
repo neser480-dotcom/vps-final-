@@ -111,8 +111,10 @@ async function discover(req, res) {
     const user = auth(req);
     if (!user.allowed || !user.isSuperAdmin) return fail(res, 403, 'Only Super Admin can discover unassigned ACS devices. Enroll them to a company before tenant access.', 'SUPER_ADMIN_REQUIRED');
     const devices = await acs.listDevices({ limit: 500 });
-    return res.json({ success: true, devices: devices.map(({ id, manufacturer, oui, productClass, serialNumber, lastInform, capabilities }) => ({
-      id, manufacturer, oui, product_class: productClass, serial_number: serialNumber, last_inform: lastInform, capabilities
+    return res.json({ success: true, devices: devices.map(({ id, manufacturer, oui, productClass, modelName, hardwareVersion, softwareVersion, serialNumber, lastInform, capabilities }) => ({
+      id, manufacturer, oui, product_class: productClass, model_name: modelName,
+      hardware_version: hardwareVersion, software_version: softwareVersion,
+      serial_number: serialNumber, last_inform: lastInform, capabilities
     })) });
   } catch (error) {
     console.error('[Customer Router] ACS discovery failed:', error.message);
