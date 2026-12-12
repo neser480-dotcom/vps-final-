@@ -14,14 +14,23 @@ The GenieACS NBI is unauthenticated by design in the standard deployment. Keep i
 
 The AmaderBill API must enforce authentication, company/customer ownership, explicit device enrollment, role permissions, rate limits, and audit logging before calling this adapter. Do not log PPPoE or Wi-Fi passwords.
 
-## Required follow-up stages
+## Implemented in this branch
+
+- A tenant-scoped registry migration: `database/migrations/20261212_customer_router_acs.sql`.
+- Session-authenticated web API mounted at `/api/customer-routers`.
+- Admin-app bearer API mounted under `/api/mobile/admin/routers`.
+- Device discovery and initial enrollment are Super Admin-only. This is intentional: unassigned ACS devices are global inventory and must not be exposed to one ISP or claimed by another ISP without a trusted provisioning/pairing process.
+- Company admins can list only their company's enrolled devices, queue allow-listed PPPoE/Wi-Fi changes, request a refresh, and view task audit history.
+
+## Remaining before production
 
 1. Deploy GenieACS CWMP/NBI/File Server and MongoDB; expose only the TLS-protected CWMP endpoint publicly and keep NBI private.
-2. Add a tenant-scoped CPE registry binding OUI/product class/serial/MAC to exactly one company and customer.
-3. Integrate PPPoE credential retrieval through the existing customer/billing domain, with encryption at rest if credentials are separately stored.
-4. Discover each device's actual data model and writable parameters before enabling controls; TR-098/TR-181 paths and instance numbers vary by firmware.
-5. Add Admin Panel and Customer App APIs/screens with tenant isolation and audit logs.
-6. Validate factory-reset bootstrap on lab devices from each exact firmware family.
+2. Build the Admin Panel UI and Flutter Admin UI. The API exists, but no UI is included yet.
+3. Add customer self-service UI only after customer ownership and consent flows are defined.
+4. Integrate PPPoE credential retrieval through the existing customer/billing domain; do not persist credentials in this registry.
+5. Discover each device's actual data model and writable parameters before enabling controls; TR-098/TR-181 paths and instance numbers vary by firmware.
+6. Add trusted ISP-side enrollment/pairing and GenieACS tenant tags before allowing company admins to discover or enroll devices themselves.
+7. Validate factory-reset bootstrap on lab devices from each exact firmware family.
 
 ## Environment
 
