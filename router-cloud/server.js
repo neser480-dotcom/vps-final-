@@ -287,8 +287,8 @@ routerApi.get('/discover', requireSuperAdmin, async (req, res) => {
     let linkedIds = new Set();
     if (ids.length) {
       const [linked] = await db.execute(
-        'SELECT genieacs_device_id FROM customer_router_devices WHERE genieacs_device_id IN (?)',
-        [ids]
+        'SELECT genieacs_device_id FROM customer_router_devices WHERE genieacs_device_id IN (' + ids.map(() => '?').join(',') + ')',
+        ids
       );
       linkedIds = new Set(linked.map(row => row.genieacs_device_id));
     }
