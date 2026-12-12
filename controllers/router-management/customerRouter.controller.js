@@ -257,13 +257,36 @@ async function customerList(req, res) {
     );
     const consented = !!(consents[0] && consents[0].consented_at && !consents[0].revoked_at);
     const [devices] = await db.execute(
-      `SELECT id, manufacturer, product_class, serial_number, last_inform, status
+      `SELECT id, genieacs_device_id, manufacturer, product_class, serial_number, last_inform, status
        FROM customer_router_devices
        WHERE company_id = ? AND customer_id = ? AND status = 'enrolled'
        ORDER BY id DESC LIMIT 10`,
       [companyId, customerPk]
     );
-    return res.json({ success: true, consented, devices });
+    let liveById = new Map();
+    if (devices.length) {
+      try {
+        const liveDevices = await acs.listDevices({
+          query: { _id: { $in: devices.map(device => device.genieacs_device_id) } },
+          limit: 10
+        });
+        liveById = new Map(liveDevices.map(device => [device.id, device]));
+      } catch (acsError) {
+        console.warn('[Customer Router] live customer ACS status unavailable:', acsError.message);
+      }
+    }
+    const visibleDevices = devices.map(device => {
+      const live = liveById.get(device.genieacs_device_id);
+      return {
+        id: device.id,
+        manufacturer: device.manufacturer,
+        product_class: device.product_class,
+        serial_number: device.serial_number,
+        last_inform: live && live.lastInform ? live.lastInform : device.last_inform,
+        acs_reachable: !!live
+      };
+    });
+    return res.json({ success: true, consented, devices: visibleDevices });
   } catch (error) {
     console.error('[Customer Router] customer list failed:', error.message);
     return fail(res, 503, 'Unable to load your router.', 'CUSTOMER_ROUTER_LIST_FAILED');
