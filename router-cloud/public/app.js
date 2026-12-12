@@ -71,6 +71,7 @@
     try {
       const result = await api('/api/routers/devices');
       devices = Array.isArray(result.devices) ? result.devices : [];
+      if (Array.isArray(result.warnings) && result.warnings.length) notify(result.warnings.join(' '));
       const counts = devices.reduce((acc, item) => {
         const status = String(item.online_status || 'UNKNOWN').toUpperCase();
         acc[status] = (acc[status] || 0) + 1;
