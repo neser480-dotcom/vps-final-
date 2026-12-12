@@ -172,3 +172,20 @@ test('resolves PPPoE and Wi-Fi parameter paths from the router data model', () =
   assert.equal(resolveWritableParameterPath(tr098, 'wifi.password'), 'InternetGatewayDevice.LANDevice.1.WLANConfiguration.1.PreSharedKey.1.PreSharedKey');
   assert.equal(resolveWritableParameterPath({}, 'pppoe.username'), null);
 });
+
+test('keeps detected writable paths available after ACS device normalization', () => {
+  const { resolveWritableParameterPath } = require('../services/router-management/genieacs.service');
+  const device = normalizeDevice({
+    _id: 'router-1',
+    _lastInform: '2026-12-12T04:59:00.000Z',
+    Device: {
+      PPP: { Interface: { 2: { Username: { _value: 'isp-user' }, Password: {}, Enable: {} } } },
+      WiFi: {
+        SSID: { 1: { SSID: { _value: 'Home' } } },
+        AccessPoint: { 1: { Security: { KeyPassphrase: {} } } }
+      }
+    }
+  });
+  assert.equal(resolveWritableParameterPath(device, 'pppoe.username'), null);
+  assert.equal(resolveWritableParameterPath(device, 'wifi.ssid'), 'Device.WiFi.SSID.1.SSID');
+});
