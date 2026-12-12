@@ -46,7 +46,7 @@ app.use(helmet({
   },
   referrerPolicy: { policy: 'same-origin' }
 }));
-app.use(express.json({ limit: '32kb' }));
+app.use((req, res, next) => {\n  res.setHeader('Cache-Control', 'no-store');\n  if (COOKIE_SECURE && (!req.secure || req.hostname !== 'acs.amaderbill.com')) {\n    return res.status(400).send('HTTPS Router Cloud host required.');\n  }\n  next();\n});\napp.use(express.json({ limit: '32kb' }));
 app.use(express.urlencoded({ extended: false, limit: '16kb' }));
 
 const sessionStore = new MySQLStore({
@@ -56,7 +56,7 @@ const sessionStore = new MySQLStore({
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'ispbilling',
   tableName: 'router_cloud_sessions',
-  createDatabaseTable: true,
+  createDatabaseTable: false,
   clearExpired: true,
   checkExpirationInterval: 15 * 60 * 1000,
   expiration: 8 * 60 * 60 * 1000
@@ -280,7 +280,7 @@ routerApi.get('/devices/:id/history', requireRouterPermission('customer_list'), 
 app.use('/api/routers', routerApi);
 
 app.use(express.static(PUBLIC_DIR, { index: false, etag: true, maxAge: COOKIE_SECURE ? '1h' : 0 }));
-app.get('*', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'index.html')));
+app.get('/', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'index.html')));
 
 app.use((error, req, res, next) => {
   console.error('[Router Cloud] unhandled request error:', error.message);
