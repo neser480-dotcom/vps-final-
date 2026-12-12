@@ -33,7 +33,8 @@
         '/message':                 'sms_board',
         '/olt/onu':                 'olt_user_monitoring',
         '/olt_monitoring':          'olt_user_monitoring',
-        '/areas':                   'area_management'
+        '/areas':                   'area_management',
+        '/customer-routers':        'customer_list'
     };
 
     function matchPermission(path) {
