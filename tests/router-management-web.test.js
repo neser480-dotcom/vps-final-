@@ -14,7 +14,7 @@ test('superadmin and company sidebars contain valid Customer Routers links and p
   assert.match(html, /<a[\s\S]*?href="\/mikrotik"[\s\S]*?MikroTik[\s\S]*?<\/a>/);
   assert.doesNotMatch(html, /<li>\s*<li>/);
   assert.doesNotMatch(html, /<a\s+<a/);
-  assert.equal((html.match(/href="\/customer-routers"/g) || []).length, 1);
+  assert.equal((html.match(/href="\/customer-routers"/g) || []).length, 2);
 });
 
 test('customer router web page exposes the management screen and loads its script', () => {
