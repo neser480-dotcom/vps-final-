@@ -33,6 +33,7 @@ import 'olt_list_screen.dart';
 import 'olt_monitor_screen.dart';
 import 'activity_log_screen.dart';
 import 'mikrotik_screen.dart';
+import 'customer_router_screen.dart';
 import 'sa_users_screen.dart';
 import 'sa_permissions_screen.dart';
 import 'sa_registration_invoices_screen.dart';
@@ -158,6 +159,8 @@ Widget screenFor(String key) {
       return const SaPaymentGatewaysScreen();
     case 'mikrotik':
       return const MikrotikScreen();
+    case 'customer_routers':
+      return const CustomerRouterScreen();
     case 'purpose':
       return const PurposeScreen();
     case 'message_accounts':
