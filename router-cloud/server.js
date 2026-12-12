@@ -11,7 +11,7 @@ const helmet = require('helmet');
 const rateLimitModule = require('express-rate-limit');
 const rateLimit = rateLimitModule.rateLimit || rateLimitModule;
 
-const db = require('../config/database');
+const db = require('./database');
 const routerController = require('./controllers/customerRouter.controller');
 const { createGenieAcsService } = require('./genieacs.service');
 const acsService = createGenieAcsService();
