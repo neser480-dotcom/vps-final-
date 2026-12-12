@@ -1,0 +1,71 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { buildSetParameterValuesTask, createGenieAcsService, getConfig, normalizeDevice } = require('../services/router-management/genieacs.service');
+const env = { GENIEACS_NBI_URL: 'http://127.0.0.1:7557', GENIEACS_NBI_TIMEOUT_MS: '8000' };
+
+test('normalizes device identity reported by TR-069', () => {
+  const d = normalizeDevice({ _id: 'oui-model-sn', _deviceId: { _Manufacturer: 'TP-Link', _OUI: '001A2B', _ProductClass: 'Archer C6', _SerialNumber: 'SN1' }, _tags: ['company-33'] });
+  assert.equal(d.manufacturer, 'TP-Link');
+  assert.equal(d.productClass, 'Archer C6');
+  assert.equal(d.serialNumber, 'SN1');
+  assert.deepEqual(d.tags, ['company-33']);
+});
+
+test('reads TR-181 identity parameters when deviceId metadata is absent', () => {
+  const d = normalizeDevice({ _id: 'dev', Device: { DeviceInfo: { Manufacturer: { _value: 'Netis' }, ProductClass: { _value: 'WF2419' } } } });
+  assert.equal(d.manufacturer, 'Netis');
+  assert.equal(d.productClass, 'WF2419');
+});
+
+test('allows bounded PPPoE and Wi-Fi parameter writes', () => {
+  const task = buildSetParameterValuesTask([
+    ['InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.Username', 'isp-user'],
+    ['InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.Password', 'secret'],
+    ['Device.WiFi.SSID.1.SSID', 'Home-WiFi']
+  ]);
+  assert.equal(task.parameterValues.length, 3);
+  assert.equal(task.parameterValues[2][2], 'xsd:string');
+});
+
+test('rejects unsupported paths, duplicates and oversized values', () => {
+  assert.throws(() => buildSetParameterValuesTask([['System.X', 'bad']]), /Unsupported/);
+  assert.throws(() => buildSetParameterValuesTask([['Device.WiFi.SSID.1.SSID', 'a'], ['Device.WiFi.SSID.1.SSID', 'b']]), /Duplicate/);
+  assert.throws(() => buildSetParameterValuesTask([['Device.WiFi.SSID.1.SSID', 'x'.repeat(257)]]), /Invalid value/);
+});
+
+test('keeps NBI local by default and requires HTTPS for remote NBI', () => {
+  assert.equal(getConfig({}).baseUrl, 'http://127.0.0.1:7557');
+  assert.throws(() => getConfig({ GENIEACS_NBI_URL: 'http://acs.example.com' }), /requires HTTPS/);
+  assert.equal(getConfig({ GENIEACS_NBI_URL: 'https://acs.example.com', GENIEACS_NBI_ALLOW_REMOTE: 'true' }).baseUrl, 'https://acs.example.com');
+  assert.throws(() => getConfig({ GENIEACS_NBI_TIMEOUT_MS: '10' }), /between 1000 and 60000/);
+});
+
+test('lists and normalizes devices using the NBI API', async () => {
+  let url;
+  const service = createGenieAcsService({ env, fetchImpl: async requestUrl => {
+    url = requestUrl;
+    return { ok: true, status: 200, text: async () => JSON.stringify([{ _id: 'dev1', _deviceId: { _Manufacturer: 'D-Link' } }]) };
+  }});
+  const devices = await service.listDevices({ limit: 10 });
+  assert.equal(devices[0].manufacturer, 'D-Link');
+  assert.match(url, /127\.0\.0\.1:7557\/devices\//);
+});
+
+test('queues validated tasks with encoded device IDs', async () => {
+  let captured;
+  const service = createGenieAcsService({ env, fetchImpl: async (url, options) => {
+    captured = { url, options };
+    return { ok: true, status: 200, text: async () => '{"_id":"task1"}' };
+  }});
+  const result = await service.queueTask('oui/model serial', { name: 'setParameterValues', parameterValues: [['Device.WiFi.SSID.1.SSID', 'ISP-WiFi']] });
+  assert.equal(result._id, 'task1');
+  assert.match(captured.url, /oui%2Fmodel%20serial\/tasks\?connection_request$/);
+  assert.equal(captured.options.method, 'POST');
+});
+
+test('rejects arbitrary GenieACS task names before network access', async () => {
+  const service = createGenieAcsService({ env, fetchImpl: async () => { throw new Error('unexpected network call'); } });
+  await assert.rejects(service.queueTask('dev1', { name: 'factoryReset' }), /Unsupported GenieACS task/);
+});
