@@ -9,6 +9,7 @@ const path = require("path");
 
 const security = require("./middleware/security");
 const { isSuperAdmin } = require("./middleware/permission");
+const { requireAuth } = require("./middleware/auth");
 
 require("dotenv").config();
 
@@ -1266,6 +1267,23 @@ app.get(
 | MIKROTIK ROUTER MANAGER
 |--------------------------------------------------------------------------
 */
+
+app.get(
+    "/customer-routers",
+    requireSoftwareBilling,
+    requireAuth,
+    (req, res) => {
+        const role = String((req.user && req.user.role) || (req.session && req.session.role) || "")
+            .trim().toLowerCase();
+        if (!["super_admin", "admin", "manager"].includes(role)) {
+            return res.status(403).send("Customer Router Management access denied.");
+        }
+        const page = path.join(__dirname, "views", "router-management", "customer-routers.html");
+        return res.sendFile(page, {
+            headers: { "Cache-Control": "no-store" }
+        });
+    }
+);
 
 app.get(
     "/mikrotik",
