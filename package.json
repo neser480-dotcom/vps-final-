@@ -21,7 +21,7 @@
     "test:monthly-customer-catchup": "node --test tests/monthly-customer-catchup.test.js",
     "test:router-management": "node --test tests/router-management-genieacs.test.js tests/router-management-web.test.js",
     "start:router-cloud": "node router-cloud/server.js",
-    "test:router-cloud": "node --test tests/router-cloud-auth.test.js tests/router-cloud-server.test.js"
+    "test:router-cloud": "node --test tests/router-cloud-auth.test.js tests/router-cloud-server.test.js tests/router-cloud-auto-link.test.js tests/router-cloud-isolation.test.js tests/router-cloud-genieacs.test.js"
   },
   "keywords": [],
   "author": "",

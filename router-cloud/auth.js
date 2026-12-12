@@ -1,9 +1,9 @@
 'use strict';
 
 const ALLOWED_ROLES = new Set([
-  'superadmin', 'admin', 'manager', 'collector', 'staff', 'employee', 'reseller'
+  'admin', 'manager', 'collector', 'staff', 'employee', 'reseller'
 ]);
-const ADMIN_ROLES = new Set(['superadmin', 'admin', 'companyadmin', 'owner']);
+const ADMIN_ROLES = new Set(['admin', 'companyadmin', 'owner']);
 
 function normalizeRole(role) {
   return String(role || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
@@ -27,17 +27,15 @@ function buildPrincipal(user) {
   }
   const role = normalizeRole(user.role);
   if (!ALLOWED_ROLES.has(role)) throw new Error('User role is not allowed.');
-  const isSuperAdmin = role === 'superadmin';
   const companyId = Number(user.company_id || 0);
-  if (!isSuperAdmin && (!Number.isSafeInteger(companyId) || companyId <= 0)) {
+  if (!Number.isSafeInteger(companyId) || companyId <= 0) {
     throw new Error('A valid company is required for this account.');
   }
   return {
     userId,
     username: String(user.username || ''),
     role: String(user.role || ''),
-    companyId: isSuperAdmin ? null : companyId,
-    isSuperAdmin,
+    companyId,
     displayName: String(user.fullname || user.username || 'User')
   };
 }

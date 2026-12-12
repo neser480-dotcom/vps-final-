@@ -11,11 +11,12 @@ const helmet = require('helmet');
 const rateLimitModule = require('express-rate-limit');
 const rateLimit = rateLimitModule.rateLimit || rateLimitModule;
 
-const db = require('../config/database');
-const routerController = require('../controllers/router-management/customerRouter.controller');
-const { createGenieAcsService } = require('../services/router-management/genieacs.service');
+const db = require('./database');
+const routerController = require('./controllers/customerRouter.controller');
+const { createGenieAcsService } = require('./genieacs.service');
 const acsService = createGenieAcsService();
 const { buildPrincipal, isAdminRole } = require('./auth');
+const { matchAcsDevicesToCustomers } = require('./auto-link');
 
 const app = express();
 const PORT = Number(process.env.ROUTER_CLOUD_PORT || 3100);
@@ -64,7 +65,7 @@ const sessionStore = new MySQLStore({
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'ispbilling',
-  tableName: 'router_cloud_sessions',
+  schema: { tableName: 'router_cloud_sessions' },
   createDatabaseTable: false,
   clearExpired: true,
   checkExpirationInterval: 15 * 60 * 1000,
@@ -170,13 +171,6 @@ function requireRouterPermission(permissionKey) {
   };
 }
 
-function requireSuperAdmin(req, res, next) {
-  if (!req.principal || !req.principal.isSuperAdmin) {
-    return res.status(403).json({ success: false, code: 'SUPER_ADMIN_REQUIRED', message: 'Only Super Admin can discover or enroll unassigned routers.' });
-  }
-  next();
-}
-
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
@@ -208,7 +202,6 @@ app.get('/api/session', async (req, res) => {
         displayName: principal.displayName,
         role: principal.role,
         companyId: principal.companyId,
-        isSuperAdmin: principal.isSuperAdmin
       }
     });
   } catch (error) {
@@ -259,7 +252,6 @@ app.post('/api/login', loginLimiter, requireCsrf, async (req, res) => {
         displayName: principal.displayName,
         role: principal.role,
         companyId: principal.companyId,
-        isSuperAdmin: principal.isSuperAdmin
       }
     });
   } catch (error) {
@@ -278,33 +270,86 @@ app.post('/api/logout', requireRouterAuth, requireCsrf, (req, res) => {
 
 const routerApi = express.Router();
 routerApi.use(requireRouterAuth);
-routerApi.get('/devices', requireRouterPermission('customer_list'), routerController.list);
-routerApi.get('/customers', requireRouterPermission('customer_list'), routerController.searchCustomers);
-routerApi.get('/discover', requireSuperAdmin, async (req, res) => {
-  try {
-    const devices = await acsService.listDevices({ limit: 500 });
-    const ids = devices.map(device => device.id).filter(Boolean);
-    let linkedIds = new Set();
-    if (ids.length) {
-      const [linked] = await db.execute(
-        'SELECT genieacs_device_id FROM customer_router_devices WHERE genieacs_device_id IN (' + ids.map(() => '?').join(',') + ')',
-        ids
-      );
-      linkedIds = new Set(linked.map(row => row.genieacs_device_id));
-    }
-    const unassigned = devices.filter(device => !linkedIds.has(device.id));
-    return res.json({ success: true, devices: unassigned.map(device => ({
-      id: device.id, manufacturer: device.manufacturer, product_class: device.productClass,
-      model_name: device.modelName, hardware_version: device.hardwareVersion,
-      software_version: device.softwareVersion, serial_number: device.serialNumber,
-      last_inform: device.lastInform, capabilities: device.capabilities
-    })) });
-  } catch (error) {
-    console.error('[Router Cloud] ACS discovery failed:', error.message);
-    return res.status(503).json({ success: false, code: 'ACS_DISCOVERY_FAILED', message: 'Unable to discover ACS devices right now.' });
+async function autoLinkCompanyRouters(companyId, actorUserId) {
+  const [customers] = await db.execute(
+    `SELECT id, pppoe_username FROM customers
+     WHERE company_id = ? AND deleted_at IS NULL
+       AND pppoe_username IS NOT NULL AND TRIM(pppoe_username) <> ''`,
+    [companyId]
+  );
+  if (!customers.length) return { linked: 0, ambiguousUsernameCount: 0 };
+
+  // A PPPoE ID reused by another ISP cannot identify which tenant owns a shared-ACS device.
+  // Block those identities rather than allowing the first ISP to claim the router.
+  const usernames = [...new Set(customers.map(row => String(row.pppoe_username || '').trim().toLowerCase()).filter(Boolean))];
+  const ambiguousUsernames = new Set();
+  for (let offset = 0; offset < usernames.length; offset += 500) {
+    const batch = usernames.slice(offset, offset + 500);
+    const [ambiguousRows] = await db.execute(
+      `SELECT LOWER(TRIM(pppoe_username)) AS username
+       FROM customers
+       WHERE deleted_at IS NULL AND LOWER(TRIM(pppoe_username)) IN (${batch.map(() => '?').join(',')})
+       GROUP BY LOWER(TRIM(pppoe_username))
+       HAVING COUNT(DISTINCT company_id) > 1`,
+      batch
+    );
+    for (const row of ambiguousRows) ambiguousUsernames.add(row.username);
   }
+  const safeCustomers = customers.filter(row => !ambiguousUsernames.has(String(row.pppoe_username || '').trim().toLowerCase()));
+  if (!safeCustomers.length) return { linked: 0, ambiguousUsernameCount: ambiguousUsernames.size };
+
+  const allDevices = [];
+  for (let skip = 0; ; skip += 500) {
+    const batch = await acsService.listDevices({ limit: 500, skip });
+    allDevices.push(...batch);
+    if (batch.length < 500) break;
+  }
+  const matches = matchAcsDevicesToCustomers(allDevices, safeCustomers);
+  let linked = 0;
+  for (const { device, customer } of matches) {
+    const [existing] = await db.execute(
+      'SELECT company_id, customer_id FROM customer_router_devices WHERE genieacs_device_id = ? LIMIT 1',
+      [device.id]
+    );
+    if (existing.length) continue;
+    try {
+      await db.execute(
+        `INSERT INTO customer_router_devices
+         (company_id, customer_id, genieacs_device_id, manufacturer, oui, product_class, model_name,
+          hardware_version, software_version, serial_number, last_inform, enrolled_by)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [companyId, customer.id, device.id, device.manufacturer || null, device.oui || null,
+          device.productClass || null, device.modelName || null, device.hardwareVersion || null,
+          device.softwareVersion || null, device.serialNumber || null,
+          device.lastInform ? new Date(device.lastInform) : null, actorUserId || null]
+      );
+      linked += 1;
+    } catch (error) {
+      if (!error || error.code !== 'ER_DUP_ENTRY') throw error;
+    }
+  }
+  return { linked, ambiguousUsernameCount: ambiguousUsernames.size };
+}
+
+routerApi.get('/setup', (req, res) => res.json({
+  success: true,
+  acsUrl: process.env.GENIEACS_CWMP_URL || 'https://acs.amaderbill.com:7547/',
+  protocol: 'CWMP / TR-069'
+}));
+routerApi.get('/devices', requireRouterPermission('customer_list'), async (req, res) => {
+  try {
+    const sync = await autoLinkCompanyRouters(req.principal.companyId, req.principal.userId);
+    if (sync.ambiguousUsernameCount) {
+      req.routerCloudWarnings = [
+        `${sync.ambiguousUsernameCount} PPPoE ID অন্য ISP account-এও আছে; ভুল router link ঠেকাতে সেগুলো Auto-Link করা হয়নি।`
+      ];
+    }
+  } catch (error) {
+    console.warn('[Router Cloud] automatic ACS discovery unavailable:', error.message);
+    req.routerCloudWarnings = ['ACS এখন পাওয়া যাচ্ছে না; আগে থেকে যুক্ত router-গুলো দেখানো হচ্ছে।'];
+  }
+  return routerController.list(req, res);
 });
-routerApi.post('/enroll', requireCsrf, requireSuperAdmin, routerController.enroll);
 routerApi.post('/devices/:id/pppoe', requireCsrf, requireRouterPermission('customer_router_manage'), routerController.setPppoe);
 routerApi.post('/devices/:id/wifi', requireCsrf, requireRouterPermission('customer_router_manage'), routerController.setWifi);
 routerApi.post('/devices/:id/refresh', requireCsrf, requireRouterPermission('customer_router_manage'), routerController.refresh);
