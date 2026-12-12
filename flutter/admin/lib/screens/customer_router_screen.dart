@@ -233,7 +233,7 @@ class _CustomerRouterScreenState extends State<CustomerRouterScreen> {
               ? Center(child: Text(tr('কোনো History নেই', 'No history found')))
               : ListView.builder(itemCount: rows.length, itemBuilder: (_, i) {
                   final r = rows[i];
-                  return ListTile(title: Text(_routerText(r['action'])), subtitle: Text(_routerText(r['result']) + ' · ' + _routerText(r['created_at']) + '\n' + _routerText(r['task_id']),));
+                  return ListTile(title: Text(_routerText(r['action'])), subtitle: Text('${_routerText(r['result'])} · ${_routerText(r['created_at'])}\\n${_routerText(r['task_id'])}',));
                 })),
           ]),
         )),
