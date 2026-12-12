@@ -42,6 +42,8 @@ test('Router Cloud has no Super Admin discovery or manual enrollment routes', ()
   assert.match(server, /autoLinkCompanyRouters\(req\.principal\.companyId/);
   assert.match(server, /matchAcsDevicesToCustomers/);
   assert.match(server, /GENIEACS_CWMP_URL/);
+  assert.match(server, /COUNT\(DISTINCT company_id\) > 1/);
+  assert.match(server, /wrong router link|ভুল router link/i);
 });
 
 test('all Router Cloud state-changing router APIs require CSRF validation', () => {
@@ -62,6 +64,7 @@ test('Router Cloud interface contains only router management surfaces', () => {
   assert.doesNotMatch(html, /ACS Discovery|SUPER ADMIN ONLY|Company ID/);
   assert.match(js, /PPPoE settings/);
   assert.match(js, /loadSetup/);
+  assert.match(js, /result\.warnings/);
   assert.doesNotMatch(js, /isSuperAdmin|loadDiscovery|enrollDevice/);
   assert.match(js, /Wi-Fi settings/);
   assert.doesNotMatch(html, /Recharge|Invoice|Wallet|Payment Gateway|Monthly Bill/i);
