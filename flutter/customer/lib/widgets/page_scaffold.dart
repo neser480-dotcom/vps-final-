@@ -47,6 +47,7 @@ class NetfiBottomNav extends StatelessWidget {
           BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
           BottomNavigationBarItem(icon: Icon(Icons.speed), label: 'Dashboard'),
           BottomNavigationBarItem(icon: Icon(Icons.payments), label: 'Payment'),
+          BottomNavigationBarItem(icon: Icon(Icons.router), label: 'Router'),
         ],
       );
 }
