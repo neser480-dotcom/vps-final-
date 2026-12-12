@@ -1,6 +1,6 @@
 'use strict';
 
-const db = require('../../config/database');
+const db = require('../database');
 const { createGenieAcsService, buildSetParameterValuesTask, getOnlineStatus, resolveWritableParameterPath } = require('../genieacs.service');
 
 const acs = createGenieAcsService();
