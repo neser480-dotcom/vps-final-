@@ -8,7 +8,7 @@ const cookieParser = require("cookie-parser");
 const path = require("path");
 
 const security = require("./middleware/security");
-const { isSuperAdmin } = require("./middleware/permission");
+const { isSuperAdmin, requirePermission } = require("./middleware/permission");
 const { requireAuth } = require("./middleware/auth");
 
 require("dotenv").config();
@@ -1272,6 +1272,7 @@ app.get(
     "/customer-routers",
     requireSoftwareBilling,
     requireAuth,
+    requirePermission("customer_list"),
     (req, res) => {
         const role = String((req.user && req.user.role) || (req.session && req.session.role) || "")
             .trim().toLowerCase();
