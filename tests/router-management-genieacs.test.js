@@ -126,3 +126,21 @@ test('does not claim ACS write support merely from identifying a Tenda F6', () =
   assert.equal(result.configuration, 'PARAMETER_MAP_UNVERIFIED');
   assert.equal(result.nativeWeb, 'UNSUPPORTED');
 });
+
+test('reads GenieACS virtual DeviceID fields and keeps firmware fields blank when absent', () => {
+  const d = normalizeDevice({
+    _id: 'virtual-device-id',
+    DeviceID: {
+      Manufacturer: { _value: 'D-Link' },
+      OUI: { _value: 'AABBCC' },
+      ProductClass: { _value: 'DIR-825' },
+      SerialNumber: { _value: 'DL-SN' }
+    }
+  });
+  assert.equal(d.manufacturer, 'D-Link');
+  assert.equal(d.oui, 'AABBCC');
+  assert.equal(d.productClass, 'DIR-825');
+  assert.equal(d.serialNumber, 'DL-SN');
+  assert.equal(d.hardwareVersion, '');
+  assert.equal(d.softwareVersion, '');
+});
