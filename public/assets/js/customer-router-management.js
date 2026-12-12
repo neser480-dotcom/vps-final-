@@ -31,7 +31,7 @@
   }
   function render() {
     const q = $('routerSearch').value.trim().toLowerCase();
-    const rows = state.devices.filter(d => [d.customer_name, d.customer_id, d.manufacturer, d.product_class, d.serial_number, d.genieacs_device_id].join(' ').toLowerCase().includes(q));
+    const rows = state.devices.filter(d => [d.customer_name, d.customer_id, d.manufacturer, d.product_class, d.model_name, d.hardware_version, d.software_version, d.serial_number, d.genieacs_device_id].join(' ').toLowerCase().includes(q));
     $('deviceCount').textContent = rows.length + ' router(s)';
     $('routerRows').innerHTML = rows.length ? rows.map(d => {
       const online = d.last_inform && (Date.now() - new Date(d.last_inform).getTime() < 15 * 60 * 1000);
@@ -50,7 +50,7 @@
     try {
       const data = await request('/discover');
       state.discovered = data.devices || [];
-      $('discoveredDevice').innerHTML = '<option value="">Router নির্বাচন করুন</option>' + state.discovered.map(d => '<option value="'+esc(d.id)+'">'+esc([d.manufacturer,d.product_class,d.capabilities && d.capabilities.modelFamily ? 'Detected '+d.capabilities.modelFamily : 'Model unclassified',d.capabilities ? 'Web '+d.capabilities.nativeWeb : 'Web unsupported',d.serial_number,d.id].filter(Boolean).join(' · '))+'</option>').join('');
+      $('discoveredDevice').innerHTML = '<option value="">Router নির্বাচন করুন</option>' + state.discovered.map(d => '<option value="'+esc(d.id)+'">'+esc([d.manufacturer,d.model_name || d.product_class,d.hardware_version ? 'HW '+d.hardware_version : '',d.software_version ? 'FW '+d.software_version : '',d.capabilities && d.capabilities.modelFamily ? 'Detected '+d.capabilities.modelFamily : 'Model unclassified',d.capabilities ? 'Web '+d.capabilities.nativeWeb : 'Web unsupported',d.serial_number,d.id].filter(Boolean).join(' · '))+'</option>').join('');
       toast(state.discovered.length + ' ACS device found');
     } catch (e) { toast(e.message, true); }
     finally { $('discoverBtn').disabled = false; }
