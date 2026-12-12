@@ -225,4 +225,100 @@ async function history(req, res) {
   }
 }
 
-module.exports = { discover, enroll, history, list, refresh, searchCustomers, setPppoe, setWifi };
+async function customerList(req, res) {
+  try {
+    const customerPk = parseCustomerId(req.auth && req.auth.customerPk);
+    const companyId = parseCustomerId(req.auth && req.auth.companyId);
+    if (!customerPk || !companyId) return fail(res, 401, 'Customer session required.', 'UNAUTHORIZED');
+    const [consents] = await db.execute(
+      'SELECT consented_at, revoked_at FROM customer_router_consents WHERE company_id = ? AND customer_id = ? LIMIT 1',
+      [companyId, customerPk]
+    );
+    const consented = !!(consents[0] && consents[0].consented_at && !consents[0].revoked_at);
+    const [devices] = await db.execute(
+      `SELECT id, manufacturer, product_class, serial_number, last_inform, status
+       FROM customer_router_devices
+       WHERE company_id = ? AND customer_id = ? AND status = 'enrolled'
+       ORDER BY id DESC LIMIT 10`,
+      [companyId, customerPk]
+    );
+    return res.json({ success: true, consented, devices });
+  } catch (error) {
+    console.error('[Customer Router] customer list failed:', error.message);
+    return fail(res, 503, 'Unable to load your router.', 'CUSTOMER_ROUTER_LIST_FAILED');
+  }
+}
+
+async function customerConsent(req, res) {
+  try {
+    const customerPk = parseCustomerId(req.auth && req.auth.customerPk);
+    const companyId = parseCustomerId(req.auth && req.auth.companyId);
+    if (!customerPk || !companyId) return fail(res, 401, 'Customer session required.', 'UNAUTHORIZED');
+    if (!req.body || req.body.accept !== true) return fail(res, 400, 'Explicit consent is required.', 'CONSENT_REQUIRED');
+    await db.execute(
+      `INSERT INTO customer_router_consents (company_id, customer_id, consented_at, revoked_at)
+       VALUES (?, ?, NOW(), NULL)
+       ON DUPLICATE KEY UPDATE consented_at = NOW(), revoked_at = NULL`,
+      [companyId, customerPk]
+    );
+    return res.json({ success: true, consented: true });
+  } catch (error) {
+    console.error('[Customer Router] consent failed:', error.message);
+    return fail(res, 503, 'Unable to save router management consent.', 'CONSENT_FAILED');
+  }
+}
+
+async function customerRevokeConsent(req, res) {
+  try {
+    const customerPk = parseCustomerId(req.auth && req.auth.customerPk);
+    const companyId = parseCustomerId(req.auth && req.auth.companyId);
+    await db.execute(
+      'UPDATE customer_router_consents SET revoked_at = NOW() WHERE company_id = ? AND customer_id = ?',
+      [companyId, customerPk]
+    );
+    return res.json({ success: true, consented: false });
+  } catch (error) {
+    console.error('[Customer Router] consent revoke failed:', error.message);
+    return fail(res, 503, 'Unable to revoke router management consent.', 'CONSENT_REVOKE_FAILED');
+  }
+}
+
+async function customerSetWifi(req, res) {
+  try {
+    const customerPk = parseCustomerId(req.auth && req.auth.customerPk);
+    const companyId = parseCustomerId(req.auth && req.auth.companyId);
+    const id = parseCustomerId(req.params.id);
+    const ssid = String(req.body && req.body.ssid || '').trim();
+    const password = String(req.body && req.body.password || '');
+    if (!ssid || ssid.length > 32 || /[\\r\\n]/.test(ssid) || password.length < 8 || password.length > 63 || /[\\r\\n]/.test(password)) {
+      return fail(res, 400, 'Wi-Fi SSID and an 8–63 character password are required.', 'INVALID_WIFI');
+    }
+    const [consents] = await db.execute(
+      'SELECT id FROM customer_router_consents WHERE company_id = ? AND customer_id = ? AND consented_at IS NOT NULL AND revoked_at IS NULL LIMIT 1',
+      [companyId, customerPk]
+    );
+    if (!consents.length) return fail(res, 403, 'Enable router management consent first.', 'CONSENT_REQUIRED');
+    const [devices] = await db.execute(
+      `SELECT id, genieacs_device_id FROM customer_router_devices
+       WHERE id = ? AND company_id = ? AND customer_id = ? AND status = 'enrolled' LIMIT 1`,
+      [id, companyId, customerPk]
+    );
+    if (!devices.length) return fail(res, 404, 'Your router was not found.', 'ROUTER_NOT_FOUND');
+    const values = [
+      ['InternetGatewayDevice.LANDevice.1.WLANConfiguration.1.SSID', ssid],
+      ['InternetGatewayDevice.LANDevice.1.WLANConfiguration.1.PreSharedKey.1.PreSharedKey', password]
+    ];
+    const result = await acs.queueTask(devices[0].genieacs_device_id, buildSetParameterValuesTask(values));
+    const taskId = result && (result._id || result.id) ? String(result._id || result.id).slice(0, 160) : null;
+    await db.execute(
+      'INSERT INTO customer_router_audit (company_id, customer_id, router_device_id, actor_user_id, action, task_id, result) VALUES (?, ?, ?, NULL, ?, ?, ?)',
+      [companyId, customerPk, id, 'customer_wifi_update', taskId, 'queued']
+    );
+    return res.json({ success: true, queued: true, task_id: taskId, message: 'Wi-Fi change queued. Router must be online with ACS.' });
+  } catch (error) {
+    console.error('[Customer Router] customer Wi-Fi update failed:', error.message);
+    return fail(res, 503, 'Unable to queue Wi-Fi change. Router may be offline or unsupported.', 'CUSTOMER_WIFI_FAILED');
+  }
+}
+
+module.exports = { customerConsent, customerList, customerRevokeConsent, customerSetWifi, discover, enroll, history, list, refresh, searchCustomers, setPppoe, setWifi };
