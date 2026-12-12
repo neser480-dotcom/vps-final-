@@ -94,7 +94,7 @@
           </div>
           <div class="notice-card"><b>৩. Save করে Router-কে ACS-এ Inform করতে দিন</b><span>রাউটার অনলাইনে থাকলে এবং CWMP সক্রিয় থাকলে এটি ACS-এ যোগাযোগ করবে। তারপর Router Cloud-এ Refresh করুন। PPPoE Username অবশ্যই AmaderBill-এর Customer PPPoE Username-এর সঙ্গে মিলতে হবে।</span></div>
           <div class="notice-card"><b>যদি তবুও না আসে</b><span>Firmware-এ TR-069/CWMP না থাকলে, ISP/Manufacturer এটি বন্ধ করে রাখলে, ভুল ACS URL/Authentication থাকলে বা Router ACS-এ Inform না করলে এটি দেখা যাবে না। তখন Router-এর সঠিক Model ও Hardware Version অনুযায়ী সেটিংস যাচাই করতে হবে।</span></div>
-          <p class="footnote">একটি Router ACS-এ যুক্ত হলেই PPPoE তথ্য পড়া যাবে—এমন নিশ্চয়তা নেই। PPPoE Username ACS-এ না এলে Customer-এর সঙ্গে নিরাপদে Auto-Link করা হবে না।</p>
+          <p class="footnote">একটি Router ACS-এ যুক্ত হলেই PPPoE তথ্য পড়া যাবে—এমন নিশ্চয়তা নেই। একই PPPoE Username একাধিক ISP-তে থাকলে কোন ISP-এর Router তা শুধু Username দিয়ে নিশ্চিত হওয়া যায় না; ভুল tenant link ঠেকাতে Auto-Link বন্ধ থাকবে।</p>
         </section>
       </div>
       <div id="toast" class="toast" role="status"></div>
