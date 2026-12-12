@@ -8,6 +8,7 @@ const router = express.Router();
 router.use(requireAuth);
 
 router.get('/devices', controller.list);
+router.get('/customers', controller.searchCustomers);
 router.get('/discover', controller.discover);
 router.post('/enroll', controller.enroll);
 router.post('/devices/:id/pppoe', controller.setPppoe);
