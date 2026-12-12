@@ -21,7 +21,7 @@ test('Router Cloud uses only its own GenieACS service and router controller', ()
 
 test('Router Cloud controller always scopes router records to the authenticated ISP', () => {
   const controller = read('router-cloud/controllers/customerRouter.controller.js');
-  assert.match(controller, /if \(req\.principal\)/);
+  assert.match(controller, /const principal = req && req\.principal/);
   assert.match(controller, /companyId: Number\(req\.principal\.companyId \|\| 0\)/);
   assert.doesNotMatch(controller, /req\.query\.company_id/);
   assert.doesNotMatch(controller, /isSuperAdmin/);
