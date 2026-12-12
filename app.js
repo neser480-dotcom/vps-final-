@@ -83,6 +83,8 @@ const areaRoutes =
 
 const routerRoutes =
     require("./routes/mikrotik/router");
+const customerRouterManagementRoutes =
+    require("./routes/router-management/customerRouter.routes");
 
 const dashboardRoutes =
     require("./routes/dashboard/dashboard.route");
@@ -734,6 +736,12 @@ app.use(
     "/api/router",
     requireSoftwareBilling,
     routerRoutes
+);
+
+app.use(
+    "/api/customer-routers",
+    requireSoftwareBilling,
+    customerRouterManagementRoutes
 );
 
 
