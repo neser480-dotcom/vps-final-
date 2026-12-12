@@ -8,12 +8,14 @@ const ROLE_ADMIN = new Set(['superadmin', 'admin', 'companyadmin', 'owner', 'man
 
 function auth(req) {
   const s = req.session || {};
-  const role = String(s.role || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
+  const mobile = req.auth || {};
+  const role = String(mobile.role || s.role || '').trim().toLowerCase().replace(/[\\s_-]+/g, '');
+  const mobileAdmin = mobile.type === 'admin';
   return {
-    userId: Number(s.user_id || 0),
-    companyId: Number(s.company_id || 0),
+    userId: Number(mobile.userId || s.user_id || 0),
+    companyId: Number(mobile.companyId || s.company_id || 0),
     isSuperAdmin: role === 'superadmin',
-    allowed: ROLE_ADMIN.has(role)
+    allowed: mobileAdmin || ROLE_ADMIN.has(role)
   };
 }
 
