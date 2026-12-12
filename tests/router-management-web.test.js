@@ -56,3 +56,10 @@ test('web route serves the router management page behind existing authentication
   const app = read('app.js');
   assert.match(app, /app\.get\(\s*["']\/customer-routers["'][\s\S]*?requireSoftwareBilling[\s\S]*?requireAuth[\s\S]*?requirePermission\(["']customer_list["']\)[\s\S]*?views["'],\s*["']router-management["']/);
 });
+
+test('router enrollment cannot reassign a device across tenants, including concurrent inserts', () => {
+  const controller = read('controllers/router-management/customerRouter.controller.js');
+  assert.match(controller, /if \(existingLinks\.length\)\s*\{\s*return fail\(res, 409,[\s\S]*?DEVICE_ALREADY_ENROLLED/);
+  assert.doesNotMatch(controller, /ON DUPLICATE KEY UPDATE company_id = VALUES\(company_id\)/);
+  assert.match(controller, /error\.code === 'ER_DUP_ENTRY'[\s\S]*?DEVICE_ALREADY_ENROLLED/);
+});
