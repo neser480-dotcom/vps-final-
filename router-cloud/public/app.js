@@ -76,6 +76,13 @@
   }
 
   async function loadDevices() {
+    if (currentUser?.isSuperAdmin && !Number($('#companyId').value || 0)) {
+      ['#totalCount', '#onlineCount', '#offlineCount', '#unknownCount'].forEach(selector => { $(selector).textContent = '—'; });
+      $('#recentRows').innerHTML = '<tr><td colspan="5" class="empty-cell">Enter a Company ID above to view that ISP\'s routers.</td></tr>';
+      $('#routerRows').innerHTML = '<tr><td colspan="6" class="empty-cell">Enter a Company ID above to view that ISP\'s routers.</td></tr>';
+      devices = [];
+      return;
+    }
     $('#recentRows').innerHTML = '<tr><td colspan="5" class="empty-cell">Loading router inventory…</td></tr>';
     $('#routerRows').innerHTML = '<tr><td colspan="6" class="empty-cell">Loading router inventory…</td></tr>';
     try {
