@@ -93,6 +93,7 @@ function normalizeDevice(device) {
     lastInform: device && device._lastInform || null,
     tags: Array.isArray(device && device._tags) ? device._tags : []
   };
+  normalized.onlineStatus = getOnlineStatus(normalized.lastInform);
   normalized.capabilities = classifyRouterCapabilities(normalized);
   return normalized;
 }
